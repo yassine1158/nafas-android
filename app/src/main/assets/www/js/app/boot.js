@@ -1,13 +1,10 @@
 /* Start: wire every page, then open the app or the intro. Loaded last. */
 INITS.forEach(f => f());
 window.addEventListener('hashchange', () => { if (state.profile) showView(); });
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (!$('#party').hidden) closeParty();
-  else if (!$('#sos').hidden) closeSos();
-  else if (!$('#work').hidden) closeWork();
-  else if (!$('#game').hidden) closeGame();
-});
+// Escape closes what is open on top (a window closes itself)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeLayer(); });
+// the app puts each page back where it was itself (js/app/nav.js)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 let ticks60 = 0;
 setInterval(() => {
   if (!state.profile || $('#app').hidden || document.hidden) return;

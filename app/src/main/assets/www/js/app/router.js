@@ -23,6 +23,7 @@ function enterApp() {
   $('#ob').hidden = true;
   $('#app').hidden = false;
   $('#top').hidden = false;
+  navReset();
   showView();
   applyLang();
 }
@@ -31,6 +32,7 @@ function showView() {
   const v = currentView(), pg = PAGES[v];
   if (pg.ok && !pg.ok()) { location.replace('#' + (val(pg.parent) || 'home')); return; }
   if (lastView && lastView !== v && PAGES[lastView].leave) PAGES[lastView].leave();
+  const y = navArrive(v); // js/app/nav.js: where this page should be scrolled (null: stay)
   const parent = val(pg.parent), bar = val(pg.bar);
   $$('[data-view]').forEach(s => { s.hidden = s.dataset.view !== v; });
   $$('.top nav a').forEach(a => { if (a.dataset.tab === pg.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -42,10 +44,10 @@ function showView() {
   $('#subBar').hidden = !parent;
   $('#cmBar').hidden = !bar;
   $('#subBack').setAttribute('href', '#' + (parent || 'home'));
-  if (v !== lastView) window.scrollTo(0, 0);
   lastView = v;
   if (pg.enter) pg.enter();
   renderAll();
+  if (y !== null) navScrollTo(y);
 }
 function setTitle() {
   const pg = PAGES[currentView()], ti = val(pg.title);

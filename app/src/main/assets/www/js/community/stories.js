@@ -122,8 +122,7 @@ onInit(() => {
     toast(t('c.sent'));
   });
   document.addEventListener('keydown', e => {
-    if (!sv.on) return;
-    if (e.key === 'Escape') closeStory();
-    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.matches('input')) storyStep(((e.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl')) ? 1 : -1);
+    if (!sv.on) return; // Escape: closeLayer() in boot.js
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.matches('input')) storyStep(((e.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl')) ? 1 : -1);
   });
 });
