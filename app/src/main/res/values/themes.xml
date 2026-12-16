@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Nafas" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#1846D1</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">@color/nafas_blue</item>
+    </style>
+</resources>

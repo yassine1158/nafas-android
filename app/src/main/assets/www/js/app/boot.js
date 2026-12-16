@@ -1,0 +1,25 @@
+/* Start: wire every page, then open the app or the intro. Loaded last. */
+INITS.forEach(f => f());
+window.addEventListener('hashchange', () => { if (state.profile) showView(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#party').hidden) closeParty();
+  else if (!$('#sos').hidden) closeSos();
+  else if (!$('#work').hidden) closeWork();
+  else if (!$('#game').hidden) closeGame();
+});
+let ticks60 = 0;
+setInterval(() => {
+  if (!state.profile || $('#app').hidden || document.hidden) return;
+  ticks60 = (ticks60 + 1) % 60;
+  const pg = PAGES[currentView()];
+  if (pg.tick) pg.tick(ticks60);
+  if (ticks60 % 5 === 0) checkUnlocks();
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.profile && !$('#app').hidden) renderAll(); });
+
+if (state.profile) { enterApp(); setTimeout(checkUnlocks, 900); }
+else openIntro();
+loadShots();
+startSync();
+startCommunity();

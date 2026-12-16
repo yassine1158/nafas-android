@@ -1,0 +1,37 @@
+/* Wide screens: navigation in the header, two and three columns. */
+[dir=rtl] .curList h3{text-transform:none}
+@media(min-width:860px){
+.top nav{position:static;display:flex;gap:4px;border:0;padding:0;background:none;margin-inline-start:auto}
+.top nav a{flex-direction:row;gap:6px;min-height:44px;padding-block:0;padding-inline:4px 12px;border-radius:12px;font-size:15px;color:var(--bMuted)}
+.top nav a .ic{width:30px;background:none!important}
+.top nav a svg{width:20px;height:20px}
+.top nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+main{padding-bottom:56px}
+.hGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:stretch;gap:48px;padding-top:12px}
+.dial{width:min(38vw,400px);justify-self:center}
+.info{text-align:start;max-width:none}
+.nextT{font-size:22px}
+.sosWrap{width:calc(50% - 24px);margin-inline-start:auto}
+.homeB{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;grid-auto-flow:dense}
+.homeB .money{grid-column:span 2}
+.homeB .reasons{grid-column:span 2}
+.homeB .motiv,.homeB .link{grid-column:1/-1}
+.motiv .pledgeRow{grid-column:2}
+.motiv{padding:22px 26px}
+.slide .art{width:min(30vw,300px,38vh)}
+.hhGrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:40px}
+.lungBox{width:min(34vw,380px);grid-row:span 2;grid-column:2}
+.tlc{grid-template-columns:8em minmax(0,1fr) auto;align-items:center;column-gap:18px}
+.tlc .bar,.tlc .src,.tlc p{grid-column:2}
+.tlc .tlh{display:contents}
+.tlc .st{grid-column:3;grid-row:1}
+.pgGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:40px}
+.cal{justify-self:end}
+.pgB{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pgB .span{grid-column:1/-1}
+.pfBody{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pfBody .span{grid-column:1/-1}
+#routines{grid-template-columns:repeat(2,minmax(0,1fr))}
+#games{grid-template-columns:repeat(3,minmax(0,1fr))}
+#toast{bottom:24px}
+}

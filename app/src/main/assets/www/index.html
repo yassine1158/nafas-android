@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nafas</title>
+<meta name="claude:search" content="Nafas is a quit-smoking app in ten languages, organised as one page per feature under five tabs (Today, Health, Community, Activity, Me), including Tunisian Derja in Arabic letters and Arabic read right to left, with every world currency. It opens with a six-slide intro and a calculator of the life smoking costs, a hold-to-promise and an optional selfie, then shows a live smoke-free dial, a daily promise streak, money saved toward a goal, life won back, packs not bought, healing lungs with a withdrawal-symptoms guide, a calendar, badges with celebrations, craving triggers and hours with a plan, a private face-photo journal, a 3-minute breathing screen for cravings, a sport corner of short guided workouts with an animated figure, games that show smoking for what it is (save your lungs, what is in a cigarette, true or false), and a photo-sharing style community with stories, photo and text posts, double-tap hearts, comments, saved posts, profiles, follows, activity and end-to-end encrypted private messages, where people share how they feel and cheer each other on, with verified doctors' advice and moderation by the owner. Bright cobalt-blue band with sky-blue and coral accents on white cards. Also known as a stop-smoking tracker or quit counter.">
+<meta name="theme-color" content="#1846d1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/onboarding.css">
+<link rel="stylesheet" href="css/today.css">
+<link rel="stylesheet" href="css/health.css">
+<link rel="stylesheet" href="css/progress.css">
+<link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/move.css">
+<link rel="stylesheet" href="css/desktop.css">
+<link rel="stylesheet" href="css/rtl.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/community.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#7fd4ff"/></linearGradient>
+    <radialGradient id="gAir" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#9fe4ff" stop-opacity=".26"/><stop offset="1" stop-color="#9fe4ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gMedal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f86ff"/><stop offset="1" stop-color="#133aa8"/></linearGradient>
+    <linearGradient id="gLung" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3aa0ff"/><stop offset="1" stop-color="#c4f1ff"/></linearGradient>
+    <radialGradient id="gBreath" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f2fbff"/><stop offset=".52" stop-color="#8fd9ff"/><stop offset="1" stop-color="#2f6fe0"/></radialGradient>
+  </defs>
+</svg>
+
+<header class="top" id="top" hidden>
+  <div class="wrap">
+    <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="62 20" stroke-linecap="round" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="6" fill="currentColor" opacity=".45"/></svg>Nafas</a>
+    <nav aria-label="Nafas">
+      <a href="#home" data-tab="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="40 14" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="3"/></svg></span><span data-t="nav.home"></span></a>
+      <a href="#health" data-tab="health"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v6M12 10c-1.5 1.2-3 2-4 2M12 10c1.5 1.2 3 2 4 2"/><path d="M10 7c-3-1-6 3-6 8 0 3 1.5 5 4 5 2 0 3-1.5 3-4M14 7c3-1 6 3 6 8 0 3-1.5 5-4 5-2 0-3-1.5-3-4"/></svg></span><span data-t="nav.health"></span></a>
+      <a href="#community" data-tab="community"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h11a2 2 0 0 1 2 2V13a2 2 0 0 1-2 2H9l-4 3.5V15H4a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.5-3H12"/></svg><i class="dot" id="navDot" hidden></i></span><span data-t="nav.community"></span></a>
+      <a href="#move" data-tab="move"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="M6 10.5l3.5-2.5 4 1.5 2 3.5 3 .5M9.5 8l-1.5 6 4 2.5-1 4.5M8 14l-3.5 5"/></svg></span><span data-t="nav.move"></span></a>
+      <a href="#me" data-tab="me"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><span data-t="nav.me"></span></a>
+    </nav>
+  </div>
+</header>
+<!-- sub-page bar: back arrow and the page name; replaces the header on phones -->
+<div class="subBar" id="subBar" hidden><div class="wrap"><a class="back" id="subBack" href="#home" data-ta="nav.back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 id="subT"></h1><span class="subX" id="subX"></span></div></div>
+<!-- community bar: the community's own pages, like a social app -->
+<div class="cmBar" id="cmBar" hidden><div class="wrap">
+  <a href="#community" data-cm="community" data-ta="nav.community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></a>
+  <a href="#explore" data-cm="explore" data-ta="c.explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20.5 20.5 15.5 15.5"/></svg></a>
+  <a href="#create" data-cm="create" data-ta="c.newPost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg></a>
+  <a href="#activity" data-cm="activity" data-ta="c.activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.4 3 13 3 9.3 3 6.6 5 4.5 7.6 4.5c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6C19 4.5 21 6.6 21 9.3c0 3.7-3 7.1-9 11.2z"/></svg><i class="dot" id="actDot" hidden></i></a>
+  <a href="#inbox" data-cm="inbox" data-ta="c.messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg><b class="cnt" id="dmCnt" hidden></b></a>
+  <a href="#user" data-cm="user" data-me="1" data-ta="c.myProfile"><span class="cmMe" id="cmMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span></a>
+</div></div>
+
+<main id="app" hidden>
+  <section data-view="home" hidden>
+    <div class="hero">
+      <div class="wrap hGrid">
+        <div class="dial">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="122" fill="url(#gAir)"/>
+            <g id="ticks"></g>
+            <circle cx="150" cy="150" r="136" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="14"/>
+            <circle id="arc" cx="150" cy="150" r="136" fill="none" stroke="url(#gArc)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="854.5" stroke-dashoffset="854.5"/>
+            <circle id="tip" cx="150" cy="14" r="7" fill="#fff" stroke="#3fc4a4" stroke-width="3"/>
+          </svg>
+          <div class="dialC" id="ringOn">
+            <div class="big" id="ringDays">0</div>
+            <div class="bigU"><span id="ringUnit"></span> <span data-t="home.ringLabel"></span></div>
+            <div class="hms">
+              <div><b id="hh">0</b><span data-t="unit.h"></span></div>
+              <div><b id="mm">0</b><span data-t="unit.m"></span></div>
+              <div><b id="ss">0</b><span data-t="unit.s"></span></div>
+            </div>
+          </div>
+          <div class="dialC" id="countdown" hidden>
+            <p class="cdL" data-t="home.starts"></p>
+            <div class="cdV" id="cdV"></div>
+          </div>
+        </div>
+        <div class="info">
+          <div id="next"></div>
+          <div><div class="beads" id="beads"></div><div class="beadL"><span data-t="ms.m20"></span><span data-t="ms.y15"></span></div></div>
+          <div class="hstats">
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="13" width="14" height="4.5" rx="1"/><path d="M19 13v4.5M21.5 13v4.5M4 4l16 16"/></svg><b id="avoided">0</b><span data-t="home.avoided"></span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><b id="resisted">0</b><span data-t="home.resisted"></span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z"/><path d="M5 19l7-7"/></svg><b id="streak">0</b><span data-t="home.streak"></span></div>
+          </div>
+          <p class="since" id="since"></p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="sosWrap"><button class="sos" id="sosBtn" type="button"><span class="si"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="10.5"/><circle cx="13" cy="13" r="5.5"/></svg></span><span><b data-t="home.sos"></b><small data-t="home.sosSub"></small></span></button></div>
+      <div class="body homeB" style="margin-top:14px">
+        <div class="motiv"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="17" r="6.5"/><path d="M17 2.5v4M17 27.5v4M2.5 17h4M27.5 17h4M6.7 6.7l2.9 2.9M24.4 24.4l2.9 2.9M6.7 27.3l2.9-2.9M24.4 9.6l2.9-2.9"/></svg><span class="lbl" data-t="home.motiv"></span><p id="motivT"></p>
+          <div class="pledgeRow">
+            <button class="pledge" type="button" id="pledgeBtn"><span data-t="pledge.btn"></span></button>
+            <p class="pledgeOk" id="pledgeOk" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="var(--soft)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="pledge.done"></span></p>
+            <span class="muted pledgeS" id="pledgeS"></span>
+          </div>
+        </div>
+        <div class="tiles">
+          <a class="tile" href="#money"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><span class="lbl" data-t="home.saved"></span><b id="tMoney"></b></a>
+          <a class="tile" href="#health"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v6M12 10c-1.5 1.2-3 2-4 2M12 10c1.5 1.2 3 2 4 2"/><path d="M10 7c-3-1-6 3-6 8 0 3 1.5 5 4 5 2 0 3-1.5 3-4M14 7c3-1 6 3 6 8 0 3-1.5 5-4 5-2 0-3-1.5-3-4"/></svg></span><span class="lbl" data-t="health.recovery"></span><b id="tRec"></b></a>
+          <a class="tile" href="#progress"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 4v16M14.5 4v16"/></svg></span><span class="lbl" data-t="prog.title"></span><b id="tDays"></b></a>
+          <a class="tile" href="#badges"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg></span><span class="lbl" data-t="prog.badges"></span><b id="tBadges"></b></a>
+        </div>
+        <div class="panel reasons" id="reasonsPanel"><h2 data-t="home.reasons"></h2><div class="chips" id="reasonsHome"></div></div>
+        <div class="panel" id="photoRem" hidden>
+          <div class="remRow"><div class="ph" id="remPh"></div><div style="display:grid;gap:4px"><span class="lbl" data-t="photo.section"></span><p id="remText"></p></div></div>
+          <button class="btn ghost" type="button" data-photo style="justify-self:start"><span data-t="photo.take"></span></button>
+        </div>
+        <button class="link" id="slipBtn" type="button" data-t="home.slip"></button>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="money" hidden>
+    <div class="hero mnHero"><div class="wrap mnTop">
+      <span class="lbl" data-t="home.saved"></span>
+      <div class="amt" id="saved"></div>
+      <p class="yr" id="year"></p>
+    </div></div>
+    <div class="wrap body mnB" style="padding-top:20px">
+      <div class="panel money">
+          <span class="lbl" data-t="home.chart" style="margin-top:6px"></span>
+          <div class="fig" id="moneyFig"><svg role="img" aria-labelledby="moneyCap"></svg></div>
+          <p class="note" id="moneyCap" hidden></p>
+      </div>
+        <div class="panel goal">
+          <span class="lbl" data-t="goal.title"></span>
+          <div id="goalEmpty" style="display:grid;gap:12px;justify-items:start"><p class="goalN" data-t="goal.empty"></p><button class="btn" type="button" id="goalSet" data-t="goal.set"></button></div>
+          <div id="goalOn" style="display:grid;gap:10px" hidden>
+            <p class="goalN" id="gName"></p>
+            <div class="gRow"><b id="gPct"></b><span class="muted" id="gAmt"></span></div>
+            <div class="gbar"><i id="gBar"></i></div>
+            <p id="gEta"></p>
+            <button class="btn ghost" type="button" id="goalEdit" data-t="goal.edit" style="justify-self:start"></button>
+          </div>
+        </div>
+        <div class="panel">
+          <span class="lbl" data-t="home.packs"></span>
+          <div class="pnum" id="packN">0</div>
+          <div class="packs" id="packs"></div>
+          <p class="note" id="packHint"></p>
+        </div>
+        <div class="panel life">
+          <div class="lifeH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.4 3 13 3 9.3 3 6.6 5 4.5 7.6 4.5c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6C19 4.5 21 6.6 21 9.3c0 3.7-3 7.1-9 11.2z"/><path d="M7 11h2.6l1.4-2.6 2 5 1.4-2.4H17"/></svg><span class="lbl" data-t="home.life"></span></div>
+          <div class="pnum" id="lifeV">0</div>
+          <p class="note" data-t="home.lifeNote"></p>
+        </div>
+    </div>
+  </section>
+
+  <section data-view="health" hidden>
+    <div class="hero">
+      <div class="wrap hhGrid">
+        <div><h1 data-t="health.title"></h1><p class="sub" data-t="health.sub"></p></div>
+        <div class="lungBox">
+          <svg id="lungs" viewBox="0 0 200 190" aria-hidden="true">
+            <defs><clipPath id="lobes"><path d="M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z"/><path d="M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z"/></clipPath></defs>
+            <g fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"><path d="M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z"/><path d="M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z"/></g>
+            <path id="lungFill" d="M0 178H200V190H0Z" fill="url(#gLung)" clip-path="url(#lobes)"/>
+            <g fill="none" stroke-linecap="round">
+              <path d="M70 86C62 98 56 110 52 126M70 86C74 102 76 114 74 130M130 86C138 98 144 110 148 126M130 86C126 102 124 114 126 130M52 126 44 140M74 130 70 148M148 126 156 140M126 130 130 148" stroke="rgba(4,40,36,.45)" stroke-width="3"/>
+              <path d="M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86" stroke="#eafaf6" stroke-width="7"/>
+            </g>
+          </svg>
+        </div>
+        <div class="rec">
+          <div class="recN" id="recN">0%</div>
+          <p class="recL"><span data-t="health.recovery"></span> · <span id="recOf"></span></p>
+          <div class="recBar"><i id="recBar"></i></div>
+          <p class="since" id="recNext"></p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap body" style="padding-top:20px">
+      <a class="linkCard" href="#symptoms"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span><b data-t="sym.title"></b><small data-t="sym.sub"></small></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <ol class="tl" id="msList"></ol>
+      <p class="note" data-t="health.note"></p>
+    </div>
+  </section>
+
+  <section data-view="symptoms" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel symP">
+                <p class="muted" data-t="sym.sub"></p>
+        <div class="syms">
+          <div class="sym"><span class="symI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg></span><div><h3 data-t="sym.irritable"></h3><p data-t="sym.irritable.t"></p></div></div>
+          <div class="sym"><span class="symI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><div><h3 data-t="sym.sleep"></h3><p data-t="sym.sleep.t"></p></div></div>
+          <div class="sym"><span class="symI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1-2.5-3-3.5-5-3M12 7c-4-2-8 0-8 5 0 4.5 3 9 5.5 9 1.2 0 1.6-.6 2.5-.6s1.3.6 2.5.6C17 21 20 16.5 20 12c0-5-4-7-8-5z"/></svg></span><div><h3 data-t="sym.hunger"></h3><p data-t="sym.hunger.t"></p></div></div>
+          <div class="sym"><span class="symI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg></span><div><h3 data-t="sym.cough"></h3><p data-t="sym.cough.t"></p></div></div>
+          <div class="sym"><span class="symI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg></span><div><h3 data-t="sym.focus"></h3><p data-t="sym.focus.t"></p></div></div>
+          <div class="sym"><span class="symI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4.5 4.5 0 0 0 .6-9A6 6 0 0 0 6 10.2 4 4 0 0 0 7 18z"/></svg></span><div><h3 data-t="sym.mood"></h3><p data-t="sym.mood.t"></p></div></div>
+        </div>
+        <p class="note"><span data-t="sym.note"></span> · NHS</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="progress" hidden>
+    <div class="hero">
+      <div class="wrap pgGrid">
+        <div style="display:grid;gap:14px">
+          <div class="pgBig"><b id="pgDays">0</b><span><span id="pgUnit"></span> <span data-t="home.ringLabel"></span></span></div>
+          <div class="legend"><span><i style="background:var(--mint)"></i><span data-t="prog.legendClean"></span></span><span><i style="background:#ff7a5f"></i><span data-t="prog.legendSlip"></span></span><span><i style="background:rgba(255,255,255,.14)"></i><span data-t="prog.legendBefore"></span></span></div>
+        </div>
+        <div class="cal" id="cal" role="img" data-ta="prog.calendar"></div>
+      </div>
+    </div>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel">
+        <h2 data-t="prog.chart"></h2>
+        <div class="legend"><span><i style="background:var(--teal)"></i><span data-t="prog.chartResisted"></span></span><span><i style="background:var(--coral)"></i><span data-t="prog.chartSlips"></span></span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="badges" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel">
+        <div class="phead"><span class="muted" id="earned"></span></div>
+        <div class="badges" id="badges"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="triggers" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel" id="trigPanel">
+                <p class="muted" id="trigEmpty" data-t="prog.trigEmpty"></p>
+        <div class="tbars" id="tbars"></div>
+        <div class="plan" id="planBox" hidden><span class="lbl"><span data-t="prog.plan"></span> · <span id="planK"></span></span><p id="planT"></p></div>
+      </div>
+      <div class="panel" id="hourPanel" hidden>
+        <h2 data-t="prog.hours"></h2>
+        <div class="hrs" id="hrs" role="img"></div>
+        <div class="hrsL" id="hrsL" aria-hidden="true"></div>
+        <p class="note" id="peak"></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="photos" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel" id="photoPanel">
+        <div class="phead"><button class="btn ghost" type="button" data-photo><span data-t="photo.take"></span></button></div>
+        <p class="note" id="photoNote"></p>
+        <div class="cmp" id="cmp" hidden><img id="cmpA" alt=""><img class="aft" id="cmpB" alt=""><span class="dv"></span><span class="tag l" id="cmpAL"></span><span class="tag r" id="cmpBL"></span><input type="range" id="cmpRange" min="0" max="100" value="50" data-ta="photo.compare"></div>
+        <p class="muted" id="photoEmpty" data-t="photo.empty"></p>
+        <div class="strip" id="strip"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="journal" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel">
+                <p class="muted" id="journalEmpty" data-t="prog.empty"></p>
+        <ul class="journal" id="journal"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="move" hidden>
+    <div class="hero heroPh" style="--ph:url(img/run.jpg);--phx:34%;--phy:62%;--phyw:70%">
+      <div class="wrap" style="padding-top:10px">
+        <h1 data-t="move.title"></h1>
+        <p class="sub" data-t="move.sub"></p>
+        <p class="mvCount" id="mvCount"></p>
+      </div>
+    </div>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="secH"><h2 data-t="move.sport"></h2><p class="muted" data-t="move.sportSub"></p></div>
+      <div class="cards" id="routines"></div>
+      <p class="note" data-t="w.safety"></p>
+      <a class="linkCard big" href="#games"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></span><span><b data-t="move.games"></b><small data-t="move.gamesSub"></small></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+    </div>
+  </section>
+
+  <section data-view="games" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <p class="muted" data-t="move.gamesSub"></p>
+      <div class="cards" id="games"></div>
+    </div>
+  </section>
+
+  <section data-view="community" hidden>
+    <div class="wrap ig">
+      <p class="cmNote" id="cmOff" data-t="com.off" hidden></p>
+      <p class="muted" id="cmLoad" aria-live="polite"></p>
+      <div class="panel" id="cmJoin" hidden>
+        <h2 data-t="com.rulesT"></h2>
+        <p class="rules" data-t="com.rules"></p>
+        <div class="f"><label for="cmNick" data-t="com.nick"></label><input id="cmNick" maxlength="24" autocomplete="nickname" enterkeyhint="done"><span class="note" data-t="com.nickHint"></span></div>
+        <div class="btns"><button class="btn" type="button" id="cmJoinBtn" data-t="com.join"></button><button class="btn ghost" type="button" id="cmNickCancel" data-t="pf.cancel" hidden></button></div>
+      </div>
+      <p class="cmNote" id="cmRO" data-t="com.readOnly" hidden></p>
+      <div class="stories" id="cmStories" hidden></div>
+      <div class="seg" id="cmFilter" role="group" hidden><button type="button" data-f="all" data-t="com.all"></button><button type="button" data-f="follow" data-t="c.following"></button><button type="button" data-f="dr" data-t="com.doctors"></button><button type="button" data-f="saved" data-t="c.saved"></button></div>
+      <p class="note" id="cmDrNote" data-t="dr.note" hidden></p>
+      <div class="feed" id="cmFeed"></div>
+      <p class="muted" id="cmEmpty" hidden></p>
+    </div>
+  </section>
+
+  <section data-view="explore" hidden>
+    <div class="wrap ig">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20.5 20.5 15.5 15.5"/></svg><input id="exQ" type="search" data-tp="c.search" data-ta="c.search" autocomplete="off" enterkeyhint="search"></label>
+      <div class="people" id="exPeople"></div>
+      <p class="muted" id="exNone" data-t="c.noResults" hidden></p>
+      <div class="grid" id="exGrid"></div>
+    </div>
+  </section>
+
+  <section data-view="create" hidden>
+    <div class="wrap ig">
+      <p class="cmNote" id="crGate" hidden><span data-t="c.joinFirst"></span> <a href="#community" data-t="com.join"></a></p>
+      <form class="crForm" id="crForm" novalidate>
+        <div class="seg" id="crKind" role="group"><button type="button" data-k="post" data-t="c.post" aria-pressed="true"></button><button type="button" data-k="story" data-t="c.story" aria-pressed="false"></button></div>
+        <div class="crPrev" id="crPrev"><p id="crPrevT" dir="auto"></p><img id="crImg" alt="" hidden></div>
+        <div class="btns"><label class="filel" id="crPick"><input type="file" id="crFile" accept="image/*"><span data-t="c.addPhoto"></span></label><button class="btn ghost" type="button" id="crNoPic" data-t="c.removePhoto" hidden></button></div>
+        <p class="note" id="crPhotoOff" data-t="c.photoOff" hidden></p>
+        <label class="vh" for="crText" data-t="c.caption"></label>
+        <textarea id="crText" class="cmTa" maxlength="600" dir="auto" data-tp="c.caption"></textarea>
+        <div class="chips" id="crMoods"></div>
+        <div class="bgs" id="crBgs" hidden></div>
+        <button class="btn" type="submit" id="crGo" data-t="c.share"></button>
+      </form>
+    </div>
+  </section>
+
+  <section data-view="activity" hidden>
+    <div class="wrap ig">
+      <div class="actList" id="actList"></div>
+      <p class="muted" id="actEmpty" data-t="c.noActivity" hidden></p>
+    </div>
+  </section>
+
+  <section data-view="inbox" hidden>
+    <div class="wrap ig">
+      <p class="note lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="c.private"></span></p>
+      <div class="inList" id="inList"></div>
+      <p class="muted" id="inEmpty" data-t="c.noChats" hidden></p>
+    </div>
+  </section>
+
+  <section data-view="chat" hidden>
+    <div class="wrap ig chatWrap">
+      <div class="msgs" id="chMsgs" aria-live="polite"></div>
+      <p class="note" id="chNote" hidden></p>
+      <form class="chatF" id="chForm" novalidate><input id="chIn" maxlength="500" dir="auto" autocomplete="off" enterkeyhint="send" data-tp="c.msgPh" data-ta="c.msgPh"><button class="btn" type="submit" data-ta="c.send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button></form>
+    </div>
+  </section>
+
+  <section data-view="user" hidden>
+    <div class="wrap ig" id="uBox"></div>
+  </section>
+
+  <section data-view="post" hidden>
+    <div class="wrap ig"><div class="feed" id="poBox"></div></div>
+  </section>
+
+  <section data-view="doctors" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel" id="drPanel" hidden>
+        <h2 data-t="dr.ask"></h2>
+        <p class="muted" id="drSub" data-t="dr.askSub"></p>
+        <form id="drForm" novalidate style="display:grid;gap:12px">
+          <div class="fgrid">
+            <div class="f"><label for="drName" data-t="dr.name"></label><input id="drName" maxlength="80" autocomplete="name"></div>
+            <div class="f"><label for="drSpec" data-t="dr.spec"></label><input id="drSpec" maxlength="60"></div>
+            <div class="f"><label for="drCountry" data-t="dr.country"></label><input id="drCountry" maxlength="60" autocomplete="country-name"></div>
+            <div class="f"><label for="drReg" data-t="dr.reg"></label><input id="drReg" maxlength="40" autocomplete="off"></div>
+          </div>
+          <span class="err" id="drErr"></span>
+          <button class="btn" type="submit" data-t="dr.send" style="justify-self:start"></button>
+        </form>
+        <p class="plan" id="drState" hidden></p>
+        <p class="note" data-t="dr.note"></p>
+      </div>
+      <div class="panel"><h2 data-t="c.verified"></h2><div class="people" id="drList"></div></div>
+    </div>
+  </section>
+
+  <section data-view="mod" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel" id="modPanel">
+        <h2 data-t="mod.title"></h2>
+        <h3 data-t="mod.requests"></h3>
+        <p class="note" data-t="mod.verify"></p>
+        <div id="modReq"></div>
+        <h3 data-t="mod.reports"></h3>
+        <div id="modRep"></div>
+        <h3 data-t="com.dr"></h3>
+        <div id="modDr"></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section data-view="me" hidden>
+    <div class="hero meHero"><div class="wrap meTop">
+      <a class="meAv" id="meAv" href="#user" data-me="1"></a>
+      <div><h1 id="meName" data-t="nav.me"></h1><p class="sub" id="meSub"></p></div>
+    </div></div>
+    <div class="wrap body meBody">
+      <div class="meStats" id="meStats"></div>
+      <h2 class="grpT" data-t="me.track"></h2>
+      <div class="menu">
+        <a href="#progress"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 4v16M14.5 4v16"/></svg></span><span class="mT" data-t="prog.title"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#badges"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg></span><span class="mT" data-t="prog.badges"></span><span class="mV" id="meBadges"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#triggers"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg></span><span class="mT" data-t="prog.triggers"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#photos"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5l1.5-2h4l1.5 2"/></svg></span><span class="mT" data-t="photo.section"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#journal"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="mT" data-t="prog.journal"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      </div>
+      <h2 class="grpT" data-t="me.community"></h2>
+      <div class="menu">
+        <a href="#user" data-me="1"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><span class="mT" data-t="c.myProfile"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#inbox"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span><span class="mT" data-t="c.messages"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#doctors"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 1.6 2.7-.2.9 2.6 2.3 1.5-.8 2.6.8 2.6-2.3 1.5-.9 2.6-2.7-.2L12 20l-2.2-1.6-2.7.2-.9-2.6-2.3-1.5.8-2.6-.8-2.6 2.3-1.5.9-2.6 2.7.2z"/><path d="M8.8 11.8l2.2 2.2 4.4-4.6"/></svg></span><span class="mT" data-t="dr.ask"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#mod" id="meMod" hidden><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></span><span class="mT" data-t="mod.title"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      </div>
+      <h2 class="grpT" data-t="me.account"></h2>
+      <div class="menu">
+        <a href="#reasons"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.4 3 13 3 9.3 3 6.6 5 4.5 7.6 4.5c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6C19 4.5 21 6.6 21 9.3c0 3.7-3 7.1-9 11.2z"/></svg></span><span class="mT" data-t="pf.reasons"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+        <a href="#prefs"><span class="mI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="mT" data-t="me.settings"></span><span class="mC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      </div>
+      <div class="panel">
+        <h2 data-t="pf.help"></h2>
+        <p data-t="pf.helpText"></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="prefs" hidden>
+    <div class="wrap body pfBody" style="padding-top:20px">
+      <div class="panel">
+        <h2 data-t="pf.lang"></h2>
+        <div class="langs" id="langSeg"></div>
+      </div>
+      <form class="panel" id="pfForm" novalidate>
+        <h2 data-t="pf.habits"></h2>
+        <div class="f"><label for="pfQuitAt" data-t="f.quitAt"></label><input id="pfQuitAt" type="datetime-local"><span class="err" id="e-pfQuitAt"></span></div>
+        <div class="fgrid">
+          <div class="f"><label for="pfPerDay" data-t="f.perDay"></label><input id="pfPerDay" inputmode="numeric" autocomplete="off"><span class="err" id="e-pfPerDay"></span></div>
+          <div class="f"><label for="pfPerPack" data-t="f.perPack"></label><input id="pfPerPack" inputmode="numeric" autocomplete="off"><span class="err" id="e-pfPerPack"></span></div>
+          <div class="f"><label for="pfPackPrice" data-t="f.packPrice"></label><input id="pfPackPrice" inputmode="decimal" autocomplete="off"><span class="err" id="e-pfPackPrice"></span></div>
+          <div class="f"><label for="pfCurrency" data-t="f.currency"></label><button type="button" class="curBtn" id="pfCurrency" aria-haspopup="dialog"><b class="cc"></b><span class="cn"></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button></div>
+        </div>
+        <div class="btns"><button class="btn" type="submit" data-t="pf.save"></button><button class="btn ghost" type="button" id="restartBtn" data-t="pf.restart"></button></div>
+      </form>
+      <div class="panel span">
+        <h2 data-t="pf.data"></h2>
+        <p class="muted" id="syncNote" data-t="pf.local"></p>
+        <div class="btns"><button class="btn ghost" type="button" id="exportBtn" data-t="pf.export"></button></div>
+        <textarea id="exportText" readonly hidden aria-label="JSON"></textarea>
+        <div class="f"><label for="importText" data-t="pf.import"></label><p class="note" data-t="pf.importHint"></p><textarea id="importText" spellcheck="false"></textarea><span class="err" id="importErr"></span></div>
+        <div class="btns"><label class="filel"><input type="file" id="importFile" accept=".json,application/json,text/plain"><span data-t="pf.file"></span></label><button class="btn" type="button" id="importBtn" data-t="pf.importBtn"></button></div>
+        <div class="btns"><button class="btn danger" type="button" id="resetBtn" data-t="pf.reset"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="reasons" hidden>
+    <div class="wrap body" style="padding-top:20px">
+      <div class="panel">
+                <div class="chips" id="pfReasons"></div>
+        <div class="own"><input id="pfOwn" data-tp="ob.why.own" maxlength="200"><button class="btn ghost" type="button" id="pfOwnAdd" data-t="ob.why.add"></button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="intro" hidden>
+  <div class="inBg" aria-hidden="true"></div>
+  <div class="inTop">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="62 20" stroke-linecap="round" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="6" fill="currentColor" opacity=".45"/></svg>Nafas</div>
+    <button class="langBtn" type="button" id="introLang" aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c2.4 2.2 3.4 5 3.4 8s-1 5.8-3.4 8c-2.4-2.2-3.4-5-3.4-8s1-5.8 3.4-8z"/></svg><span id="introLangL"></span></button>
+  </div>
+  <div class="slides" id="slides" tabindex="0" aria-roledescription="carousel" aria-label="Nafas">
+    <section class="slide inPh" aria-roledescription="slide">
+      <svg class="art" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="112" fill="url(#gAir)"/><g class="ripple" fill="none" stroke="#7fe3c8" stroke-width="1.6"><circle cx="120" cy="120" r="62"/><circle cx="120" cy="120" r="62"/><circle cx="120" cy="120" r="62"/></g><circle cx="120" cy="120" r="62" fill="none" stroke="url(#gArc)" stroke-width="12" stroke-dasharray="292 98" stroke-linecap="round" transform="rotate(-90 120 120)"/><circle class="breathe" cx="120" cy="120" r="34" fill="url(#gBreath)"/></svg>
+      <h1 class="slH" data-t="intro.s0.t"></h1>
+      <p class="slT" data-t="intro.s0.sub"></p>
+    </section>
+    <section class="slide" aria-roledescription="slide">
+      <svg class="art" viewBox="0 0 240 200" aria-hidden="true"><circle cx="120" cy="100" r="96" fill="url(#gAir)"/><path d="M120 172C68 136 36 108 36 73c0-22 17-39 39-39 19 0 35 11 45 28 10-17 26-28 45-28 22 0 39 17 39 39 0 35-32 63-84 99z" fill="rgba(127,227,200,.1)" stroke="#7fe3c8" stroke-width="5" stroke-linejoin="round"/><path class="pulse" d="M8 106h64l12-28 16 54 15-44 10 18h107" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="slN" data-t="intro.s1.n"></div>
+      <p class="slT" data-t="intro.s1.t"></p>
+      <p class="slSrc">WHO · NHS</p>
+    </section>
+    <section class="slide" aria-roledescription="slide">
+      <svg class="art" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="88" fill="url(#gAir)"/><g id="inTicks"></g><circle cx="110" cy="110" r="96" fill="none" stroke="url(#gArc)" stroke-width="12"/><circle cx="110" cy="110" r="52" fill="#7fe3c8" opacity=".14"/><path d="M86 112l17 17 33-38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="slN" data-t="intro.s2.n"></div>
+      <p class="slT" data-t="intro.s2.t"></p>
+      <p class="slSrc">WHO</p>
+    </section>
+    <section class="slide calcS" aria-roledescription="slide">
+      <svg class="art hg" viewBox="0 0 80 100" aria-hidden="true"><path d="M21 8c0 22 19 30 19 42S21 72 21 92M59 8c0 22-19 30-19 42s19 20 19 42" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.4)" stroke-width="3"/><path d="M28 24h24c-3 9-12 13-12 22 0-9-9-13-12-22z" fill="#7fe3c8"/><path class="sand" d="M40 50v36" stroke="#7fe3c8" stroke-width="2.4" stroke-dasharray="3 4"/><path d="M25 88h30c-2-7-9-12-15-13-6 1-13 6-15 13z" fill="#7fe3c8" opacity=".85"/><path d="M14 8h52M14 92h52" stroke="#eafaf6" stroke-width="5" stroke-linecap="round"/></svg>
+      <p class="slQ" data-t="intro.calc.title"></p>
+      <div class="inStep"><button type="button" id="calcMinus" aria-label="−">−</button><output id="calcN" aria-live="polite">15</output><button type="button" id="calcPlus" aria-label="+">+</button></div>
+      <p class="calcU" data-t="f.perDay"></p>
+      <div class="calcBig"><b id="calcD"></b><span id="calcDU"></span></div>
+      <p class="calcR" data-t="intro.calc.res"></p>
+      <p class="calcT" data-t="intro.calc.t"></p>
+      <p class="slSrc">UCL · Journal of Addiction · 2024</p>
+    </section>
+    <section class="slide" aria-roledescription="slide">
+      <svg class="art" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="106" fill="none" stroke="rgba(127,227,200,.1)" stroke-width="1.5"/><circle cx="110" cy="110" r="92" fill="none" stroke="rgba(127,227,200,.2)" stroke-width="1.5"/><circle class="breathe" cx="110" cy="110" r="78" fill="url(#gBreath)"/></svg>
+      <div class="slN" data-t="intro.s3.n"></div>
+      <p class="slT" data-t="intro.s3.t"></p>
+    </section>
+    <section class="slide" aria-roledescription="slide">
+      <svg class="art" viewBox="0 0 200 190" aria-hidden="true"><defs><clipPath id="lobes2"><path d="M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z"/><path d="M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z"/></clipPath></defs><g fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.3)" stroke-width="1.5"><path d="M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z"/><path d="M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z"/></g><g clip-path="url(#lobes2)"><rect class="rise" x="0" y="40" width="200" height="140" fill="url(#gLung)"/></g><path d="M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86" fill="none" stroke="#eafaf6" stroke-width="7" stroke-linecap="round"/></svg>
+      <div class="slN" data-t="intro.s4.n"></div>
+      <p class="slT" data-t="intro.s4.t"></p>
+    </section>
+  </div>
+  <div class="inFoot">
+    <div class="dots" id="inDots"></div>
+    <div class="inAct"><button class="btn ghost" type="button" id="inSkip" data-t="intro.skip"></button><button class="btn wide" type="button" id="inNext"></button></div>
+  </div>
+</div>
+
+<div id="ob" hidden>
+  <div class="obIn">
+    <div class="obTop">
+      <div class="dots" id="obDots"><i></i><i></i><i></i><i></i></div>
+      <p class="stepL" id="obStepL"></p>
+    </div>
+    <div class="obStep" data-step="0">
+      <h1 data-t="ob.quit.title"></h1>
+      <p class="muted" data-t="ob.quit.sub"></p>
+      <div class="opts">
+        <button class="opt" type="button" id="quitNow" aria-pressed="true"><span data-t="ob.quit.now"></span><span class="ck">✓</span></button>
+        <button class="opt" type="button" id="quitPick" aria-pressed="false"><span data-t="ob.quit.pick"></span><span class="ck">✓</span></button>
+      </div>
+      <div class="f" id="quitAtF" hidden><label for="quitAt" data-t="f.quitAt"></label><input id="quitAt" type="datetime-local"><span class="err" id="e-quitAt"></span></div>
+    </div>
+    <div class="obStep" data-step="1" hidden>
+      <h1 data-t="ob.habit.title"></h1>
+      <div class="f"><label for="perDay" data-t="f.perDay"></label><input id="perDay" inputmode="numeric" placeholder="15" autocomplete="off"><span class="err" id="e-perDay"></span></div>
+      <div class="f"><label for="perPack" data-t="f.perPack"></label><input id="perPack" inputmode="numeric" value="20" autocomplete="off"><span class="err" id="e-perPack"></span></div>
+      <div class="fgrid">
+        <div class="f"><label for="packPrice" data-t="f.packPrice"></label><input id="packPrice" inputmode="decimal" autocomplete="off"><span class="err" id="e-packPrice"></span></div>
+        <div class="f"><label for="currency" data-t="f.currency"></label><button type="button" class="curBtn" id="currency" aria-haspopup="dialog"><b class="cc"></b><span class="cn"></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button></div>
+      </div>
+      <p class="preview" id="obPreview" aria-live="polite"></p>
+    </div>
+    <div class="obStep" data-step="2" hidden>
+      <h1 data-t="ob.why.title"></h1>
+      <p class="muted" data-t="ob.why.sub"></p>
+      <div class="chips" id="obReasons"></div>
+      <div class="own"><input id="ownReason" data-tp="ob.why.own" maxlength="200"><button class="btn ghost" type="button" id="ownAdd" data-t="ob.why.add"></button></div>
+      <p class="note" data-t="ob.privacy"></p>
+    </div>
+    <div class="obStep" data-step="3" hidden>
+      <div class="panel selfie">
+        <div class="ph" id="selfiePrev"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle cx="16" cy="19" r="1.6" fill="currentColor"/><circle cx="28" cy="19" r="1.6" fill="currentColor"/><path d="M15.5 27c3.6 3.4 9.4 3.4 13 0"/></svg></div>
+        <div class="tx"><h2 data-t="ob.photo.title"></h2><p class="muted" data-t="ob.photo.sub"></p><button class="btn ghost" type="button" data-photo id="selfieBtn"><span id="selfieL"></span></button></div>
+      </div>
+      <h1 data-t="ob.promise.title"></h1>
+      <p class="muted" data-t="ob.promise.sub"></p>
+      <button class="promise" type="button" id="promise"><span class="fl"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="promRing" cx="50" cy="50" r="46" fill="none" stroke="var(--teal)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><span class="pIn"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 34C9 26 4 20 4 13.5 4 9 7.5 6 11.6 6c3.6 0 6.4 2 8.4 5 2-3 4.8-5 8.4-5C32.5 6 36 9 36 13.5 36 20 31 26 20 34z"/></svg><span data-t="ob.promise.btn"></span></span></button>
+    </div>
+    <div class="obAct">
+      <button class="btn ghost" type="button" id="obBack" data-t="ob.back"></button>
+      <button class="btn wide" type="button" id="obNext" data-t="ob.next"></button>
+    </div>
+  </div>
+</div>
+
+<div id="sos" role="dialog" aria-modal="true" aria-labelledby="sosT" hidden>
+  <div class="sosIn">
+    <div class="sosTop"><div><h1 id="sosT" data-t="sos.title"></h1><p data-t="sos.sub"></p></div><button class="close" type="button" id="sosClose" data-ta="sos.close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="breath" id="breath">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(127,227,200,.16)" stroke-width="1.6"/><circle id="cdRing" cx="50" cy="50" r="48" fill="none" stroke="#7fe3c8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg>
+      <i></i><b id="breathWord"></b>
+    </div>
+    <p class="left" id="sosLeft" aria-live="polite"></p>
+    <div class="sosBox" id="sosReasonsBox"><h2 data-t="sos.reasons"></h2><div class="chips" id="sosReasons"></div></div>
+    <div class="sosBox"><h2 data-t="sos.tipsTitle"></h2><ul id="sosTips"></ul></div>
+    <div class="sosAct"><button class="ok" type="button" id="sosDone" data-t="sos.done"></button><button class="no" type="button" id="sosSmoked" data-t="sos.smoked"></button></div>
+  </div>
+</div>
+
+<div id="work" class="ovl" role="dialog" aria-modal="true" aria-labelledby="wkT" hidden>
+  <div class="ovIn">
+    <div class="sosTop"><div><h1 id="wkT"></h1><p id="wkSub"></p></div><button class="close" type="button" id="wkClose" data-ta="sos.close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div id="wkRun" style="display:contents">
+      <div class="wkDots" id="wkDots" aria-hidden="true"></div>
+      <div class="wkStage">
+        <div class="wkFig">
+          <svg class="man" id="man" viewBox="0 0 200 250" aria-hidden="true"></svg>
+          <div class="wkBar" aria-hidden="true"><i id="wkArc"></i></div>
+        </div>
+        <div class="wkRow"><h2 class="wkName" id="wkName" aria-live="polite"></h2><div class="wkSec" id="wkSec" aria-hidden="true"></div></div>
+        <p class="wkPh" id="wkPh"></p>
+        <p class="wkTx" id="wkTx"></p>
+        <p class="wkNext" id="wkNext"></p>
+      </div>
+      <div class="wkAct"><button class="btn ghost" type="button" id="wkPause"></button><button class="btn" type="button" id="wkSkip" data-t="w.skip"></button></div>
+    </div>
+    <div class="wkDone" id="wkDone" hidden>
+      <span class="winI" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 data-t="w.done"></h2>
+      <p data-t="w.doneSub"></p>
+      <p class="gmBest" id="wkCount"></p>
+      <button class="btn" type="button" id="wkFinish" data-t="party.go" style="min-width:60%"></button>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="ovl" role="dialog" aria-modal="true" aria-labelledby="gmT" hidden>
+  <div class="ovIn">
+    <div class="sosTop"><div><h1 id="gmT"></h1><p id="gmS"></p></div><button class="close" type="button" id="gmClose" data-ta="sos.close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div id="gmBody" style="display:contents"></div>
+  </div>
+</div>
+
+<dialog id="slipDlg" aria-labelledby="slipT">
+  <div class="in">
+    <h2 id="slipT" data-t="slip.title"></h2>
+    <p class="muted" data-t="slip.sub"></p>
+    <div class="stepper"><button type="button" id="slipMinus" aria-label="−">−</button><output id="slipCount">1</output><button type="button" id="slipPlus" aria-label="+">+</button></div>
+    <p class="muted" style="text-align:center" data-t="slip.count"></p>
+    <p class="lbl" data-t="trig.q"></p>
+    <div class="chips trigs" id="slipTrig"></div>
+    <button class="btn" type="button" id="slipSave" data-t="slip.save"></button>
+    <button class="btn ghost" type="button" id="slipRestart" data-t="slip.restart"></button>
+    <button class="link" type="button" id="slipCancel" data-t="slip.cancel"></button>
+  </div>
+</dialog>
+
+<dialog id="trigDlg" aria-labelledby="trigT">
+  <div class="in">
+    <span class="winI" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <h2 id="trigT" data-t="sos.win"></h2>
+    <p class="muted" data-t="trig.q"></p>
+    <div class="chips trigs" id="trigList"></div>
+    <button class="link" type="button" id="trigSkip" data-t="trig.skip"></button>
+  </div>
+</dialog>
+
+<dialog id="curDlg" class="curD" aria-labelledby="curT">
+  <div class="in">
+    <h2 id="curT" data-t="f.currency"></h2>
+    <input id="curQ" type="search" data-tp="cur.search" data-ta="cur.search" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <div class="curList" id="curList"></div>
+    <button class="link" type="button" id="curClose" data-t="pf.cancel"></button>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg">
+  <div class="in">
+    <h2 data-t="pf.resetConfirm"></h2>
+    <div class="btns"><button class="btn ghost wide" type="button" id="confirmNo" data-t="pf.cancel"></button><button class="btn wide" style="background:var(--coral);border-color:var(--coral);color:var(--onCoral)" type="button" id="confirmYes" data-t="pf.resetYes"></button></div>
+  </div>
+</dialog>
+
+<dialog id="langDlg" aria-labelledby="langT">
+  <div class="in">
+    <h2 id="langT" data-t="ob.lang.title"></h2>
+    <div class="langs" id="langList"></div>
+    <button class="link" type="button" id="langClose" data-t="sos.close"></button>
+  </div>
+</dialog>
+
+<dialog id="goalDlg" aria-labelledby="goalT">
+  <form class="in" id="goalForm" novalidate>
+    <h2 id="goalT" data-t="goal.title"></h2>
+    <div class="f"><label for="goalNameIn" data-t="goal.name"></label><input id="goalNameIn" maxlength="60" autocomplete="off"></div>
+    <div class="f"><label for="goalPriceIn"><span data-t="goal.price"></span> <span id="goalCur"></span></label><input id="goalPriceIn" inputmode="decimal" autocomplete="off"></div>
+    <span class="err" id="goalErr"></span>
+    <button class="btn" type="submit" data-t="pf.save"></button>
+    <button class="btn danger" type="button" id="goalRemove" data-t="goal.remove"></button>
+    <button class="link" type="button" id="goalCancel" data-t="pf.cancel"></button>
+  </form>
+</dialog>
+
+<div id="story" role="dialog" aria-modal="true" aria-label="Story" hidden><div class="stIn" id="stIn"></div></div>
+
+<dialog id="editDlg" aria-labelledby="editT">
+  <form class="in" id="editForm" novalidate>
+    <h2 id="editT" data-t="c.editProfile"></h2>
+    <div class="edAv"><span class="av big" id="edAv"></span><div class="btns"><label class="filel"><input type="file" id="edFile" accept="image/*"><span data-t="c.choosePhoto"></span></label><button class="btn ghost" type="button" id="edNoPic" data-t="c.removePhoto"></button></div></div>
+    <p class="note" id="edPhotoOff" data-t="c.photoOff" hidden></p>
+    <div class="f"><label for="edNick" data-t="com.nick"></label><input id="edNick" maxlength="24" autocomplete="nickname"></div>
+    <div class="f"><label for="edBio" data-t="c.bio"></label><textarea id="edBio" class="cmTa" maxlength="150" dir="auto"></textarea></div>
+    <label class="tog"><input type="checkbox" id="edDays"><span data-t="c.showDays"></span></label>
+    <button class="btn" type="submit" data-t="pf.save"></button>
+    <button class="link" type="button" id="edCancel" data-t="pf.cancel"></button>
+  </form>
+</dialog>
+
+<dialog id="pplDlg" aria-labelledby="pplT">
+  <div class="in">
+    <h2 id="pplT"></h2>
+    <div class="people" id="pplList"></div>
+    <button class="link" type="button" id="pplClose" data-t="sos.close"></button>
+  </div>
+</dialog>
+
+<div id="party" role="dialog" aria-modal="true" aria-labelledby="partyT" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="partyIn">
+    <div class="pa" id="partyArt"></div>
+    <h1 id="partyT"></h1>
+    <div class="pBig" id="partyBig"></div>
+    <p id="partyS"></p>
+    <p id="partyMore"></p>
+    <button class="btn" type="button" id="partyGo" data-t="party.go"></button>
+  </div>
+</div>
+
+<input type="file" id="photoIn" class="vh" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">
+
+<div id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo" hidden data-t="toast.undo"></button></div>
+
+<script src="core.js"></script>
+<script src="rig.js"></script>
+<script src="i18n.js"></script>
+<script src="lang/aeb.js"></script>
+<script src="lang/ar.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/it.js"></script>
+<script src="lang/tr.js"></script>
+<script src="lang/pt.js"></script>
+<script src="lang/extra.js"></script>
+<script src="js/app/base.js"></script>
+<script src="js/app/router.js"></script>
+<script src="js/app/store.js"></script>
+<script src="js/features/currency.js"></script>
+<script src="js/features/onboarding.js"></script>
+<script src="js/features/today.js"></script>
+<script src="js/features/money.js"></script>
+<script src="js/features/celebrate.js"></script>
+<script src="js/features/health.js"></script>
+<script src="js/features/progress.js"></script>
+<script src="js/features/photos.js"></script>
+<script src="js/features/sos.js"></script>
+<script src="js/features/move.js"></script>
+<script src="js/features/games.js"></script>
+<script src="js/features/me.js"></script>
+<script src="js/community/data.js"></script>
+<script src="js/community/feed.js"></script>
+<script src="js/community/stories.js"></script>
+<script src="js/community/create.js"></script>
+<script src="js/community/explore.js"></script>
+<script src="js/community/profile.js"></script>
+<script src="js/community/activity.js"></script>
+<script src="js/community/messages.js"></script>
+<script src="js/community/doctors.js"></script>
+<script src="js/app/boot.js"></script>
+</body>
+</html>
