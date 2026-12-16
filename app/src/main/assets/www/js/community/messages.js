@@ -3,7 +3,7 @@
    the public half in dm/<id>. Two people derive the same secret (ECDH P-256) and encrypt every
    message with AES-GCM. dm/<id> holds only the messages that person sent, unreadable to anyone
    but the two of them, the app's owner included. */
-page('inbox', { group: 'com', bar: true, render: () => renderInbox() });
+page('inbox', { tab: 'community', group: 'com', bar: true, render: () => renderInbox() });
 page('chat', {
   tab: 'community', group: 'com', parent: 'inbox', ok: () => !!com.view.chat,
   title: () => nameOf(com.view.chat), extra: () => avatar(com.view.chat, nameOf(com.view.chat)),

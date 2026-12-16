@@ -1,5 +1,5 @@
 /* Explore: search people by name, suggestions to follow, and a grid of every post. */
-page('explore', { group: 'com', bar: true, render: () => renderExplore() });
+page('explore', { tab: 'community', group: 'com', bar: true, render: () => renderExplore() });
 
 // A square thumbnail of a post: its photo, or the start of its text on its colour.
 const tileHtml = p => p.img

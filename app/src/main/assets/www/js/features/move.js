@@ -46,7 +46,7 @@ function renderMove() {
   const fig = (ex, at) => window.NafasRig ? `<svg class="fig" viewBox="${window.NafasRig.VIEWBOX}" aria-hidden="true">${window.NafasRig.svg(ex, at)}</svg>` : '';
   $('#routines').innerHTML = Object.keys(C.ROUTINES).map(id => `<button class="card cv" type="button" data-routine="${id}"><span class="cvV"><span class="cI">${R_IC[id]}</span><span class="chip">${esc(fmtMin(C.routineSec(id)))}</span>${fig(...R_POSE[id])}</span><span class="cvB"><h3>${esc(t('r.' + id))}</h3><p>${esc(t('r.' + id + '.d'))}</p><span class="meta"><span></span><span class="go">${esc(t('w.start'))}</span></span></span></button>`).join('');
   const b = bests();
-  $('#games').innerHTML = GAMES.map(g => `<button class="card cv gm" type="button" data-game="${g}"><span class="cvV"><span class="cI">${G_IC[g]}</span>${b[g] != null ? `<span class="chip">${esc(t('g.best', { n: fmtInt(b[g]) }))}</span>` : ''}${G_ART[g]}</span><span class="cvB"><h3>${esc(t('g.' + g))}</h3><p>${esc(t('g.' + g + '.d'))}</p><span class="meta"><span></span><span class="go">${esc(t('g.play'))}</span></span></span></button>`).join('');
+  $('#gameCards').innerHTML = GAMES.map(g => `<button class="card cv gm" type="button" data-game="${g}"><span class="cvV"><span class="cI">${G_IC[g]}</span>${b[g] != null ? `<span class="chip">${esc(t('g.best', { n: fmtInt(b[g]) }))}</span>` : ''}${G_ART[g]}</span><span class="cvB"><h3>${esc(t('g.' + g))}</h3><p>${esc(t('g.' + g + '.d'))}</p><span class="meta"><span></span><span class="go">${esc(t('g.play'))}</span></span></span></button>`).join('');
 }
 
 /* workout player: 3 s to get ready, then each move on a ring countdown */
@@ -141,7 +141,7 @@ function closeWork() {
 
 onInit(() => {
   $('#routines').addEventListener('click', e => { const b = e.target.closest('[data-routine]'); if (b) openWork(b.dataset.routine); });
-  $('#games').addEventListener('click', e => { const b = e.target.closest('[data-game]'); if (b) openGame(b.dataset.game); });
+  $('#gameCards').addEventListener('click', e => { const b = e.target.closest('[data-game]'); if (b) openGame(b.dataset.game); });
   $('#wkClose').addEventListener('click', closeWork);
   $('#wkFinish').addEventListener('click', closeWork);
   $('#wkSkip').addEventListener('click', workNext);

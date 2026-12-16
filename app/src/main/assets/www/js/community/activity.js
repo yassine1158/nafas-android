@@ -1,7 +1,7 @@
 /* Activity: who cheered your posts and stories, who commented, who started following you.
    Worked out from everyone's public doc; "new" means since you last opened this page. */
 page('activity', {
-  group: 'com', bar: true,
+  tab: 'community', group: 'com', bar: true,
   enter: () => { com.actPrev = lsGet('nafas.actSeen', 0); lsSetv('nafas.actSeen', Date.now()); updateBadges(); },
   render: () => renderActivity(),
 });

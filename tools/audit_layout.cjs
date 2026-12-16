@@ -7,9 +7,12 @@
      - text wider than its box, or running off the screen,
      - a page wider than the screen,
      - buttons or links of a fixed bar sitting under the status bar or the navigation bar,
-     - broken pictures, requests that fail, console errors.
+     - broken pictures, requests that fail, console errors,
+     - a page that opens scrolled down, an element id equal to a page name (the browser jumps to it),
+     - a page where no bottom tab is lit.
    Usage: node tools/audit_layout.cjs [langs] [width]   e.g.  node tools/audit_layout.cjs en,de 360
           STRESS=1 node tools/audit_layout.cjs ...   big numbers: 420 days, 30 a day, a pack at 35,000 IDR
+          DARK=1 node tools/audit_layout.cjs ...     the phone in dark mode
    Needs Playwright (require('playwright')). Screenshots go to tools/shots/audit/. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -17,7 +20,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..', 'app/src/main/assets/www');
 const LANGS = (process.argv[2] || 'en,fr,aeb,aeb-latn,ar,es,de,it,pt,tr').split(',');
 const WIDTH = +(process.argv[3] || 384), HEIGHT = Math.round(WIDTH * 2.1667);
-const SAT = 28, SAB = 48, STRESS = !!process.env.STRESS;
+const SAT = 28, SAB = 48, STRESS = !!process.env.STRESS, DARK = !!process.env.DARK;
 let PORT = 0; // any free port, so several runs can go side by side
 const SHOTS = path.join(__dirname, 'shots', 'audit');
 const PAGES = ['home', 'money', 'health', 'symptoms', 'progress', 'badges', 'triggers', 'photos', 'journal', 'move', 'games',
@@ -108,7 +111,7 @@ const serve = () => new Promise(ok => {
     const found = new Map();
     const note = (screen, list) => list.forEach(x => { if (!found.has(x)) found.set(x, screen); });
     const open = async withMock => {
-      const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+      const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: DARK ? 'dark' : 'light', hasTouch: true, isMobile: true });
       await ctx.route(u => !u.href.startsWith(`http://127.0.0.1:${PORT}/`), r => r.abort());
       await ctx.addInitScript(bars + (withMock ? `window.__lang = '${lang}';\n${mock}` : `try { localStorage.setItem('nafas.lang', '${lang}'); } catch (e) {}`));
       if (withMock && STRESS) await ctx.addInitScript(() => {
@@ -125,7 +128,7 @@ const serve = () => new Promise(ok => {
     const look = async (page, screen) => {
       await page.waitForTimeout(350);
       note(screen, await page.evaluate(check, { sat: SAT, sab: SAB }));
-      await page.screenshot({ path: path.join(SHOTS, `${lang}-${WIDTH}${STRESS ? '-stress' : ''}-${screen}.png`) });
+      await page.screenshot({ path: path.join(SHOTS, `${lang}-${WIDTH}${STRESS ? '-stress' : ''}${DARK ? '-dark' : ''}-${screen}.png`) });
     };
 
     // first start: intro slides and the onboarding steps
@@ -146,10 +149,16 @@ const serve = () => new Promise(ok => {
       await page.goto(`http://127.0.0.1:${PORT}/index.html#home`);
       await page.waitForTimeout(1500);
       await page.evaluate(() => { const b = document.querySelector('#partyGo'); if (b && !document.querySelector('#party').hidden) b.click(); state.profile.seen = C.unlocked(stats()); });
+      // an element whose id is a page name makes the browser jump to it when that page opens
+      note('(page ids)', await page.evaluate(() => Object.keys(PAGES).filter(k => document.getElementById(k)).map(k => `element id "${k}" is also a page name`)));
       for (const v of PAGES) {
         await page.evaluate(v => { location.hash = v; }, v);
         await page.waitForTimeout(250);
         await look(page, v);
+        const y = await page.evaluate(() => Math.round(scrollY));
+        if (y > 0) note(v, [`opens scrolled down ${y}px (a new page starts at the top)`]);
+        const lit = await page.evaluate(() => !!document.querySelector('.top nav a[aria-current="page"]'));
+        if (!lit) note(v, [`no bottom tab is lit (${v})`]);
         // also the bottom of long pages
         const long = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight * 1.3);
         if (long) { await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await look(page, v + '-end'); await page.evaluate(() => scrollTo(0, 0)); }

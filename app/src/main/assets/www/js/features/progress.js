@@ -47,14 +47,14 @@ function renderBadges() {
   const s = stats();
   const bs = C.badges(s);
   $('#earned').textContent = t('prog.earned', { n: bs.filter(b => b.earned).length, total: bs.length });
-  $('#badges').innerHTML = bs.map(b => `<div class="badge${b.earned ? '' : ' off'}">${medal(b)}<span>${esc(t('bd.' + b.id))}</span></div>`).join('');
+  $('#badgeGrid').innerHTML = bs.map(b => `<div class="badge${b.earned ? '' : ' off'}">${medal(b)}<span>${esc(t('bd.' + b.id))}</span></div>`).join('');
 }
 
 function renderJournal() {
   const evs = state.events.filter(e => e.type !== 'pledge').sort((a, b) => b.at - a.at).slice(0, 80);
   const df = new Intl.DateTimeFormat(loc(), { dateStyle: 'medium', timeStyle: 'short' });
   $('#journalEmpty').hidden = evs.length > 0;
-  $('#journal').innerHTML = evs.map(e => `<li><span class="k ${e.type}"></span><span class="tx"><span>${esc((e.type === 'slip' ? t('ev.slip', { n: e.count || 1 }) : e.type === 'move' ? t('ev.move', { name: t('r.' + e.kind) }) : t('ev.' + e.type)) + (e.trigger ? ' · ' + t('trig.' + e.trigger) : ''))}</span><time>${esc(df.format(e.at))}</time></span><button class="ib" type="button" data-del="${esc(e.id)}" aria-label="${esc(t('prog.delete'))}">${BIN}</button></li>`).join('');
+  $('#journalList').innerHTML = evs.map(e => `<li><span class="k ${e.type}"></span><span class="tx"><span>${esc((e.type === 'slip' ? t('ev.slip', { n: e.count || 1 }) : e.type === 'move' ? t('ev.move', { name: t('r.' + e.kind) }) : t('ev.' + e.type)) + (e.trigger ? ' · ' + t('trig.' + e.trigger) : ''))}</span><time>${esc(df.format(e.at))}</time></span><button class="ib" type="button" data-del="${esc(e.id)}" aria-label="${esc(t('prog.delete'))}">${BIN}</button></li>`).join('');
 }
 
 function renderTriggers(p) {
@@ -77,7 +77,7 @@ function renderTriggers(p) {
 }
 
 onInit(() => {
-  $('#journal').addEventListener('click', e => {
+  $('#journalList').addEventListener('click', e => {
     const b = e.target.closest('[data-del]');
     if (!b) return;
     const i = state.events.findIndex(x => x.id === b.dataset.del);

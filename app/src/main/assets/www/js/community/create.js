@@ -1,5 +1,5 @@
 /* New post or story: pick a photo or write on a colour, preview it, share it. */
-page('create', { group: 'com', bar: true, render: () => renderCreate() });
+page('create', { tab: 'community', group: 'com', bar: true, render: () => renderCreate() });
 
 const newPost = { kind: 'post', file: null, url: '', mood: null, bg: 0, busy: false };
 function renderCreate() {

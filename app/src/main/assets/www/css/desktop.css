@@ -32,6 +32,6 @@ main{padding-bottom:56px}
 .pfBody{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .pfBody .span{grid-column:1/-1}
 #routines{grid-template-columns:repeat(2,minmax(0,1fr))}
-#games{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gameCards{grid-template-columns:repeat(3,minmax(0,1fr))}
 #toast{bottom:24px}
 }
