@@ -16,9 +16,12 @@ const com = {
 /* ---------- small helpers ---------- */
 const hashN = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
 const initial = s => Array.from(String(s || '').trim())[0] || '?';
-const imgUrl = id => '/_blob/' + id;
+const imgUrl = id => backend.blobUrl(id);
 const refused = e => !!e && (e.code === 'invalid_argument' || e.code === 'not_granted');
 const fresh = snap => !snap.metadata || !snap.metadata.fromCache;
+// What a community page says while it can't show anything yet.
+const comOffKey = () => (window.claude ? 'com.off' : 'com.offApp');
+const comWait = () => t(com.st === 'off' ? comOffKey() : com.st === 'signin' ? 'acc.first' : 'com.loading');
 const cleanText = (v, n) => String(v || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/g, '').trim().slice(0, n);
 const lsGet = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const lsSetv = (k, v) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
@@ -113,23 +116,26 @@ function updateBadges() {
   $('#cmMe').innerHTML = joined() ? avatar(com.me, com.mine.nick) : CM_ME;
 }
 
+// The db, user and assets come from claude.ai's runtime or from Firebase (js/app/backend.js).
 async function startCommunity() {
-  if (!window.claude || !window.claude.use) { com.st = 'off'; renderCom(); return; }
+  const kind = backend.kind();
+  if (!kind) { com.st = 'off'; renderCom(); return; }
   com.st = 'loading'; renderCom();
   try {
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const [db, user] = await Promise.all([backend.use('db'), backend.use('user')]);
     const me = db && user ? await user.id() : null;
+    if (db && user && !me && kind === 'firebase') { com.st = 'signin'; renderCom(); return; } // account card on the feed
     if (!db || !me) { com.st = 'off'; renderCom(); return; }
     com.db = db; com.me = me;
     const [owner, can] = await Promise.all([Promise.resolve(user.isOwner()).catch(() => false), Promise.resolve(user.can('data.write')).catch(() => null)]);
     com.owner = owner === true; com.ro = can === false;
-    window.claude.use('assets').then(a => { com.assets = a || null; renderCom(); }).catch(() => { com.assets = null; });
+    backend.use('assets').then(a => { com.assets = a || null; renderCom(); }).catch(() => { com.assets = null; });
     const timer = setTimeout(() => { com.slow = true; renderCom(); }, 10000);
     db.collection('feed').orderBy('last', 'desc').limit(120).onSnapshot(snap => {
       const docs = {};
       snap.docs.forEach(d => { if (d.exists) docs[d.id] = d.data(); });
       com.docs = docs;
-      if (fresh(snap)) { clearTimeout(timer); com.slow = false; }
+      if (fresh(snap)) { clearTimeout(timer); com.slow = false; if (!dmk.ready) dmSetup(); } // messages key: try again once online
       com.st = 'ready';
       renderCom();
     }, () => { clearTimeout(timer); com.slow = true; if (com.st === 'loading') com.st = 'error'; renderCom(); });
@@ -169,7 +175,7 @@ async function startCommunity() {
       }, () => {});
     }
     dmSetup();
-  } catch (e) { com.st = 'off'; renderCom(); }
+  } catch (e) { com.st = kind === 'firebase' ? 'error' : 'off'; renderCom(); }
 }
 
 /* ---------- writing: one write at a time per doc, built from the latest confirmed copy ---------- */

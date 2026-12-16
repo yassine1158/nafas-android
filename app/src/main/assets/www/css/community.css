@@ -186,3 +186,9 @@
 .tog{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
 .tog input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--teal)}
 [dir=rtl] .chatF svg,[dir=rtl] .stFt button[type=submit] svg{transform:scaleX(-1)}
+
+/* community account (Android app): create an account / sign in */
+.acc .seg{justify-self:stretch}
+.acc .seg button{flex:1}
+.acc #acMsg.bad{color:var(--coral)}
+.acc .btn{justify-self:stretch}

@@ -6,7 +6,9 @@ page('post', { tab: 'community', group: 'com', parent: 'community', title: 'c.po
 function renderFeed() {
   const st = com.st, ready = st === 'ready', canW = ready && !com.ro, me = joined();
   $('#cmOff').hidden = st !== 'off';
-  $('#cmLoad').textContent = st === 'off' || (ready && !com.slow) ? '' : t(com.slow || st === 'error' ? 'com.slow' : 'com.loading');
+  $('#cmOff').dataset.t = comOffKey(); $('#cmOff').textContent = t(comOffKey());
+  renderAccount();
+  $('#cmLoad').textContent = st === 'off' || st === 'signin' || (ready && !com.slow) ? '' : t(com.slow || st === 'error' ? 'com.slow' : 'com.loading');
   $('#cmJoin').hidden = !canW || me;
   $('#cmNickCancel').hidden = true;
   $('#cmRO').hidden = !(ready && com.ro);
@@ -25,7 +27,7 @@ function renderFeed() {
 }
 function renderPostPage() {
   const box = $('#poBox');
-  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(t('com.loading'))}</p>`; return; }
+  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(comWait())}</p>`; return; }
   const p = com.items[com.view.post];
   if (!p) { box.innerHTML = `<p class="muted">${esc(t('c.gone'))}</p>`; return; }
   renderPosts(box, [p], true);

@@ -11,7 +11,7 @@ page('user', {
 
 function renderUser() {
   const box = $('#uBox'), uid = com.view.user, mine = uid === com.me;
-  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(t('com.loading'))}</p>`; return; }
+  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(comWait())}</p>`; return; }
   if (mine && !joined()) { box.innerHTML = `<p class="cmNote">${esc(t('c.joinFirst'))} <a href="#community">${esc(t('com.join'))}</a></p>`; return; }
   const p = com.people[uid];
   if (!p) { box.innerHTML = `<p class="muted">${esc(t('c.gone'))}</p>`; return; }

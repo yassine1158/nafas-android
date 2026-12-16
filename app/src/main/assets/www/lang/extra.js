@@ -214,4 +214,106 @@
     'c.message': "Mesaj", 'c.save': "Kaydet", 'c.likes': "{n} destek", 'c.comments': "{n} yorumun tümünü gör", 'c.postT': "Gönderi", 'c.nobody': "Henüz kimse yok.",
     'c.you': "Hikayen", 'c.noFollowPosts': "Gönderilerini burada görmek için insanları takip et.", 'c.noPostsMe': "İlk gönderini paylaş: günün nasıl geçiyor?", 'c.noPosts': "Henüz gönderi yok.",
   });
+
+  /* community account in the Android app (Firebase): create an account, sign in, sign out */
+  add('en', {
+    'acc.title': "Your community account", 'acc.sub': "Create a free account to post, follow people and send private messages. Your progress stays on this phone.",
+    'acc.up': "Create account", 'acc.in': "Sign in", 'acc.email': "Email", 'acc.pass': "Password",
+    'acc.passHint': "At least 8 characters. It also locks your private messages, so keep it safe.", 'acc.forgot': "Forgot your password?", 'acc.busy': "One moment…",
+    'acc.badLogin': "Wrong email or password.", 'acc.taken': "This email already has an account. Tap Sign in.", 'acc.weak': "Choose a password of at least 8 characters.",
+    'acc.badEmail': "Check the email address.", 'acc.many': "Too many tries. Wait a few minutes and try again.",
+    'acc.resetSent': "If this email has an account, we sent it a link to choose a new password. After a reset, older private messages can't be opened.",
+    'acc.as': "Signed in as {email}", 'acc.out': "Sign out", 'acc.first': "Create an account or sign in on the Community page first.",
+    'com.offApp': "The community isn't available in this version of Nafas yet.",
+  });
+  add('fr', {
+    'acc.title': "Votre compte communauté", 'acc.sub': "Créez un compte gratuit pour publier, suivre des personnes et envoyer des messages privés. Votre progression reste sur ce téléphone.",
+    'acc.up': "Créer un compte", 'acc.in': "Se connecter", 'acc.email': "E-mail", 'acc.pass': "Mot de passe",
+    'acc.passHint': "Au moins 8 caractères. Il protège aussi vos messages privés : gardez-le bien.", 'acc.forgot': "Mot de passe oublié ?", 'acc.busy': "Un instant…",
+    'acc.badLogin': "E-mail ou mot de passe incorrect.", 'acc.taken': "Cet e-mail a déjà un compte. Touchez « Se connecter ».", 'acc.weak': "Choisissez un mot de passe d'au moins 8 caractères.",
+    'acc.badEmail': "Vérifiez l'adresse e-mail.", 'acc.many': "Trop d'essais. Attendez quelques minutes et réessayez.",
+    'acc.resetSent': "Si cet e-mail a un compte, nous lui avons envoyé un lien pour choisir un nouveau mot de passe. Après une réinitialisation, les anciens messages privés ne peuvent plus être ouverts.",
+    'acc.as': "Connecté avec {email}", 'acc.out': "Se déconnecter", 'acc.first': "Créez d'abord un compte ou connectez-vous sur la page Communauté.",
+    'com.offApp': "La communauté n'est pas encore disponible dans cette version de Nafas.",
+  });
+  add('aeb', {
+    'acc.title': "الكونت متاعك في اللّمّة", 'acc.sub': "اعمل كونت ببلاش باش تنشر، تتبّع النّاس وتبعث ميساجات خاصّة. التّقدّم متاعك يقعد في التّليفون هذا.",
+    'acc.up': "اعمل كونت", 'acc.in': "كونيكتي", 'acc.email': "الإيمايل", 'acc.pass': "كلمة السّر",
+    'acc.passHint': "على الأقل 8 حروف. هي زادة تسكّر الميساجات الخاصّة متاعك، ردّ بالك عليها.", 'acc.forgot': "نسيت كلمة السّر؟", 'acc.busy': "استنّى شويّة…",
+    'acc.badLogin': "الإيمايل ولّا كلمة السّر غالطين.", 'acc.taken': "الإيمايل هذا عندو كونت ديجا. انزل على كونيكتي.", 'acc.weak': "اختار كلمة سرّ فيها على الأقل 8 حروف.",
+    'acc.badEmail': "ثبّت في الإيمايل.", 'acc.many': "جرّبت برشا. استنّى شويّة دقايق وعاود.",
+    'acc.resetSent': "كان الإيمايل هذا عندو كونت، بعثنالو لينك باش تختار كلمة سرّ جديدة. بعد ما تبدّلها، الميساجات الخاصّة القدم ما عادش يتحلّو.",
+    'acc.as': "داخل بـ {email}", 'acc.out': "اخرج من الكونت", 'acc.first': "اعمل كونت ولّا كونيكتي في صفحة اللّمّة قبل.",
+    'com.offApp': "اللّمّة مازالت موش موجودة في النّسخة هاذي متاع نفس.",
+  });
+  add('aeb-latn', {
+    'acc.title': "El compte mte3ek fel Lamma", 'acc.sub': "A3mel compte bleech bech tnachar, tetba3 ennes w tab3ath messageet privés. El progrès mte3ek yo93od fel telifoun hedha.",
+    'acc.up': "A3mel compte", 'acc.in': "Connecti", 'acc.email': "Email", 'acc.pass': "Mot de passe",
+    'acc.passHint': "3al a9al 8 7rouf. Houwa zeda ysakkar el messageet el privés mte3ek, rodd belek 3lih.", 'acc.forgot': "Nsit el mot de passe?", 'acc.busy': "Stanna chwaya…",
+    'acc.badLogin': "El email walla el mot de passe ghaltin.", 'acc.taken': "El email hedha 3andou compte deja. Inzel 3la Connecti.", 'acc.weak': "Ikhtar mot de passe fih 3al a9al 8 7rouf.",
+    'acc.badEmail': "Thabbet fel adresse email.", 'acc.many': "Jarrabt barcha. Stanna chwaya d9aye9 w 3awed.",
+    'acc.resetSent': "Ken el email hedha 3andou compte, ba3thnalou lien bech tekhtar mot de passe jdid. Ba3d ma tbaddlou, el messageet el privés el 9dom ma3adech yet7allou.",
+    'acc.as': "Dakhel b {email}", 'acc.out': "O5rej men el compte", 'acc.first': "A3mel compte walla connecti fel page mta3 el Lamma qbal.",
+    'com.offApp': "El Lamma mezelet mech mawjouda fel version hedhi mta3 Nafas.",
+  });
+  add('ar', {
+    'acc.title': "حسابك في المجتمع", 'acc.sub': "أنشئ حسابًا مجانيًا لتنشر وتتابع الآخرين وترسل رسائل خاصة. يبقى تقدّمك على هذا الهاتف.",
+    'acc.up': "إنشاء حساب", 'acc.in': "تسجيل الدخول", 'acc.email': "البريد الإلكتروني", 'acc.pass': "كلمة المرور",
+    'acc.passHint': "8 أحرف على الأقل. وهي تحمي رسائلك الخاصة أيضًا، فاحفظها جيدًا.", 'acc.forgot': "نسيت كلمة المرور؟", 'acc.busy': "لحظة…",
+    'acc.badLogin': "البريد الإلكتروني أو كلمة المرور غير صحيحة.", 'acc.taken': "لهذا البريد حساب بالفعل. اضغط «تسجيل الدخول».", 'acc.weak': "اختر كلمة مرور من 8 أحرف على الأقل.",
+    'acc.badEmail': "تحقّق من عنوان البريد الإلكتروني.", 'acc.many': "محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.",
+    'acc.resetSent': "إذا كان لهذا البريد حساب، فقد أرسلنا إليه رابطًا لاختيار كلمة مرور جديدة. بعد إعادة التعيين لا يمكن فتح الرسائل الخاصة القديمة.",
+    'acc.as': "مسجّل الدخول باسم {email}", 'acc.out': "تسجيل الخروج", 'acc.first': "أنشئ حسابًا أو سجّل الدخول في صفحة المجتمع أولًا.",
+    'com.offApp': "المجتمع غير متاح بعد في هذا الإصدار من نَفَس.",
+  });
+  add('es', {
+    'acc.title': "Tu cuenta de la comunidad", 'acc.sub': "Crea una cuenta gratis para publicar, seguir a otras personas y enviar mensajes privados. Tu progreso se queda en este teléfono.",
+    'acc.up': "Crear cuenta", 'acc.in': "Iniciar sesión", 'acc.email': "Correo electrónico", 'acc.pass': "Contraseña",
+    'acc.passHint': "Al menos 8 caracteres. También protege tus mensajes privados, así que guárdala bien.", 'acc.forgot': "¿Olvidaste tu contraseña?", 'acc.busy': "Un momento…",
+    'acc.badLogin': "Correo o contraseña incorrectos.", 'acc.taken': "Este correo ya tiene una cuenta. Toca «Iniciar sesión».", 'acc.weak': "Elige una contraseña de al menos 8 caracteres.",
+    'acc.badEmail': "Revisa la dirección de correo.", 'acc.many': "Demasiados intentos. Espera unos minutos e inténtalo otra vez.",
+    'acc.resetSent': "Si este correo tiene una cuenta, le enviamos un enlace para elegir una contraseña nueva. Después del cambio, los mensajes privados anteriores ya no se pueden abrir.",
+    'acc.as': "Sesión iniciada como {email}", 'acc.out': "Cerrar sesión", 'acc.first': "Primero crea una cuenta o inicia sesión en la página Comunidad.",
+    'com.offApp': "La comunidad aún no está disponible en esta versión de Nafas.",
+  });
+  add('de', {
+    'acc.title': "Dein Community-Konto", 'acc.sub': "Erstelle ein kostenloses Konto, um zu posten, anderen zu folgen und private Nachrichten zu senden. Dein Fortschritt bleibt auf diesem Handy.",
+    'acc.up': "Konto erstellen", 'acc.in': "Anmelden", 'acc.email': "E-Mail", 'acc.pass': "Passwort",
+    'acc.passHint': "Mindestens 8 Zeichen. Es schützt auch deine privaten Nachrichten, also bewahre es gut auf.", 'acc.forgot': "Passwort vergessen?", 'acc.busy': "Einen Moment…",
+    'acc.badLogin': "E-Mail oder Passwort ist falsch.", 'acc.taken': "Für diese E-Mail gibt es schon ein Konto. Tippe auf „Anmelden“.", 'acc.weak': "Wähle ein Passwort mit mindestens 8 Zeichen.",
+    'acc.badEmail': "Prüfe die E-Mail-Adresse.", 'acc.many': "Zu viele Versuche. Warte ein paar Minuten und versuch es nochmal.",
+    'acc.resetSent': "Wenn es für diese E-Mail ein Konto gibt, haben wir einen Link für ein neues Passwort geschickt. Nach dem Zurücksetzen lassen sich ältere private Nachrichten nicht mehr öffnen.",
+    'acc.as': "Angemeldet als {email}", 'acc.out': "Abmelden", 'acc.first': "Erstelle zuerst ein Konto oder melde dich auf der Community-Seite an.",
+    'com.offApp': "Die Community ist in dieser Version von Nafas noch nicht verfügbar.",
+  });
+  add('it', {
+    'acc.title': "Il tuo account della community", 'acc.sub': "Crea un account gratuito per pubblicare, seguire altre persone e inviare messaggi privati. I tuoi progressi restano su questo telefono.",
+    'acc.up': "Crea account", 'acc.in': "Accedi", 'acc.email': "Email", 'acc.pass': "Password",
+    'acc.passHint': "Almeno 8 caratteri. Protegge anche i tuoi messaggi privati, quindi custodiscila bene.", 'acc.forgot': "Password dimenticata?", 'acc.busy': "Un momento…",
+    'acc.badLogin': "Email o password errate.", 'acc.taken': "Questa email ha già un account. Tocca «Accedi».", 'acc.weak': "Scegli una password di almeno 8 caratteri.",
+    'acc.badEmail': "Controlla l'indirizzo email.", 'acc.many': "Troppi tentativi. Aspetta qualche minuto e riprova.",
+    'acc.resetSent': "Se questa email ha un account, le abbiamo inviato un link per scegliere una nuova password. Dopo il ripristino, i vecchi messaggi privati non si possono più aprire.",
+    'acc.as': "Accesso effettuato come {email}", 'acc.out': "Esci", 'acc.first': "Prima crea un account o accedi nella pagina Community.",
+    'com.offApp': "La community non è ancora disponibile in questa versione di Nafas.",
+  });
+  add('pt', {
+    'acc.title': "Sua conta da comunidade", 'acc.sub': "Crie uma conta grátis para publicar, seguir pessoas e enviar mensagens privadas. Seu progresso fica neste celular.",
+    'acc.up': "Criar conta", 'acc.in': "Entrar", 'acc.email': "E-mail", 'acc.pass': "Senha",
+    'acc.passHint': "Pelo menos 8 caracteres. Ela também protege suas mensagens privadas, então guarde bem.", 'acc.forgot': "Esqueceu a senha?", 'acc.busy': "Um momento…",
+    'acc.badLogin': "E-mail ou senha incorretos.", 'acc.taken': "Este e-mail já tem uma conta. Toque em Entrar.", 'acc.weak': "Escolha uma senha com pelo menos 8 caracteres.",
+    'acc.badEmail': "Confira o endereço de e-mail.", 'acc.many': "Tentativas demais. Espere alguns minutos e tente de novo.",
+    'acc.resetSent': "Se este e-mail tiver uma conta, enviamos um link para escolher uma nova senha. Depois da redefinição, as mensagens privadas antigas não podem mais ser abertas.",
+    'acc.as': "Conectado como {email}", 'acc.out': "Sair", 'acc.first': "Primeiro crie uma conta ou entre na página Comunidade.",
+    'com.offApp': "A comunidade ainda não está disponível nesta versão do Nafas.",
+  });
+  add('tr', {
+    'acc.title': "Topluluk hesabın", 'acc.sub': "Paylaşım yapmak, insanları takip etmek ve özel mesaj göndermek için ücretsiz bir hesap oluştur. İlerlemen bu telefonda kalır.",
+    'acc.up': "Hesap oluştur", 'acc.in': "Giriş yap", 'acc.email': "E-posta", 'acc.pass': "Şifre",
+    'acc.passHint': "En az 8 karakter. Özel mesajlarını da korur, o yüzden iyi sakla.", 'acc.forgot': "Şifreni mi unuttun?", 'acc.busy': "Bir saniye…",
+    'acc.badLogin': "E-posta veya şifre yanlış.", 'acc.taken': "Bu e-postanın zaten bir hesabı var. Giriş yap'a dokun.", 'acc.weak': "En az 8 karakterli bir şifre seç.",
+    'acc.badEmail': "E-posta adresini kontrol et.", 'acc.many': "Çok fazla deneme. Birkaç dakika bekleyip tekrar dene.",
+    'acc.resetSent': "Bu e-postanın bir hesabı varsa, yeni bir şifre seçmek için bağlantı gönderdik. Sıfırlamadan sonra eski özel mesajlar açılamaz.",
+    'acc.as': "{email} olarak giriş yapıldı", 'acc.out': "Çıkış yap", 'acc.first': "Önce Topluluk sayfasında hesap oluştur ya da giriş yap.",
+    'com.offApp': "Topluluk, Nafas'ın bu sürümünde henüz kullanılamıyor.",
+  });
 })(typeof self !== 'undefined' ? self : this);

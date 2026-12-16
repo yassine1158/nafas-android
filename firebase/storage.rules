@@ -1,0 +1,17 @@
+rules_version = '2';
+// Nafas community pictures (Android app). A picture lives at u/<uid>/<name>; only that person
+// uploads or deletes it. Anyone with the link can view it (<img> can't send a sign-in), the
+// links are long and random, and the pictures are the ones people chose to post.
+// Paste into Firebase console → Storage → Rules, then Publish.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /u/{uid}/{name} {
+      allow get: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && name.matches('[a-z0-9]{8,40}')
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
