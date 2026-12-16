@@ -26,7 +26,10 @@ tools/firebase-sdk/                               rebuilds www/vendor/firebase.j
 - The repo has `gradle/wrapper/gradle-wrapper.properties` but **no gradle-wrapper.jar / gradlew**: Android Studio
   and the CI (`gradle/actions/setup-gradle` with version 8.9, then `gradle assembleDebug`) don't need them.
   Run `gradle wrapper --gradle-version 8.9` locally if you want `./gradlew`.
-- Debug-signed APK only for now. For Play Store: release signing config + keystore in GitHub secrets.
+- Debug build, signed with the fixed key `signing/nafas.keystore` (alias `nafas`, password `nafas-app`, set in
+  `app/build.gradle.kts`). **Never change or delete it**: a new key means Android refuses to update the installed
+  app, and uninstalling erases the phone's data. Fine while the repo is private; before making it public, move the
+  key to GitHub secrets. For Play Store: release signing config + upload key in GitHub secrets.
 
 ### Web app (`app/src/main/assets/www`)
 Classic `<script>` files (no modules, no bundler) loaded **in the order listed at the bottom of index.html**.
