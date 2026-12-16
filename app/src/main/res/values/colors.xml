@@ -1,3 +1,10 @@
 <resources>
+    <!-- the launcher icon's background: the same in dark mode -->
     <color name="nafas_blue">#1846D1</color>
+    <!-- the band at the top of the page (the CSS colour band in css/base.css): behind the status bar and while starting -->
+    <color name="nafas_band">#1846D1</color>
+    <!-- the tab bar (the CSS colour card): behind the navigation buttons on Android 8.1 to 10 -->
+    <color name="nafas_bar">#FFFFFF</color>
+    <!-- behind the navigation buttons on the dark screens (craving, workout, game, story) -->
+    <color name="nafas_bar_dark">#0E1833</color>
 </resources>

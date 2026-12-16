@@ -1,0 +1,4 @@
+<resources>
+    <!-- dark navigation buttons over the light tab bar (Android 8.1 to 10) -->
+    <bool name="nafas_light_bars">true</bool>
+</resources>

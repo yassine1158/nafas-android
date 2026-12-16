@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', 'app/src/main/assets/www');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const BARS = `window.NafasAndroid = { insets: () => '{"t":28,"r":0,"b":48,"l":0}' };`;
+const BARS = `window.__icons = []; window.NafasAndroid = { insets: () => '{"t":28,"r":0,"b":48,"l":0}', navIcons: t => window.__icons.push(t) };`;
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock.js'), 'utf8');
 
 const serve = () => new Promise(ok => {
@@ -28,8 +28,8 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   const errors = [];
 
   // A fresh phone: the app with a profile and the community stand-in (withProfile), or a first start.
-  async function open(hash, withProfile = true, motion = 'reduce') {
-    const ctx = await browser.newContext({ viewport: { width: 384, height: 832 }, hasTouch: true, isMobile: true, reducedMotion: motion });
+  async function open(hash, withProfile = true, motion = 'reduce', scheme = 'light') {
+    const ctx = await browser.newContext({ viewport: { width: 384, height: 832 }, hasTouch: true, isMobile: true, reducedMotion: motion, colorScheme: scheme });
     const here = base.replace('/index.html', '/'), away = [];
     ctx.on('request', q => { if (!q.url().startsWith(here) && !/^(data|blob):/.test(q.url())) away.push(q.url()); });
     await ctx.route(u => !u.href.startsWith(here), r => r.abort());
@@ -320,6 +320,30 @@ const near = (a, b) => Math.abs(a - b) <= 3;
       return n;
     });
     expect(calls > 0, 'text was not fitted again after a font loaded');
+    await ctx.close();
+  });
+
+  await test('The phone\'s navigation buttons stay readable: dark on a light page, light on dark screens', async () => {
+    const icons = page => page.evaluate(() => window.__icons[window.__icons.length - 1]);
+    const tick = page => page.waitForTimeout(100);
+    let { ctx, page } = await open('home');
+    expect(await icons(page) === 'dark', 'light page: ' + await icons(page));
+    await page.click('#sosBtn'); await tick(page);
+    expect(await icons(page) === 'light', 'craving screen: ' + await icons(page));
+    await back(page); expect(await icons(page) === 'dark', 'after the craving screen: ' + await icons(page));
+    await page.evaluate(() => $('#langDlg').showModal()); await tick(page);
+    expect(await icons(page) === 'light', 'open window: ' + await icons(page));
+    await back(page); expect(await icons(page) === 'dark', 'after the window: ' + await icons(page));
+    await page.evaluate(() => openGame('tf')); await tick(page);
+    expect(await icons(page) === 'light', 'game: ' + await icons(page));
+    await ctx.close();
+    ({ ctx, page } = await open('', false));
+    expect(await icons(page) === 'light', 'intro: ' + await icons(page));
+    await page.evaluate(() => startOb()); await tick(page);
+    expect(await icons(page) === 'dark', 'onboarding: ' + await icons(page));
+    await ctx.close();
+    ({ ctx, page } = await open('home', true, 'reduce', 'dark'));
+    expect(await icons(page) === 'light', 'dark mode: ' + await icons(page));
     await ctx.close();
   });
 

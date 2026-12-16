@@ -1,0 +1,8 @@
+<resources>
+    <!-- Android 8.1+: the navigation bar continues the tab bar, with buttons that show on it.
+         From Android 11 the page is drawn under it instead (MainActivity.edgeToEdge). -->
+    <style name="Theme.Nafas" parent="Base.Theme.Nafas">
+        <item name="android:navigationBarColor">@color/nafas_bar</item>
+        <item name="android:windowLightNavigationBar">@bool/nafas_light_bars</item>
+    </style>
+</resources>

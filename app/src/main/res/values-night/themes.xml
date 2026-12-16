@@ -1,0 +1,8 @@
+<resources>
+    <!-- Dark mode on the phone: a dark theme, so the WebView tells the page prefers-color-scheme: dark
+         and the app follows with its own dark palette -->
+    <style name="Base.Theme.Nafas" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/nafas_band</item>
+        <item name="android:windowBackground">@color/nafas_band</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <!-- dark mode: the page's dark palette (css/base.css) -->
+    <color name="nafas_band">#0F2A7A</color>
+    <color name="nafas_bar">#0E1833</color>
+</resources>

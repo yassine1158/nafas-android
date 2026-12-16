@@ -4,10 +4,12 @@ import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -32,14 +34,23 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
-    // The system bars' sizes in CSS pixels, as JSON {t, r, b, l}, for js/app/insets.js.
+    // The system bars' sizes in CSS pixels, as JSON {t, r, b, l, k} (k: the keyboard), for js/app/insets.js.
     // Read from the page's JavaBridge thread, written on the main thread.
     @Volatile private var bars = "null"
+
+    // The navigation buttons: dark ones over a light page, light ones over a dark screen. The page says
+    // which (js/app/insets.js); until it does, they follow the phone's dark mode.
+    private var navDark = false
 
     /** What the page can ask the app: window.NafasAndroid in JavaScript. */
     inner class Bridge {
         @JavascriptInterface
         fun insets(): String = bars
+
+        @JavascriptInterface
+        fun navIcons(tone: String) {
+            runOnUiThread { navDark = tone == "dark"; paintBars() }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -51,7 +62,7 @@ class MainActivity : Activity() {
             .build()
 
         web = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#1846D1"))
+            setBackgroundColor(getColor(R.color.nafas_band)) // until the page paints: the band's colour
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true      // the app saves your progress in localStorage
             settings.databaseEnabled = true
@@ -89,17 +100,41 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(Bridge(), "NafasAndroid")
 
         // The WebView ignores padding, so it sits in a frame: the frame's padding is what moves it.
+        // What shows of the frame is the strip the keyboard slides over: the tab bar's colour.
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#1846D1"))
+            setBackgroundColor(getColor(R.color.nafas_bar))
             addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         setContentView(root)
         // Android 11+: edge to edge, like Android 15 forces. Below that the system keeps the page
-        // between the bars (status bar in the theme's cobalt) and the keyboard resizes the window.
+        // between the bars (status bar in the band colour of themes.xml) and the keyboard resizes the window.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) edgeToEdge(root)
+        navDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES
+        paintBars()
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState)
-        else web.loadUrl(START)
+        // back where the person was (after Android closed the app in the background), else the start page
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START)
+    }
+
+    /**
+     * The bars' icons. The clock and status icons are always white: the page's top is the band (cobalt,
+     * or deep blue in dark mode). The navigation buttons follow navDark. Android 8.0 can only draw white
+     * buttons, so its navigation bar stays black (themes.xml); 8.1 to 10 colour the bar itself.
+     */
+    private fun paintBars() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.insetsController?.setSystemBarsAppearance(
+                if (navDark) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0,
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = getColor(if (navDark) R.color.nafas_bar else R.color.nafas_bar_dark)
+            val v = window.decorView
+            @Suppress("DEPRECATION")
+            v.systemUiVisibility = if (navDark) v.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            else v.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+        }
     }
 
     /**
@@ -115,8 +150,6 @@ class MainActivity : Activity() {
         window.statusBarColor = Color.TRANSPARENT
         @Suppress("DEPRECATION")
         window.navigationBarColor = Color.TRANSPARENT
-        // white clock and icons on the cobalt band
-        window.insetsController?.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
         root.setOnApplyWindowInsetsListener { v, insets ->
             val sys = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             val ime = insets.getInsets(WindowInsets.Type.ime()).bottom
@@ -127,6 +160,7 @@ class MainActivity : Activity() {
                 .put("r", sys.right / d)
                 .put("b", if (ime > 0) 0.0 else sys.bottom / d) // the keyboard covers the navigation bar
                 .put("l", sys.left / d)
+                .put("k", ime / d) // the keyboard's height: while it is open the tab bar steps aside
                 .toString()
             web.evaluateJavascript("window.nafasInsets&&nafasInsets($bars)", null)
             WindowInsets.CONSUMED
@@ -149,14 +183,25 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    // the phone's back button goes back through the app's pages
+    /**
+     * The phone's Back button: the page decides (window.nafasBack in js/app/nav.js). It closes what is
+     * open (a window, the craving screen, a workout…) or goes back a page and answers "done"; on Today
+     * with nothing open it answers "exit". If the page cannot answer, the browser history is used.
+     */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack()
-        else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
+        web.evaluateJavascript("window.nafasBack?nafasBack():'web'") { answer ->
+            when (answer) {
+                "\"done\"" -> Unit
+                "\"exit\"" -> leave()
+                else -> if (web.canGoBack()) web.goBack() else leave()
+            }
         }
+    }
+
+    private fun leave() {
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
     }
 
     override fun onDestroy() {

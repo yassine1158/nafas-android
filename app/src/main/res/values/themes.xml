@@ -1,7 +1,12 @@
 <resources>
-    <style name="Theme.Nafas" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#1846D1</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowBackground">@color/nafas_blue</item>
+    <!-- Light: the WebView then tells the page prefers-color-scheme: light -->
+    <style name="Base.Theme.Nafas" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/nafas_band</item>
+        <item name="android:windowBackground">@color/nafas_band</item>
+    </style>
+
+    <!-- Android 8.0 can only draw white navigation buttons: a black bar (values-v27 for 8.1+) -->
+    <style name="Theme.Nafas" parent="Base.Theme.Nafas">
+        <item name="android:navigationBarColor">#000000</item>
     </style>
 </resources>
