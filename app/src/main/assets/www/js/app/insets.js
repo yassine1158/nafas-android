@@ -1,6 +1,6 @@
 /* The Android app (MainActivity) shows the page edge to edge, under the status bar and the navigation
-   bar, and tells it their sizes: NafasAndroid.insets() at start, then nafasInsets({t, r, b, l}) on every
-   change (rotation, keyboard). They become the CSS variables --sat/--sar/--sab/--sal that the
+   bar, and tells it their sizes: NafasAndroid.insets() at start, then nafasInsets({t, r, b, l, k}) on every
+   change (rotation, keyboard; k is the keyboard's height). They become the CSS variables --sat/--sar/--sab/--sal that the
    stylesheets pad with. In a browser there is no NafasAndroid and they stay env(safe-area-inset-*).
    Loaded in <head>, so the sizes are there before the first paint. */
 (() => {
@@ -12,6 +12,8 @@
     s.setProperty('--sar', px(v.r));
     s.setProperty('--sab', px(v.b));
     s.setProperty('--sal', px(v.l));
+    // k: the keyboard's height; while it is open the tab bar steps aside (css/base.css)
+    document.documentElement.classList.toggle('kb', typeof v.k === 'number' && v.k > 0);
   };
   window.nafasInsets = put;
   try {

@@ -1,3 +1,14 @@
 /* Reduced motion: no animation for people who ask for none. */
 @media(prefers-reduced-motion:reduce){.bigHeart{display:none}}
-@media(prefers-reduced-motion:reduce){#arc{transition:none}.breath.go i{animation:none;transform:scale(.85)}.sos:active{transform:none}.pulse{animation:none;stroke-dashoffset:0}.breathe,.rise,.partyIn,.confetti i,.sand{animation:none}.ripple circle{animation:none;opacity:.25}.ripple circle:nth-child(2){transform:scale(1.35);opacity:.15}.ripple circle:nth-child(3){transform:scale(1.7);opacity:.07}.gbar i{transition:none}.card.cv,.qOpt,.wkBar i,.qTime i{transition:none}.card.cv:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}.breath.go i{animation:none;transform:scale(.85)}.pulse{animation:none;stroke-dashoffset:0}.breathe,.rise,.partyIn,.confetti i,.sand{animation:none}.ripple circle{animation:none;opacity:.25}.ripple circle:nth-child(2){transform:scale(1.35);opacity:.15}.ripple circle:nth-child(3){transform:scale(1.7);opacity:.07}.gbar i{transition:none}.card.cv,.qOpt,.wkBar i,.qTime i{transition:none}.card.cv:hover{transform:none}}
+
+/* Touch: every control answers a press. Zero specificity (:where), so a component can still set its own. */
+:where(button,a[href],[role=button],summary,label.filel,.top nav .ic){transition:scale .16s ease}
+:where(button,a[href],[role=button],summary,label.filel):where(:active):where(:not(:disabled,[aria-disabled=true])){scale:.96}
+:where(.linkCard,.tile,.card,.inRow,.wide,.sos,.qOpt):where(:active):where(:not(:disabled,[aria-disabled=true])){scale:.985}
+.top nav a:active{scale:none}
+.top nav a:active .ic{scale:.88}
+/* a new page fades in */
+@keyframes pageIn{from{opacity:0}}
+[data-view]:not([hidden]){animation:pageIn .16s ease-out}
+@media(prefers-reduced-motion:reduce){:where(button,a[href],[role=button],summary,label.filel,.top nav .ic){transition:none}[data-view]:not([hidden]){animation:none}}

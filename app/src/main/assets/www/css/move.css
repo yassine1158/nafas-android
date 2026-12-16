@@ -95,7 +95,7 @@
 .qTime.stop{opacity:.35}
 .qOpts{display:grid;gap:10px}
 .qOpt{min-height:60px;border-radius:18px;border:1.5px solid #2c5a54;background:#0b3d38;color:#e9faf5;font:600 17px/1.3 var(--fd);padding:10px 14px;text-align:start;display:flex;align-items:center;gap:12px;transition:transform .12s,background .12s}
-.qOpt:active:not(:disabled){transform:scale(.98)}
+
 .qOpt span{flex:1}
 .qOpt em{font-style:normal;flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);font:700 15px var(--fd);color:#9fcac0}
 .qOpt.ok{border-color:var(--mint);background:rgba(127,227,200,.16)}

@@ -34,7 +34,7 @@
 .tile .tI svg{width:22px;height:22px}
 .tile .lbl{font-size:14px}
 .tile b{font:600 clamp(20px,5.6vw,26px)/1.15 var(--fd);color:var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile:active{transform:scale(.98)}
+
 @media(min-width:860px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-column:1/-1}}
 /* Me hub */
 .meHero{padding-bottom:30px}

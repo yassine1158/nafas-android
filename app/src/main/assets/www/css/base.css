@@ -20,7 +20,9 @@
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
 body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+/* text people may want to copy */
+input,textarea,[contenteditable],.msgs,.cmt,.uBio,.journal{-webkit-user-select:text;user-select:text}
 h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,6vw,42px);font-weight:600}
 h2{font-size:19px;font-weight:600}
@@ -108,3 +110,7 @@ textarea{min-height:96px;resize:vertical;font-family:ui-monospace,Menlo,Consolas
 /* cover cards: a picture on top, words below */
 /* full-screen players share the craving screen's night colours */
 /* games */
+
+/* Keyboard open on a phone (html.kb, set by js/app/insets.js): the tab bar steps aside and what you
+   type sits right on the keyboard. */
+@media(max-width:859.98px){html.kb .top nav{display:none}html.kb main{padding-bottom:16px}html.kb .chatF{bottom:0}html.kb #toast{bottom:16px}}
