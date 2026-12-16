@@ -6,6 +6,7 @@
 <title>Nafas</title>
 <meta name="claude:search" content="Nafas is a quit-smoking app in ten languages, organised as one page per feature under five tabs (Today, Health, Community, Activity, Me), including Tunisian Derja in Arabic letters and Arabic read right to left, with every world currency. It opens with a six-slide intro and a calculator of the life smoking costs, a hold-to-promise and an optional selfie, then shows a live smoke-free dial, a daily promise streak, money saved toward a goal, life won back, packs not bought, healing lungs with a withdrawal-symptoms guide, a calendar, badges with celebrations, craving triggers and hours with a plan, a private face-photo journal, a 3-minute breathing screen for cravings, a sport corner of short guided workouts with an animated figure, games that show smoking for what it is (save your lungs, what is in a cigarette, true or false), and a photo-sharing style community with stories, photo and text posts, double-tap hearts, comments, saved posts, profiles, follows, activity and end-to-end encrypted private messages, where people share how they feel and cheer each other on, with verified doctors' advice and moderation by the owner. Bright cobalt-blue band with sky-blue and coral accents on white cards. Also known as a stop-smoking tracker or quit counter.">
 <meta name="theme-color" content="#1846d1">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
@@ -72,7 +73,7 @@
             <circle id="tip" cx="150" cy="14" r="7" fill="#fff" stroke="#3fc4a4" stroke-width="3"/>
           </svg>
           <div class="dialC" id="ringOn">
-            <div class="big" id="ringDays">0</div>
+            <div class="ringNum" id="ringDays">0</div>
             <div class="bigU"><span id="ringUnit"></span> <span data-t="home.ringLabel"></span></div>
             <div class="hms">
               <div><b id="hh">0</b><span data-t="unit.h"></span></div>
@@ -82,16 +83,16 @@
           </div>
           <div class="dialC" id="countdown" hidden>
             <p class="cdL" data-t="home.starts"></p>
-            <div class="cdV" id="cdV"></div>
+            <div class="cdV fit" id="cdV"></div>
           </div>
         </div>
         <div class="info">
           <div id="next"></div>
           <div><div class="beads" id="beads"></div><div class="beadL"><span data-t="ms.m20"></span><span data-t="ms.y15"></span></div></div>
           <div class="hstats">
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="13" width="14" height="4.5" rx="1"/><path d="M19 13v4.5M21.5 13v4.5M4 4l16 16"/></svg><b id="avoided">0</b><span data-t="home.avoided"></span></div>
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><b id="resisted">0</b><span data-t="home.resisted"></span></div>
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z"/><path d="M5 19l7-7"/></svg><b id="streak">0</b><span data-t="home.streak"></span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="13" width="14" height="4.5" rx="1"/><path d="M19 13v4.5M21.5 13v4.5M4 4l16 16"/></svg><b class="fit" id="avoided">0</b><span data-t="home.avoided"></span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><b class="fit" id="resisted">0</b><span data-t="home.resisted"></span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z"/><path d="M5 19l7-7"/></svg><b class="fit" id="streak">0</b><span data-t="home.streak"></span></div>
           </div>
           <p class="since" id="since"></p>
         </div>
@@ -108,10 +109,10 @@
           </div>
         </div>
         <div class="tiles">
-          <a class="tile" href="#money"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><span class="lbl" data-t="home.saved"></span><b id="tMoney"></b></a>
-          <a class="tile" href="#health"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v6M12 10c-1.5 1.2-3 2-4 2M12 10c1.5 1.2 3 2 4 2"/><path d="M10 7c-3-1-6 3-6 8 0 3 1.5 5 4 5 2 0 3-1.5 3-4M14 7c3-1 6 3 6 8 0 3-1.5 5-4 5-2 0-3-1.5-3-4"/></svg></span><span class="lbl" data-t="health.recovery"></span><b id="tRec"></b></a>
-          <a class="tile" href="#progress"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 4v16M14.5 4v16"/></svg></span><span class="lbl" data-t="prog.title"></span><b id="tDays"></b></a>
-          <a class="tile" href="#badges"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg></span><span class="lbl" data-t="prog.badges"></span><b id="tBadges"></b></a>
+          <a class="tile" href="#money"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><span class="lbl" data-t="home.saved"></span><b class="fit" id="tMoney"></b></a>
+          <a class="tile" href="#health"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v6M12 10c-1.5 1.2-3 2-4 2M12 10c1.5 1.2 3 2 4 2"/><path d="M10 7c-3-1-6 3-6 8 0 3 1.5 5 4 5 2 0 3-1.5 3-4M14 7c3-1 6 3 6 8 0 3-1.5 5-4 5-2 0-3-1.5-3-4"/></svg></span><span class="lbl" data-t="health.recovery"></span><b class="fit" id="tRec"></b></a>
+          <a class="tile" href="#progress"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 4v16M14.5 4v16"/></svg></span><span class="lbl" data-t="prog.title"></span><b class="fit" id="tDays"></b></a>
+          <a class="tile" href="#badges"><span class="tI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg></span><span class="lbl" data-t="prog.badges"></span><b class="fit" id="tBadges"></b></a>
         </div>
         <div class="panel reasons" id="reasonsPanel"><h2 data-t="home.reasons"></h2><div class="chips" id="reasonsHome"></div></div>
         <div class="panel" id="photoRem" hidden>
@@ -126,7 +127,7 @@
   <section data-view="money" hidden>
     <div class="hero mnHero"><div class="wrap mnTop">
       <span class="lbl" data-t="home.saved"></span>
-      <div class="amt" id="saved"></div>
+      <div class="amt fit" id="saved"></div>
       <p class="yr" id="year"></p>
     </div></div>
     <div class="wrap body mnB" style="padding-top:20px">
@@ -732,7 +733,7 @@
   <div class="partyIn">
     <div class="pa" id="partyArt"></div>
     <h1 id="partyT"></h1>
-    <div class="pBig" id="partyBig"></div>
+    <div class="pBig fit" id="partyBig"></div>
     <p id="partyS"></p>
     <p id="partyMore"></p>
     <button class="btn" type="button" id="partyGo" data-t="party.go"></button>

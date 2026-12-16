@@ -18,7 +18,8 @@
 :root[data-theme=dark]{--bg:#070d1f;--ink:#e9efff;--muted:#9aa8c9;--teal:#8fb3ff;--teal2:#6b98ff;--onTeal:#061233;--soft:#13224a;--card:#0e1833;--line:#213159;--coral:#ff7262;--onCoral:#200604;--band:#0f2a7a}
 }
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}
+body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,6vw,42px);font-weight:600}

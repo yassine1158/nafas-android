@@ -23,9 +23,16 @@ const fresh = snap => !snap.metadata || !snap.metadata.fromCache;
 const comOffKey = () => (window.claude ? 'com.off' : 'com.offApp');
 const comWait = () => t(com.st === 'off' ? comOffKey() : com.st === 'signin' ? 'acc.first' : 'com.loading');
 const cleanText = (v, n) => String(v || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/g, '').trim().slice(0, n);
-const lsGet = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+// A value saved on this phone, or d when it is missing, unreadable or not of d's kind (list, object,
+// number), so a damaged entry can never stop the app from starting.
+const lsGet = (k, d) => {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(k));
+    return v != null && typeof v === typeof d && Array.isArray(v) === Array.isArray(d) ? v : d;
+  } catch (e) { return d; }
+};
 const lsSetv = (k, v) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
-const lsSet = k => new Set(lsGet(k, []));
+const lsSet = k => new Set(lsGet(k, []).filter(x => typeof x === 'string'));
 const lsPut = (k, s) => lsSetv(k, [...s].slice(-600));
 const seenK = lsSet('nafas.seen'), savedK = lsSet('nafas.saved');
 // Text posts and stories sit on one of these backgrounds; a hard day gets the warm one.
@@ -281,7 +288,10 @@ const dropPic = id => { if (id && com.assets) Promise.resolve(com.assets.delete(
 
 /* ---------- opening a person, a post or a chat ---------- */
 const VKEY = 'nafas.view';
-try { Object.assign(com.view, JSON.parse(window.sessionStorage.getItem(VKEY)) || {}); } catch (e) { /* no session storage */ }
+try {
+  const v = JSON.parse(window.sessionStorage.getItem(VKEY)) || {};
+  for (const k of Object.keys(com.view)) if (typeof v[k] === 'string') com.view[k] = v[k];
+} catch (e) { /* no session storage */ }
 function openView(kind, id) {
   com.view[kind] = id;
   try { window.sessionStorage.setItem(VKEY, JSON.stringify(com.view)); } catch (e) { /* no session storage */ }

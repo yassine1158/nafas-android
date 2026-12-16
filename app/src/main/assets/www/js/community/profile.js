@@ -17,7 +17,7 @@ function renderUser() {
   if (!p) { box.innerHTML = `<p class="muted">${esc(t('c.gone'))}</p>`; return; }
   const posts = com.feed.filter(x => x.uid === uid);
   const ring = p.stories.length ? `<button class="uAv" type="button" data-story="${esc(uid)}"><span class="rg${p.stories.some(s => !seenK.has(s.key)) ? '' : ' seen'}">${avatar(uid, p.name)}</span></button>` : `<span class="uAv"><span class="rg none" style="width:94px;height:94px">${avatar(uid, p.name)}</span></span>`;
-  const num = (n, k, what) => `<button type="button"${what ? ` data-ppl="${what}"` : ''}><b>${esc(fmtInt(n))}</b><span>${esc(t(k))}</span></button>`;
+  const num = (n, k, what) => `<button type="button"${what ? ` data-ppl="${what}"` : ''}><b class="fit">${esc(fmtInt(n))}</b><span class="fit">${esc(t(k))}</span></button>`;
   const d = p.since ? daysSince(p.since) : -1;
   const btns = mine
     ? `<button class="btn ghost" type="button" id="uEdit">${esc(t('c.editProfile'))}</button><button class="btn ghost" type="button" data-share-me="1">${esc(t('c.share'))}</button>`

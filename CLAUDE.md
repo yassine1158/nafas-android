@@ -12,6 +12,7 @@ app/src/main/assets/www/                          THE WEB APP (all features live
 .github/workflows/build-apk.yml                   builds Nafas.apk on every push to main → GitHub Releases
 firebase/                                         Firestore + Storage security rules (firebase.json for the CLI/emulators)
 tools/mock.js, tools/test_pages.py                headless-Chrome page tour with a fake claude.ai backend
+tools/audit_layout.cjs                            layout audit: every page/dialog × 10 languages with fake Android bars
 tools/check_labels.js                             every label in all 10 languages
 tools/firebase-test/                              rules tests + two-person end-to-end test against the Firebase emulators
 tools/firebase-sdk/                               rebuilds www/vendor/firebase.js (esbuild bundle of the Firebase SDK)
@@ -49,9 +50,9 @@ Top-level `const`/`let`/`function` of every file share ONE global scope:
 | `core.js` | pure logic, no DOM (stats, milestones, badges, money, validation, community data cleaning: `cleanFeed`, `trimFeed`, `buildFeed`, `buildPeople`, `cleanDm`…). Runs in Node too: `node -e "const C=require('./core.js')…"` |
 | `i18n.js` + `lang/*.js` + `lang/extra.js` | 10 languages: en, fr, aeb (Tunisian Derja, Arabic letters), aeb-latn (Derja, Latin letters), ar, es, de, it, pt, tr. `lang/extra.js` holds the keys added for pages/community. **Every new user-facing string = a new key in all 10 languages.** `t('key', {n: …})`; in HTML `data-t`, `data-tp` (placeholder), `data-ta` (aria-label). Arabic is RTL: use logical CSS (`inset-inline-start`, `margin-inline-end`). |
 | `rig.js` | the animated figure of the workouts |
-| `js/app/base.js` | shared helpers: `$`, `$$`, `esc`, `ic()`, `buzz`, `reduced()`, `holdable`, formatting (`money`, `fmtInt`, `fmtDur`, `pct`, `iso`), `applyLang`, `addEvent`, `touchProfile`, `toast` |
+| `js/app/base.js` | shared helpers: `$`, `$$`, `esc`, `ic()`, `buzz`, `reduced()`, `holdable`, formatting (`money`, `fmtInt`, `fmtDur`, `pct`, `iso`), `applyLang`, `addEvent`, `touchProfile`, `fitText`, `toast` |
 | `js/app/router.js` | **one page per feature.** `page(id, {tab, parent, title, bar, group, ok, render, tick, enter, leave})`, `onInit(fn)` for event wiring, `go(id)`, `showView()`, `renderAll()` |
-| `js/app/store.js` | `state` (profile + events) in localStorage key **`nafas.v1`** (never break old saved data), sync to the claude.ai account when available (claude.ai only, not Firebase) |
+| `js/app/store.js` | `state` (profile + events) in localStorage key **`nafas.v1`** (never break old saved data; read every saved value defensively: it may be old, empty or damaged), sync to the claude.ai account when available (claude.ai only, not Firebase) |
 | `js/app/insets.js` | loaded in `<head>`: the Android system bars' sizes → CSS `--sat/--sar/--sab/--sal` (browser: `env()`) |
 | `js/app/firebase-config.js` | the Firebase web config (`window.NAFAS_FIREBASE`). Empty `apiKey` = community off; empty `storageBucket` = no photo uploads |
 | `js/app/backend.js` | `backend`: one door to the online services — claude.ai's runtime if `window.claude`, else Firebase. `backend.use('db'\|'user'\|'assets')`, `backend.blobUrl(id)`, `backend.account.signUp/signIn/reset/signOut/email` |
@@ -63,6 +64,11 @@ Top-level `const`/`let`/`function` of every file share ONE global scope:
 Navigation: 5 bottom tabs `#home` (Today), `#health`, `#community`, `#move` (Activity), `#me`. Sub-pages show a back
 bar (`#subBar`); community pages show the Instagram-style bar (`#cmBar`). Never use the hash names `settings`,
 `sidebar`, `customize`, `upgrade`, `downloads`, `comment-*` (claude.ai reserves them) — settings page is `#prefs`.
+
+CSS class names: style a generic word (`.big`, `.num`, `.card`…) only inside its component (`.ringNum`, `.uNums b`);
+a global `.big{…}` once leaked a tight letter-spacing into every other `.big` and squeezed their text.
+Numbers and short labels that must stay on one line (money, counts, stat tiles) get the class `fit`: `fitText()`
+(run after every render, tick and resize) shrinks them down to 60% so they never spill out of their box.
 
 Pictures (`img/`): a `url()` in a stylesheet is relative to `css/`, so write `url(../img/x.jpg)`; declare a picture in
 the same stylesheet that uses it (e.g. `.phRun{--ph:url(../img/run.jpg)}`), never in an inline `style`.
@@ -124,9 +130,13 @@ Community data model (same on both backends; one public doc per person, written 
 3. Page tour: `pip install playwright && playwright install chromium`, then `python3 tools/test_pages.py aeb`
    (and `en`, `ar`). It serves the app, fakes db/user/assets with `tools/mock.js` (sample people, posts, a doctor),
    opens every page, saves screenshots in `tools/shots/` and prints console errors. Look at the screenshots.
-4. Firebase (community in the APK): `tools/firebase-test/README.md` — rules tests and a two-person end-to-end test
+4. Layout: `node tools/audit_layout.cjs [langs] [width]` (default all 10 languages, 384px; also `360`, and `STRESS=1`
+   for a long quit with big numbers). Fakes the Android bars, opens every page, the intro, onboarding, dialogs,
+   games and workouts, and reports squeezed/overflowing/cut-off text, controls under the bars, broken images and
+   errors. Screenshots in `tools/shots/audit/`. Must say "no problems".
+5. Firebase (community in the APK): `tools/firebase-test/README.md` — rules tests and a two-person end-to-end test
    against the emulators (`npm run emulators`, then `npm run rules` and `npm run e2e`). Look at `tools/shots/fb-*.png`.
-5. Android: push to `main` → GitHub Actions "Build APK" → Release `v1.0.<run>` with `Nafas.apk`.
+6. Android: push to `main` → GitHub Actions "Build APK" → Release `v1.0.<run>` with `Nafas.apk`.
    Yassine installs it from https://github.com/yassine1158/nafas-android/releases/latest on his phone.
 
 ## Ideas Yassine may ask for next

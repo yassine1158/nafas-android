@@ -10,7 +10,7 @@ function storyList() {
 function renderStories() {
   const canW = com.st === 'ready' && !com.ro, list = storyList(), mine = list.find(s => s.uid === com.me);
   const box = $('#cmStories'), sl = box.scrollLeft;
-  let h = canW ? `<button class="sty me" type="button" ${mine ? `data-story="${esc(com.me)}"` : 'data-compose="story"'}><span class="rg${mine ? (mine.unseen ? '' : ' seen') : ' none'}">${avatar(com.me, joined() ? com.mine.nick : '')}<b class="plus" aria-hidden="true">+</b></span><span class="nm">${esc(t('c.you'))}</span></button>` : '';
+  let h = canW ? `<button class="sty me" type="button" ${mine ? `data-story="${esc(com.me)}"` : 'data-compose="story"'}><span class="rg${mine ? (mine.unseen ? '' : ' seen') : ' none'}">${avatar(com.me, joined() ? com.mine.nick : '')}<b class="plus" aria-hidden="true">+</b></span><span class="nm fit">${esc(t('c.you'))}</span></button>` : '';
   h += list.filter(s => s.uid !== com.me).slice(0, 40).map(s => `<button class="sty${s.doctor ? ' dr' : ''}" type="button" data-story="${esc(s.uid)}"><span class="rg${s.unseen ? '' : ' seen'}">${avatar(s.uid, s.name)}</span><span class="nm" dir="auto">${esc(s.name)}</span></button>`).join('');
   box.innerHTML = h; box.hidden = !h; box.scrollLeft = sl;
 }

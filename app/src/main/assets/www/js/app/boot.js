@@ -13,9 +13,10 @@ setInterval(() => {
   if (!state.profile || $('#app').hidden || document.hidden) return;
   ticks60 = (ticks60 + 1) % 60;
   const pg = PAGES[currentView()];
-  if (pg.tick) pg.tick(ticks60);
+  if (pg.tick) { pg.tick(ticks60); fitText(); }
   if (ticks60 % 5 === 0) checkUnlocks();
 }, 1000);
+window.addEventListener('resize', () => fitText());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.profile && !$('#app').hidden) renderAll(); });
 
 if (state.profile) { enterApp(); setTimeout(checkUnlocks, 900); }
