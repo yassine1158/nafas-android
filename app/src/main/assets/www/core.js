@@ -176,16 +176,6 @@
     return out;
   }
 
-  function mergeState(local, remote) {
-    const lp = local && local.profile, rp = remote && remote.profile;
-    const profile = lp && rp ? ((rp.updatedAt || 0) > (lp.updatedAt || 0) ? rp : lp) : (lp || rp || null);
-    const map = new Map();
-    for (const e of (local && local.events) || []) map.set(e.id, e);
-    for (const e of (remote && remote.events) || []) if (!map.has(e.id)) map.set(e.id, e);
-    const events = [...map.values()].sort((a, b) => a.at - b.at);
-    return { profile, events };
-  }
-
   function detectLang(langs) {
     for (const l of langs || []) {
       const p = String(l).toLowerCase();
@@ -442,7 +432,7 @@
     MILESTONES, BADGES, EVENT_TYPES, LANGS, TRIGGERS, CURRENCIES, LIFE_MIN_PER_CIG, DAY, HOUR, MIN,
     triggerStats, hourStats, pledgeStreak, lifeMin, lifeLostDays,
     EXERCISES, ROUTINES, routineSec, CHEMS, MYTHS, QUIZ_LEN, QUIZ_SEC, MOODS, LIM, STORY_MS, BGS, assetOk, buildPeople, cleanDm, trimDm, idOk, keyOk, cleanApply, cleanReport, cleanFeed, trimFeed, cleanMod, buildFeed,
-    computeStats, milestones, nextMilestone, recovery, calendar, badges, unlocked, goalStatus, dailySeries, mergeState,
+    computeStats, milestones, nextMilestone, recovery, calendar, badges, unlocked, goalStatus, dailySeries,
     detectLang, guessCurrency, formatMoney, parseNum, validateProfile, cleanProfile, cleanEvent, parseImport, uid, dayKey,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

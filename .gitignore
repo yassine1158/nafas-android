@@ -7,3 +7,4 @@ local.properties
 tools/shots/
 node_modules
 firebase/*.log
+__pycache__/

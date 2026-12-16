@@ -1,13 +1,12 @@
-/* Online services behind one small door, so the community code doesn't care where it runs.
-   - On claude.ai: the platform's runtime, window.claude.use('db' | 'user' | 'assets').
-   - In the Android app (no window.claude): Firebase Auth + Firestore + Storage, set up in
-     js/app/firebase-config.js. The SDK (vendor/firebase.js) is only loaded then.
-   Both give the same surface:
+/* Online services behind one small door, so the community code doesn't care how they work:
+   Firebase Auth + Firestore + Storage, set up in js/app/firebase-config.js. The SDK (vendor/firebase.js)
+   is only loaded when that config is filled. The page tests (tools/mock.js) put a stand-in with the same
+   surface in window.NAFAS_TEST_BACKEND. The surface:
      db.collection(path).orderBy(field, dir).limit(n).onSnapshot(cb, err) / .get() / .doc(id)
      db.doc(path).get() / .set(value) / .delete() / .onSnapshot(cb, err)
      snapshot { id, exists, data(), metadata.fromCache }, list snapshot { docs, metadata }
      user.id() / isOwner() / can(), assets.upload(blob) → { id }, assets.delete(id), blobUrl(id)
-   Refused writes reject with code 'not_granted' (Firebase 'permission-denied'), as on claude.ai.
+   Refused writes reject with code 'not_granted' (Firebase 'permission-denied').
 
    With Firebase, everything under data/users/<id>/ is private and locked on the phone: it is
    encrypted with a random "vault" key, and the vault key is stored (vault/<id>) encrypted with a
@@ -16,15 +15,16 @@
    reset the old vault can't be opened, so a new one is made (older messages become unreadable). */
 const backend = (() => {
   'use strict';
-  const runtime = () => (window.claude && window.claude.use ? window.claude : null);
+  const stand = () => (window.NAFAS_TEST_BACKEND && window.NAFAS_TEST_BACKEND.use ? window.NAFAS_TEST_BACKEND : null);
   const conf = () => { const c = window.NAFAS_FIREBASE; return c && c.apiKey && c.projectId && c.appId ? c : null; };
-  const kind = () => (runtime() ? 'claude' : conf() ? 'firebase' : null);
+  const kind = () => (stand() ? 'test' : conf() ? 'firebase' : null);
 
   /* bytes and device storage */
   const te = new TextEncoder(), td = new TextDecoder();
   const toB64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
   const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const rand = n => crypto.getRandomValues(new Uint8Array(n));
+  const plain = o => JSON.parse(JSON.stringify(o));
   const lsGet = k => { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
   const lsPut = (k, v) => { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } };
   const lsDel = k => { try { window.localStorage.removeItem(k); } catch (e) { /* storage blocked */ } };
@@ -162,7 +162,7 @@ const backend = (() => {
   /* ---------- Storage: a picture's id is "<uid>_<name>", stored at u/<uid>/<name> ---------- */
   const blobPath = id => { const s = String(id), i = s.lastIndexOf('_'); return i > 0 && i < s.length - 1 ? 'u/' + s.slice(0, i) + '/' + s.slice(i + 1) : null; };
   function blobUrl(id) {
-    if (kind() !== 'firebase') return '/_blob/' + id;
+    if (kind() !== 'firebase') return '';
     const c = conf(), p = blobPath(id);
     if (!p || !c.storageBucket) return '';
     const host = c.emulators && c.emulators.storage ? 'http://' + c.emulators.storage : 'https://firebasestorage.googleapis.com';
@@ -221,8 +221,8 @@ const backend = (() => {
   }
 
   async function use(name) {
-    const r = runtime();
-    if (r) return r.use(name);
+    const s = stand();
+    if (s) return s.use(name);
     if (!conf()) return null;
     const f = await start();
     return name === 'db' ? f.db : name === 'user' ? f.user : name === 'assets' ? f.assets : null;

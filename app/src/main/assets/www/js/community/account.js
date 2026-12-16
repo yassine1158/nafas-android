@@ -1,6 +1,6 @@
 /* The community account in the Android app (Firebase, see js/app/backend.js): create an account or
    sign in with an email and a password, get a link to choose a new password, and sign out from
-   Me → Settings. On claude.ai the platform's own account is used and none of this shows. */
+   Me → Settings. */
 const acc = { mode: 'up', busy: false, msg: '', bad: false };
 // Firebase error code → what to tell the person
 const ACC_ERR = {

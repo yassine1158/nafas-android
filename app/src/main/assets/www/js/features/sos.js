@@ -52,7 +52,7 @@ onInit(() => {
     const b = e.target.closest('[data-trig]');
     if (!b || !trigFor) return;
     const ev = state.events.find(x => x.id === trigFor.id);
-    if (ev) { ev.trigger = b.dataset.trig; save(); pushEvent(ev); renderAll(); }
+    if (ev) { ev.trigger = b.dataset.trig; save(); renderAll(); }
     closeTrig();
     toast(t('trig.saved'));
   });

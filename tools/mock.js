@@ -1,4 +1,5 @@
-// A stand-in for the platform's db, user and assets, so the pages can be tried locally.
+// A stand-in for the community's db, user and assets (js/app/backend.js reads it from
+// window.NAFAS_TEST_BACKEND), with sample people and posts, so the pages can be tried locally.
 (() => {
   const store = {}, subs = [];
   const now = Date.now(), H = 36e5;
@@ -26,6 +27,6 @@
   const user = { id: async () => 'me1', isOwner: () => true, can: () => true };
   const assets = { upload: async b => ({ id: 'a' + Math.random().toString(36).slice(2), url: '' }), delete: async () => {}, list: async () => ({ assets: [] }) };
   window.__store = store;
-  window.claude = { use: async n => (n === 'db' ? db : n === 'user' ? user : n === 'assets' ? assets : null) };
+  window.NAFAS_TEST_BACKEND = { use: async n => (n === 'db' ? db : n === 'user' ? user : n === 'assets' ? assets : null) };
   localStorage.setItem('nafas.v1', JSON.stringify({ profile: { quitAt: now - 3 * 864e5 - 5 * H, perDay: 15, perPack: 20, packPrice: 9.5, currency: 'TND', lang: window.__lang || 'aeb', reasons: ['@health', '@family'], goal: { name: 'Bicycle', price: 600 }, updatedAt: now, seen: [] }, events: [{ id: 'e1', type: 'craving', at: now - 20 * H, trigger: 'coffee' }, { id: 'e2', type: 'pledge', at: now - 1000 }] }));
 })();

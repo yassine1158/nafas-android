@@ -67,13 +67,9 @@ onInit(() => {
     const r = C.parseImport($('#importText').value);
     if (!r.ok) { $('#importErr').textContent = t('err.import'); return; }
     $('#importErr').textContent = '';
-    const old = new Set(state.events.map(e => e.id));
     state = { profile: { ...r.data.profile, lang: r.data.profile.lang || lang, updatedAt: Date.now() }, events: r.data.events };
     lang = state.profile.lang;
-    save(); pushProfile();
-    const keep = new Set(state.events.map(e => e.id));
-    state.events.forEach(pushEvent);
-    old.forEach(id => { if (!keep.has(id)) dropEvent(id); });
+    save();
     $('#importText').value = '';
     applyLang();
     toast(t('toast.imported'));
@@ -82,7 +78,6 @@ onInit(() => {
   $('#confirmNo').addEventListener('click', () => $('#confirmDlg').close());
   $('#confirmYes').addEventListener('click', () => {
     $('#confirmDlg').close();
-    if (sync) { sync.prof.delete().catch(() => {}); state.events.forEach(e => dropEvent(e.id)); }
     state = { profile: null, events: [] };
     store.clear();
     photoDB.clear().catch(() => {}).then(loadShots);

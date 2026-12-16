@@ -138,12 +138,12 @@ const stats = () => C.computeStats(state.profile, state.events, Date.now());
 /* ---------- events ---------- */
 function addEvent(type, extra) {
   const e = { id: C.uid(), type, at: Date.now(), ...extra };
-  state.events.push(e); save(); pushEvent(e); renderAll();
+  state.events.push(e); save(); renderAll();
   return e;
 }
 function touchProfile(patch) {
   state.profile = { ...state.profile, ...patch, updatedAt: Date.now() };
-  save(); pushProfile(); renderAll();
+  save(); renderAll();
 }
 function restart() {
   addEvent('restart');

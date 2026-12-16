@@ -83,7 +83,7 @@ onInit(() => {
     const i = state.events.findIndex(x => x.id === b.dataset.del);
     if (i < 0) return;
     const [ev] = state.events.splice(i, 1);
-    save(); dropEvent(ev.id); renderAll();
-    toast(t('toast.deleted'), () => { state.events.push(ev); state.events.sort((a, c) => a.at - c.at); save(); pushEvent(ev); renderAll(); });
+    save(); renderAll();
+    toast(t('toast.deleted'), () => { state.events.push(ev); state.events.sort((a, c) => a.at - c.at); save(); renderAll(); });
   });
 });

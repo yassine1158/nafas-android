@@ -21,5 +21,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 if (state.profile) { enterApp(); setTimeout(checkUnlocks, 900); }
 else openIntro();
 loadShots();
-startSync();
 startCommunity();

@@ -20,8 +20,7 @@ const imgUrl = id => backend.blobUrl(id);
 const refused = e => !!e && (e.code === 'invalid_argument' || e.code === 'not_granted');
 const fresh = snap => !snap.metadata || !snap.metadata.fromCache;
 // What a community page says while it can't show anything yet.
-const comOffKey = () => (window.claude ? 'com.off' : 'com.offApp');
-const comWait = () => t(com.st === 'off' ? comOffKey() : com.st === 'signin' ? 'acc.first' : 'com.loading');
+const comWait = () => t(com.st === 'off' ? 'com.offApp' : com.st === 'signin' ? 'acc.first' : 'com.loading');
 const cleanText = (v, n) => String(v || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/g, '').trim().slice(0, n);
 // A value saved on this phone, or d when it is missing, unreadable or not of d's kind (list, object,
 // number), so a damaged entry can never stop the app from starting.
@@ -123,7 +122,7 @@ function updateBadges() {
   $('#cmMe').innerHTML = joined() ? avatar(com.me, com.mine.nick) : CM_ME;
 }
 
-// The db, user and assets come from claude.ai's runtime or from Firebase (js/app/backend.js).
+// The db, user and assets come from Firebase (js/app/backend.js).
 async function startCommunity() {
   const kind = backend.kind();
   if (!kind) { com.st = 'off'; renderCom(); return; }

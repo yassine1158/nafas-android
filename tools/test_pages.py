@@ -1,4 +1,4 @@
-"""Opens every page of the web app in headless Chrome with a stand-in for claude.ai's db/user/assets
+"""Opens every page of the web app in headless Chrome with a stand-in for the community's db/user/assets
 (tools/mock.js), saves a screenshot of each in tools/shots/ and prints console errors.
 Usage: pip install playwright && playwright install chromium
        python3 tools/test_pages.py aeb            (or en, ar, fr ...)

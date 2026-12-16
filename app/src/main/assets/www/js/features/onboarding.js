@@ -98,7 +98,7 @@ function obFinish() {
   const profile = { ...h, quitAt: validQuit(quitAt) ? quitAt : Date.now(), lang, reasons: ob.reasons.slice(), goal: null, updatedAt: Date.now() };
   profile.seen = C.unlocked(C.computeStats(profile, state.events, Date.now()));
   state.profile = profile;
-  save(); pushProfile();
+  save();
   enterApp();
   openParty(t(ob.mode === 'now' ? 'party.start' : 'party.title'), '', t('party.startSub'), '', SUN);
   return true;

@@ -6,7 +6,6 @@ page('post', { tab: 'community', group: 'com', parent: 'community', title: 'c.po
 function renderFeed() {
   const st = com.st, ready = st === 'ready', canW = ready && !com.ro, me = joined();
   $('#cmOff').hidden = st !== 'off';
-  $('#cmOff').dataset.t = comOffKey(); $('#cmOff').textContent = t(comOffKey());
   renderAccount();
   $('#cmLoad').textContent = st === 'off' || st === 'signin' || (ready && !com.slow) ? '' : t(com.slow || st === 'error' ? 'com.slow' : 'com.loading');
   $('#cmJoin').hidden = !canW || me;

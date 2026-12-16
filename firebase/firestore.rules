@@ -1,5 +1,5 @@
 rules_version = '2';
-// Nafas community (Android app). Same model as on claude.ai: one public doc per person, written
+// Nafas community (Android app): one public doc per person, written
 // only by that person; the owner (moderator) alone writes mod/state. Everything people write is
 // also cleaned by the app when it is read (core.js), these rules keep the shapes and sizes sane.
 // Paste into Firebase console → Firestore Database → Rules, then Publish.
