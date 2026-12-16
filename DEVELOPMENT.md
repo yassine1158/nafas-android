@@ -20,7 +20,13 @@ tools/firebase-sdk/                               rebuilds www/vendor/firebase.j
 - `WebViewAssetLoader` serves `assets/www` at `https://appassets.androidplatform.net/assets/www/index.html`
   (a secure origin, so localStorage, IndexedDB and `crypto.subtle` work).
 - File chooser (photo buttons), back button → `webView.goBack()` (the app routes on `#hash`),
-  system-bar insets applied as padding (Android 15 is edge-to-edge), external links open in the browser.
+  external links open in the browser.
+- **Edge to edge** (Android 11+, forced by Android 15): the page draws under the status bar and the navigation bar.
+  A WebView ignores padding and its `env(safe-area-inset-*)` can stay 0, so MainActivity sends the bars' sizes to
+  the page (`NafasAndroid.insets()`, then `nafasInsets({t,r,b,l})` on changes) and `js/app/insets.js` turns them
+  into the CSS variables `--sat/--sar/--sab/--sal`. **In CSS always use those, never `env(safe-area-inset-*)`.**
+  The keyboard is the bottom padding of the WebView's frame (the page shrinks above it). Below Android 11 the
+  system keeps the page between the bars.
 - AGP 8.7.3, Kotlin 2.0.21, Gradle 8.9, compileSdk/targetSdk 35, minSdk 26, dependency `androidx.webkit:webkit`.
 - The repo has `gradle/wrapper/gradle-wrapper.properties` but **no gradle-wrapper.jar / gradlew**: Android Studio
   and the CI (`gradle/actions/setup-gradle` with version 8.9, then `gradle assembleDebug`) don't need them.
@@ -45,6 +51,7 @@ Top-level `const`/`let`/`function` of every file share ONE global scope:
 | `js/app/base.js` | shared helpers: `$`, `$$`, `esc`, `ic()`, `buzz`, `reduced()`, `holdable`, formatting (`money`, `fmtInt`, `fmtDur`, `pct`, `iso`), `applyLang`, `addEvent`, `touchProfile`, `toast` |
 | `js/app/router.js` | **one page per feature.** `page(id, {tab, parent, title, bar, group, ok, render, tick, enter, leave})`, `onInit(fn)` for event wiring, `go(id)`, `showView()`, `renderAll()` |
 | `js/app/store.js` | `state` (profile + events) in localStorage key **`nafas.v1`** (never break old saved data), sync to the claude.ai account when available (claude.ai only, not Firebase) |
+| `js/app/insets.js` | loaded in `<head>`: the Android system bars' sizes → CSS `--sat/--sar/--sab/--sal` (browser: `env()`) |
 | `js/app/firebase-config.js` | the Firebase web config (`window.NAFAS_FIREBASE`). Empty `apiKey` = community off; empty `storageBucket` = no photo uploads |
 | `js/app/backend.js` | `backend`: one door to the online services — claude.ai's runtime if `window.claude`, else Firebase. `backend.use('db'\|'user'\|'assets')`, `backend.blobUrl(id)`, `backend.account.signUp/signIn/reset/signOut/email` |
 | `js/app/boot.js` | runs all `onInit`, hash routing, 1-second tick, starts everything. Loaded last. |
@@ -55,6 +62,9 @@ Top-level `const`/`let`/`function` of every file share ONE global scope:
 Navigation: 5 bottom tabs `#home` (Today), `#health`, `#community`, `#move` (Activity), `#me`. Sub-pages show a back
 bar (`#subBar`); community pages show the Instagram-style bar (`#cmBar`). Never use the hash names `settings`,
 `sidebar`, `customize`, `upgrade`, `downloads`, `comment-*` (claude.ai reserves them) — settings page is `#prefs`.
+
+Pictures (`img/`): a `url()` in a stylesheet is relative to `css/`, so write `url(../img/x.jpg)`; declare a picture in
+the same stylesheet that uses it (e.g. `.phRun{--ph:url(../img/run.jpg)}`), never in an inline `style`.
 
 Look: cobalt `#1846d1` band, sky `#9fe4ff` on the band, white cards on `#f4f7fd`, coral only for the craving button
 and slips; tokens in `:root` of `css/base.css` (light + dark). Fonts Sora + Figtree (+ IBM Plex Sans Arabic).

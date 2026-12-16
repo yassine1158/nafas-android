@@ -1,6 +1,6 @@
 /* Full-screen and pop-up layers: craving SOS, dialogs, toast, celebration, currency picker. */
 #sos{position:fixed;inset:0;z-index:40;overflow:auto;background:#06302c;color:#e9faf5;color-scheme:dark}
-.sosIn{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) var(--g) calc(24px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.sosIn{max-width:560px;margin:0 auto;padding:calc(16px + var(--sat)) var(--g) calc(24px + var(--sab));display:grid;gap:18px}
 .sosTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .sosTop h1{font-size:clamp(32px,8vw,44px);color:#fff}
 .sosTop p{color:#b9ded5;margin-top:8px}
@@ -28,7 +28,7 @@ dialog .in{display:grid;gap:14px}
 .stepper{display:flex;align-items:center;justify-content:center;gap:16px}
 .stepper button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:600 24px var(--fd)}
 .stepper output{font:600 40px var(--fd);min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
-#toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);width:max-content;background:var(--ink);color:var(--bg);border-radius:14px;padding-block:10px;padding-inline:16px 10px;display:flex;align-items:center;gap:12px;font-weight:500}
+#toast{position:fixed;left:50%;bottom:calc(78px + var(--sab));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);width:max-content;background:var(--ink);color:var(--bg);border-radius:14px;padding-block:10px;padding-inline:16px 10px;display:flex;align-items:center;gap:12px;font-weight:500}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:40px;padding:0 8px}
 #party{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--g);background:rgba(3,28,25,.8);overflow:hidden}
 .confetti i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}

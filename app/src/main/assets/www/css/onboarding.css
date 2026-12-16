@@ -1,7 +1,7 @@
 /* Intro slides, life calculator, onboarding steps, the promise circle. */
 #ob{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg)}
-.obIn{max-width:540px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:20px;padding:0 var(--g) calc(20px + env(safe-area-inset-bottom))}
-.obTop{background:var(--band);color:var(--bInk);margin:0 calc(-1 * var(--g));padding:calc(16px + env(safe-area-inset-top)) var(--g) 18px;border-radius:0 0 28px 28px}
+.obIn{max-width:540px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:20px;padding:0 var(--g) calc(20px + var(--sab))}
+.obTop{background:var(--band);color:var(--bInk);margin:0 calc(-1 * var(--g));padding:calc(16px + var(--sat)) var(--g) 18px;border-radius:0 0 28px 28px}
 .dots{display:flex;gap:6px}
 .dots i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.16)}
 .dots i.on{background:var(--mint)}
@@ -18,10 +18,10 @@
 .own input{flex:1}
 .obAct{display:flex;gap:10px}
 #intro{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;overflow:hidden;color:var(--bInk);background:radial-gradient(120% 70% at 50% 22%,#145f59 0,var(--band) 62%) var(--band)}
-.inTop{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) var(--g) 0}
+.inTop{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:calc(14px + var(--sat)) var(--g) 0}
 .langBtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#fff;font-weight:600}
 .langBtn svg{width:18px;height:18px;color:var(--mint)}
-#intro .inBg{position:absolute;inset:0;background:url(img/breathe.jpg) 50% 38%/cover no-repeat;opacity:0;transition:opacity .5s;pointer-events:none}
+#intro .inBg{position:absolute;inset:0;background:url(../img/breathe.jpg) 50% 38%/cover no-repeat;opacity:0;transition:opacity .5s;pointer-events:none}
 #intro .inBg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,48,44,.6) 0,rgba(6,48,44,0) 20%,rgba(6,48,44,0) 40%,rgba(9,64,60,.78) 64%,var(--band) 90%)}
 #intro.inPh .inBg{opacity:1}
 @media(min-width:860px){#intro .inBg{background-position:50% 62%}}
@@ -36,7 +36,7 @@
 .slN{font:700 clamp(52px,15vw,88px)/1 var(--fd);letter-spacing:-.04em;color:var(--mint);font-variant-numeric:tabular-nums}
 .slT{font:500 clamp(19px,4.8vw,25px)/1.4 var(--fd);color:#fff;max-width:21em;text-wrap:balance}
 .slSrc{font-size:13px;color:var(--bMuted)}
-.inFoot{display:grid;gap:16px;width:100%;max-width:560px;margin:0 auto;padding:6px var(--g) calc(18px + env(safe-area-inset-bottom))}
+.inFoot{display:grid;gap:16px;width:100%;max-width:560px;margin:0 auto;padding:6px var(--g) calc(18px + var(--sab))}
 .inFoot .dots{width:150px;justify-self:center}
 .inAct{display:flex;gap:10px}
 .inAct .btn{min-height:56px;font-size:17px;background:var(--mint);border-color:var(--mint);color:#03241f}
