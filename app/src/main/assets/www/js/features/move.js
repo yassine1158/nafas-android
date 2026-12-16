@@ -24,7 +24,15 @@ const G_ART = {
   tf: `<svg class="ill" viewBox="0 0 320 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(112 84)"><circle r="40" fill="#7fe3c8"/><path d="M-17 1l11 11 23-25" stroke="#03241f" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(208 84)"><circle r="40" fill="#ff7a5f"/><path d="M-14-14l28 28M14-14l-28 28" stroke="#2a0b05" stroke-width="9" stroke-linecap="round"/></g><circle cx="60" cy="40" r="6" fill="rgba(255,255,255,.18)"/><circle cx="270" cy="132" r="8" fill="rgba(255,255,255,.12)"/><circle cx="160" cy="26" r="4" fill="rgba(255,255,255,.2)"/></svg>`,
 };
 const BEST = 'nafas.games';
-const bests = () => { try { return JSON.parse(window.localStorage.getItem(BEST)) || {}; } catch (e) { return {}; } };
+// Best scores per game; anything saved that is not a count is left out.
+const bests = () => {
+  const out = {};
+  try {
+    const b = JSON.parse(window.localStorage.getItem(BEST));
+    if (b && typeof b === 'object') for (const g of GAMES) if (Number.isFinite(b[g]) && b[g] >= 0) out[g] = b[g];
+  } catch (e) { /* unreadable: no best scores */ }
+  return out;
+};
 function setBest(g, n) {
   const b = bests();
   if (b[g] >= n) return;

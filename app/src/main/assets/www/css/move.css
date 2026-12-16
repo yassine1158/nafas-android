@@ -41,7 +41,7 @@
 .wkDots i{width:22px;height:5px;border-radius:5px;background:rgba(255,255,255,.16)}
 .wkDots i.on{background:var(--mint)}
 .wkDots i.now{background:#fff}
-.wkAct{display:flex;gap:10px;margin-top:auto;position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,#06302c 30%)}
+.wkAct{display:flex;gap:10px;margin-top:auto;position:sticky;bottom:0;padding:10px 0 calc(4px + var(--sab));margin-bottom:calc(-1 * var(--sab));background:linear-gradient(transparent,#06302c 30%)}
 .wkAct .btn{flex:1}
 .wkDone{display:grid;justify-items:center;gap:12px;text-align:center;margin:auto 0}
 .wkDone .winI{width:84px;height:84px;background:rgba(127,227,200,.14);color:var(--mint)}

@@ -22,7 +22,13 @@ ticks($('#inTicks'), 110, 74, 78, 48);
 const FACE = $('#selfiePrev').innerHTML;
 const RING = '<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" fill="url(#gAir)"/><circle cx="66" cy="66" r="56" fill="none" stroke="url(#gArc)" stroke-width="9"/><circle cx="66" cy="66" r="34" fill="#7fe3c8" opacity=".16"/><path d="M50 67l11 11 22-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SUN = '<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="62" fill="url(#gAir)"/><circle cx="66" cy="66" r="58" fill="none" stroke="rgba(127,227,200,.25)" stroke-width="1.5"/><circle cx="66" cy="66" r="46" fill="url(#gBreath)"/></svg>';
-const buzz = pat => { try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) { /* not allowed here */ } };
+/* vibrate only after the person has touched the page (browsers refuse and log it before that) */
+const buzz = pat => {
+  try {
+    const ua = navigator.userActivation;
+    if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(pat);
+  } catch (e) { /* not allowed here */ }
+};
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ic = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const TRIG_IC = {
@@ -144,6 +150,18 @@ function restart() {
   const quitAt = Date.now();
   touchProfile({ quitAt, seen: C.unlocked(C.computeStats({ ...state.profile, quitAt }, state.events, quitAt)) });
   toast(t('toast.restart'));
+}
+
+// Numbers kept on one line (money, counts) that a long currency or a big amount can push out of their
+// box: every visible .fit gets a smaller font until it fits, down to 60% of its own size.
+function fitText() {
+  for (const el of document.querySelectorAll('.fit')) {
+    el.style.fontSize = '';
+    const w = el.clientWidth;
+    if (!w || el.scrollWidth <= w + 1) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    el.style.fontSize = Math.max(fs * 0.6, fs * w / el.scrollWidth - 0.25).toFixed(2) + 'px';
+  }
 }
 
 let toastTimer;

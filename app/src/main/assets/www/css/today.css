@@ -4,7 +4,7 @@
 .dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #arc{transition:stroke-dashoffset 1.2s cubic-bezier(.3,.7,.2,1)}
 .dialC{position:absolute;inset:16%;display:grid;place-content:center;text-align:center}
-.big{font:600 clamp(60px,19vw,108px)/.92 var(--fd);letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+.ringNum{font:600 clamp(60px,19vw,108px)/.92 var(--fd);letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
 .bigU{font:500 17px var(--fd);color:var(--mint);margin-top:4px}
 .hms{display:flex;gap:16px;justify-content:center;margin-top:12px}
 .hms b{display:block;font:600 21px/1.1 var(--fd);color:#fff;font-variant-numeric:tabular-nums}

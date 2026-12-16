@@ -10,7 +10,7 @@ function renderMe() {
   $('#meName').textContent = mine && mine.nick ? mine.nick : t('nav.me');
   $('#meSub').textContent = t('c.daysFree', { n: fmtSpan(s.cleanMs) });
   const st = [[fmtInt(s.d), I.dayWord(lang, s.d)], [money(s.money), t('home.saved')], [fmtInt(s.resisted), t('home.resisted')]];
-  $('#meStats').innerHTML = st.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('#meStats').innerHTML = st.map(([v, l]) => `<div><b class="fit">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   const bs = C.badges(s);
   $('#meBadges').textContent = iso(fmtInt(bs.filter(b => b.earned).length) + ' / ' + fmtInt(bs.length));
   $('#meMod').hidden = !(typeof com !== 'undefined' && com.owner);

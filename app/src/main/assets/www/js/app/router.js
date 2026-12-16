@@ -57,4 +57,5 @@ function renderAll() {
   const pg = PAGES[currentView()];
   setTitle();
   if (pg.render) pg.render();
+  fitText();
 }

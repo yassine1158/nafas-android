@@ -22,6 +22,7 @@ function openParty(title, big, sub, more, art) {
   const cols = ['#9fe4ff', '#ffffff', '#5b8cff', '#ffd84d', '#ff7262'];
   $('#confetti').innerHTML = reduced() ? '' : Array.from({ length: 64 }, (_, i) => `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};animation-duration:${(2.4 + Math.random() * 2.2).toFixed(2)}s;animation-delay:${(Math.random() * .7).toFixed(2)}s"></i>`).join('');
   $('#party').hidden = false;
+  fitText();
   document.body.style.overflow = 'hidden';
   buzz([20, 40, 70]);
   $('#partyGo').focus({ preventScroll: true });

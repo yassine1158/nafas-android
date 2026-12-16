@@ -19,7 +19,7 @@
 .sosBox h2{font-size:17px;color:#fff}
 .sosBox ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
 #sos .chip{background:#0b3d38;border-color:#1f4d47;color:#e9faf5}
-.sosAct{display:grid;gap:10px;position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,#06302c 30%)}
+.sosAct{display:grid;gap:10px;position:sticky;bottom:0;padding:10px 0 calc(4px + var(--sab));margin-bottom:calc(-1 * var(--sab));background:linear-gradient(transparent,#06302c 30%)}
 .sosAct .ok{min-height:56px;border:0;border-radius:16px;background:var(--mint);color:#03241f;font:600 18px var(--fd)}
 .sosAct .no{min-height:48px;border:1px solid #2c5a54;border-radius:16px;background:#06302c;color:#e9faf5;font-weight:600}
 dialog{border:0;border-radius:22px;padding:22px;width:min(420px,calc(100% - 32px));background:var(--bg);color:var(--ink)}

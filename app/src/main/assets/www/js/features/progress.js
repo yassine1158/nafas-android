@@ -21,7 +21,13 @@ function renderProgress() {
   $('#pgUnit').textContent = I.dayWord(lang, s.d);
   const weeks = C.calendar(p, state.events, now, 12);
   const wdF = new Intl.DateTimeFormat(loc(), { weekday: 'short' }), moF = new Intl.DateTimeFormat(loc(), { month: 'short' });
-  let h = '<span></span>' + weeks.map((w, i) => { const first = w.find(d => d.date.getDate() === 1); return `<span class="mo">${i === 0 || first ? esc(moF.format((first || w[0]).date)) : ''}</span>`; }).join('');
+  const firstOf = w => w && w.find(d => d.date.getDate() === 1);
+  // a month's name over the week it starts in; the first column names its month too, unless the
+  // second column already starts one (the two names would run into each other)
+  let h = '<span></span>' + weeks.map((w, i) => {
+    const day = firstOf(w) || (i === 0 && !firstOf(weeks[1]) ? w[0] : null);
+    return `<span class="mo">${day ? esc(moF.format(day.date)) : ''}</span>`;
+  }).join('');
   for (let r = 0; r < 7; r++) {
     h += `<span class="wd">${r % 2 === 0 && r < 6 ? esc(wdF.format(weeks[0][r].date)) : ''}</span>`;
     h += weeks.map(w => { const d = w[r]; return `<span class="cell ${d.state}${d.today ? ' today' : ''}" title="${esc(d.date.toLocaleDateString(loc()))}"></span>`; }).join('');
