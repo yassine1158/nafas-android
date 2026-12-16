@@ -30,7 +30,7 @@ function actRow(x) {
 }
 function renderActivity() {
   const box = $('#actList');
-  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(t(com.st === 'off' ? 'com.off' : 'com.loading'))}</p>`; $('#actEmpty').hidden = true; return; }
+  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(comWait())}</p>`; $('#actEmpty').hidden = true; return; }
   const items = activityItems(), seen = com.actPrev || 0;
   const nw = items.filter(x => x.at > seen), old = items.filter(x => x.at <= seen);
   box.innerHTML = (nw.length ? `<h2 class="actH">${esc(t('c.new'))}</h2>` + nw.map(actRow).join('') : '')

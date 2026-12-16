@@ -10,14 +10,15 @@ page('chat', {
   render: () => renderChat(),
 });
 
-const dmk = { priv: null, pubJ: null, ready: false, keys: new Map(), plain: new Map(), busy: false, again: false };
+const dmk = { priv: null, pubJ: null, ready: false, setting: false, keys: new Map(), plain: new Map(), busy: false, again: false };
 const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const enc = s => new TextEncoder().encode(s);
 const EC = { name: 'ECDH', namedCurve: 'P-256' };
 
 async function dmSetup() {
-  if (!window.crypto || !crypto.subtle || !com.db || !com.me) return;
+  if (!window.crypto || !crypto.subtle || !com.db || !com.me || dmk.ready || dmk.setting) return;
+  dmk.setting = true; // one at a time: two runs could each make a different key
   try {
     const ref = com.db.collection('data/users/' + com.me).doc('dmkey');
     const snap = await ref.get();
@@ -33,7 +34,7 @@ async function dmSetup() {
     dmk.ready = true;
     publishKey();
     dmChanged();
-  } catch (e) { dmk.ready = false; }
+  } catch (e) { dmk.ready = false; } finally { dmk.setting = false; }
 }
 // Put my public key in dm/<me> so others can write to me.
 function publishKey() {
@@ -109,7 +110,7 @@ async function sendDm(uid, text) {
 
 function renderInbox() {
   const box = $('#inList');
-  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(t(com.st === 'off' ? 'com.off' : 'com.loading'))}</p>`; $('#inEmpty').hidden = true; return; }
+  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(comWait())}</p>`; $('#inEmpty').hidden = true; return; }
   const r = readAt(), cs = convos();
   box.innerHTML = cs.map(c => {
     const unread = c.msgs.filter(m => m.from !== com.me && m.at > (r[c.uid] || 0)).length, tx = textOf(c.last);
@@ -122,7 +123,7 @@ function renderInbox() {
 let chatSeen = '';
 function renderChat() {
   const uid = com.view.chat, box = $('#chMsgs');
-  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(t('com.loading'))}</p>`; return; }
+  if (com.st !== 'ready') { box.innerHTML = `<p class="muted">${esc(comWait())}</p>`; return; }
   const c = convos().find(x => x.uid === uid), msgs = c ? c.msgs : [];
   let h = '', prev = 0;
   for (const m of msgs) {

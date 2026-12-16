@@ -7,7 +7,7 @@ const tileHtml = p => p.img
   : `<button class="tileP${p.doctor ? ' drM' : ''}" type="button" data-opost="${esc(p.key)}" style="${p.doctor ? '' : 'background:' + bgOf(p)}"><span dir="auto">${esc(p.text.slice(0, 120))}</span></button>`;
 
 function renderExplore() {
-  if (com.st !== 'ready') { $('#exPeople').innerHTML = `<p class="muted">${esc(t(com.st === 'off' ? 'com.off' : 'com.loading'))}</p>`; $('#exGrid').innerHTML = ''; return; }
+  if (com.st !== 'ready') { $('#exPeople').innerHTML = `<p class="muted">${esc(comWait())}</p>`; $('#exGrid').innerHTML = ''; return; }
   const q = fold($('#exQ').value.trim());
   let ids;
   if (q) {

@@ -1,0 +1,93 @@
+rules_version = '2';
+// Nafas community (Android app). Same model as on claude.ai: one public doc per person, written
+// only by that person; the owner (moderator) alone writes mod/state. Everything people write is
+// also cleaned by the app when it is read (core.js), these rules keep the shapes and sizes sane.
+// Paste into Firebase console → Firestore Database → Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // The owner: a doc owners/<your uid>, created by hand in the console.
+    function isOwner() { return signedIn() && exists(/databases/$(database)/documents/owners/$(request.auth.uid)); }
+    // People the owner banned (mod/state.banned) can still read, but no longer write.
+    function notBanned() {
+      let mod = /databases/$(database)/documents/mod/state;
+      return !exists(mod) || !(request.auth.uid in get(mod).data.get('banned', []));
+    }
+    function str(v, n) { return v is string && v.size() <= n; }
+    function list(v, n) { return v is list && v.size() <= n; }
+    function only(d, ks) { return d.keys().hasAll(ks) && d.keys().hasOnly(ks); }
+
+    // feed/<uid>: profile, posts, replies, hearts, stories, follows of one person
+    function feedOk(d) {
+      return only(d, ['nick', 'last', 'bio', 'av', 'since', 'posts', 'stories', 'follow', 'replies', 'hearts'])
+        && str(d.nick, 24) && d.last is number && str(d.bio, 150) && str(d.av, 200) && d.since is number
+        && list(d.posts, 25) && list(d.stories, 15) && list(d.follow, 500) && list(d.replies, 60) && list(d.hearts, 300);
+    }
+    match /feed/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && notBanned() && feedOk(request.resource.data);
+      allow delete: if isMe(uid);
+    }
+
+    // dm/<uid>: that person's public key and the messages they sent, end-to-end encrypted
+    function dmOk(d) {
+      return only(d, ['pub', 'out']) && list(d.out, 200)
+        && (d.pub == null || (d.pub is map && d.pub.keys().hasOnly(['kty', 'crv', 'x', 'y'])));
+    }
+    match /dm/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && notBanned() && dmOk(request.resource.data);
+      allow delete: if isMe(uid);
+    }
+
+    // mod/state: hidden posts, banned people, verified doctors. Everyone reads, the owner writes.
+    match /mod/{doc} {
+      allow read: if signedIn();
+      allow write: if doc == 'state' && isOwner()
+        && request.resource.data.keys().hasOnly(['hidden', 'banned', 'doctors'])
+        && list(request.resource.data.hidden, 2000) && list(request.resource.data.banned, 2000) && request.resource.data.doctors is map;
+    }
+
+    // apply/<uid>: a doctor's request to be verified. Seen by that person and the owner.
+    match /apply/{uid} {
+      allow read: if isMe(uid) || isOwner();
+      allow create, update: if isMe(uid) && notBanned()
+        && only(request.resource.data, ['name', 'spec', 'country', 'reg', 'at'])
+        && str(request.resource.data.name, 80) && str(request.resource.data.spec, 60) && str(request.resource.data.country, 60)
+        && str(request.resource.data.reg, 40) && request.resource.data.at is number;
+      allow delete: if isMe(uid) || isOwner();
+    }
+
+    // reports/<uid>: the posts one person reported. Seen by that person and the owner.
+    match /reports/{uid} {
+      allow read: if isMe(uid) || isOwner();
+      allow create, update: if isMe(uid) && notBanned()
+        && only(request.resource.data, ['keys', 'at']) && list(request.resource.data.keys, 50) && request.resource.data.at is number;
+      allow delete: if isMe(uid) || isOwner();
+    }
+
+    // owners/<uid>: who moderates. Made by hand in the console; each person can only check their own.
+    match /owners/{uid} {
+      allow read: if isMe(uid);
+      allow write: if false;
+    }
+
+    // vault/<uid>: the key of that person's private data, locked with their password. Only them.
+    match /vault/{uid} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
+        && only(request.resource.data, ['salt', 'it', 'iv', 'ct'])
+        && str(request.resource.data.salt, 64) && request.resource.data.it is int && request.resource.data.it >= 100000
+        && str(request.resource.data.iv, 64) && str(request.resource.data.ct, 200);
+    }
+
+    // data/users/<uid>/...: private data (the messages key). Only them, and only encrypted.
+    match /data/users/{uid}/{rest=**} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
+        && only(request.resource.data, ['v', 'iv', 'ct']) && request.resource.data.v == 1
+        && str(request.resource.data.iv, 64) && str(request.resource.data.ct, 200000);
+    }
+  }
+}

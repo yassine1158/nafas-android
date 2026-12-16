@@ -10,7 +10,11 @@ short and clear; code, comments and commit messages stay in English.
 app/src/main/java/com/nafas/app/MainActivity.kt   WebView wrapper (Kotlin)
 app/src/main/assets/www/                          THE WEB APP (all features live here)
 .github/workflows/build-apk.yml                   builds Nafas.apk on every push to main → GitHub Releases
-tools/mock.js, tools/test_pages.py                headless-Chrome page tour with a fake backend
+firebase/                                         Firestore + Storage security rules (firebase.json for the CLI/emulators)
+tools/mock.js, tools/test_pages.py                headless-Chrome page tour with a fake claude.ai backend
+tools/check_labels.js                             every label in all 10 languages
+tools/firebase-test/                              rules tests + two-person end-to-end test against the Firebase emulators
+tools/firebase-sdk/                               rebuilds www/vendor/firebase.js (esbuild bundle of the Firebase SDK)
 ```
 
 ### Android wrapper
@@ -38,10 +42,12 @@ Top-level `const`/`let`/`function` of every file share ONE global scope:
 | `rig.js` | the animated figure of the workouts |
 | `js/app/base.js` | shared helpers: `$`, `$$`, `esc`, `ic()`, `buzz`, `reduced()`, `holdable`, formatting (`money`, `fmtInt`, `fmtDur`, `pct`, `iso`), `applyLang`, `addEvent`, `touchProfile`, `toast` |
 | `js/app/router.js` | **one page per feature.** `page(id, {tab, parent, title, bar, group, ok, render, tick, enter, leave})`, `onInit(fn)` for event wiring, `go(id)`, `showView()`, `renderAll()` |
-| `js/app/store.js` | `state` (profile + events) in localStorage key **`nafas.v1`** (never break old saved data), sync to the claude.ai account when available |
+| `js/app/store.js` | `state` (profile + events) in localStorage key **`nafas.v1`** (never break old saved data), sync to the claude.ai account when available (claude.ai only, not Firebase) |
+| `js/app/firebase-config.js` | the Firebase web config (`window.NAFAS_FIREBASE`). Empty `apiKey` = community off; empty `storageBucket` = no photo uploads |
+| `js/app/backend.js` | `backend`: one door to the online services — claude.ai's runtime if `window.claude`, else Firebase. `backend.use('db'\|'user'\|'assets')`, `backend.blobUrl(id)`, `backend.account.signUp/signIn/reset/signOut/email` |
 | `js/app/boot.js` | runs all `onInit`, hash routing, 1-second tick, starts everything. Loaded last. |
 | `js/features/*.js` | today, money, health (+ symptoms), progress (+ badges, triggers, journal), photos (face journal, IndexedDB, never uploaded), sos (craving breathing, slips), move (workouts), games, me (hub, prefs, reasons), onboarding, currency, celebrate |
-| `js/community/*.js` | data (shared state `com`, db subscriptions, writes, uploads, `avatar`, `personRow`), feed (+ single post), stories, create, explore, profile (+ edit dialog), activity, messages (end-to-end encrypted DMs: ECDH P-256 + AES-GCM, private key in `data/users/<id>/dmkey`), doctors (+ moderation) |
+| `js/community/*.js` | data (shared state `com`, db subscriptions, writes, uploads, `avatar`, `personRow`, `comWait()`), account (Firebase sign up / sign in / reset / sign out card, Settings panel), feed (+ single post), stories, create, explore, profile (+ edit dialog), activity, messages (end-to-end encrypted DMs: ECDH P-256 + AES-GCM, private key in `data/users/<id>/dmkey`), doctors (+ moderation) |
 | `css/*.css` | base, onboarding, today, health, progress, overlays, move, desktop, rtl, theme (cobalt look), pages (sub-page bar, community bar, tiles, Me hub), community, motion — loaded in that order |
 
 Navigation: 5 bottom tabs `#home` (Today), `#health`, `#community`, `#move` (Activity), `#me`. Sub-pages show a back
@@ -54,36 +60,63 @@ and slips; tokens in `:root` of `css/base.css` (light + dark). Fonts Sora + Figt
 Security: anything that comes from storage, the db or other people is text, never markup — always `esc()` it
 before it goes into an HTML string, or use `textContent`.
 
-## The big limitation: the community needs claude.ai
+## Community backend: claude.ai or Firebase
 
-The original app is an artifact on claude.ai (https://claude.ai/artifact/4pupHkudjNJxpR8KYtz3nr). Its community,
-account sync and photo uploads use the claude.ai runtime: `window.claude.use('db' | 'user' | 'assets')`.
-**In the APK `window.claude` does not exist**, so `com.st === 'off'`: the community pages show "community off",
-everything else works offline on the phone.
+The original app is an artifact on claude.ai (https://claude.ai/artifact/4pupHkudjNJxpR8KYtz3nr) where the community
+uses the claude.ai runtime `window.claude.use('db' | 'user' | 'assets')`. In the APK there is no `window.claude`, so
+`js/app/backend.js` gives the same surface from **Firebase** (Auth email+password, Firestore, Storage):
+`collection(path).orderBy().limit().onSnapshot/get/doc`, `doc(path).get/set/delete/onSnapshot`, snapshots
+`{id, exists, data(), metadata.fromCache}`, `user.id/isOwner/can`, `assets.upload/delete`. Refused writes reject with
+code `not_granted`, like the runtime. The community code only calls `backend.*`, never Firebase directly.
 
-Community data model (one public doc per person, written only by that person):
+- **SDK**: `www/vendor/firebase.js`, one classic script (esbuild IIFE → `window.NafasFirebase`), loaded only when the
+  config is filled and there's no `window.claude`. Auth uses `initializeAuth` without a popup/redirect resolver, so
+  nothing loads from apis.google.com. Rebuild: `bash tools/firebase-sdk/build.sh [version]`.
+- **States**: `com.st` is `off` (no backend), `signin` (Firebase, not signed in → account card `#acForm` on the feed),
+  `loading`, `ready`, `error`. Other community pages show `comWait()` while not ready.
+- **Listeners**: Firestore only says "confirmed by the server" for a doc that an open list already holds if metadata
+  changes are asked for; `backend.js` asks and passes on only data or `fromCache` changes. Without that, `mineReady`
+  / `myDmReady` never turn true after a restart and nobody can post.
+- **Private data** (`data/users/<uid>/…`, i.e. the messages' private key `dmkey`): encrypted on the phone with a random
+  vault key (`{v, iv, ct}`, AES-GCM bound to the path). The vault key is in `vault/<uid>`, locked with
+  PBKDF2(password, 600k); the phone keeps it in localStorage `nafas.vault.<uid>`. So the Firebase project's owner
+  can't read messages. Signed in but no vault key on the phone → signed out (sign in again). Password reset → new
+  vault and new message key; older messages show "can't be read".
+- **Owner (moderator)**: has a doc `owners/<uid>` made by hand in the Firebase console.
+- **Pictures**: id `<uid>_<name>`, stored at `u/<uid>/<name>`, shown from
+  `https://firebasestorage.googleapis.com/v0/b/<bucket>/o/u%2F<uid>%2F<name>?alt=media` (public read, own-folder writes).
+  Storage needs the Blaze plan; without a bucket, photo buttons show "photos can't be uploaded here".
+- **Rules**: `firebase/firestore.rules`, `firebase/storage.rules` — each person writes only their own docs, shapes and
+  sizes checked, banned people (`mod/state.banned`) can't write, private data only encrypted.
+
+Community data model (same on both backends; one public doc per person, written only by that person):
 - `feed/<uid>`: `{nick, last, bio, av (asset id), since (quit date, if shown), posts[{id, at, text, img, mood, day}], replies[{id, to: 'uid:postId', at, text}], hearts['uid:id'], stories[{id, at, text, img, bg}], follow[{u, at}]}`
 - `dm/<uid>`: `{pub (JWK P-256), out[{id, to, at, iv, ct}]}` — messages that person sent, encrypted
 - `mod/state`: `{hidden[], banned[], doctors{uid: {name, spec}}}` (owner only); `apply/<uid>`, `reports/<uid>`
-- images: `/_blob/<asset id>`
+- Firebase only: `vault/<uid>`, `owners/<uid>`; images in Storage. claude.ai: images at `/_blob/<asset id>`
 
-To make the community work in the APK, replace that runtime with a real backend (e.g. Firebase Auth + Firestore +
-Storage) behind the same small surface the app uses (`collection().onSnapshot`, `doc().get/set/delete`,
-`user.id()`, `assets.upload/delete`), keeping the same document shapes and the same "each person writes only their
-own doc" rules.
+### Firebase setup (once, in the console)
+1. Create a project; add a **Web app**; copy its config into `js/app/firebase-config.js`.
+2. Authentication → Sign-in method → **Email/Password** on.
+3. Firestore Database → create (production mode) → Rules: paste `firebase/firestore.rules` → Publish.
+4. (Photos) Upgrade to Blaze → Storage → Get started → Rules: paste `firebase/storage.rules` → Publish; put the bucket
+   name (`<project>.firebasestorage.app`) in `storageBucket`.
+5. Owner: sign up in the app, copy your User UID (Authentication → Users), Firestore → collection `owners` → document
+   with that UID as its ID (any field, e.g. `at`).
 
 ## How to check your work
 
 1. Syntax: `node --check` each file, and the concatenation of all scripts in load order.
-2. Labels: every `t('…')` / `data-t` key exists in `I.STR.en` and the 9 other languages.
+2. Labels: `node tools/check_labels.js` (every `t('…')` / `data-t` key exists in all 10 languages).
 3. Page tour: `pip install playwright && playwright install chromium`, then `python3 tools/test_pages.py aeb`
    (and `en`, `ar`). It serves the app, fakes db/user/assets with `tools/mock.js` (sample people, posts, a doctor),
    opens every page, saves screenshots in `tools/shots/` and prints console errors. Look at the screenshots.
-4. Android: push to `main` → GitHub Actions "Build APK" → Release `v1.0.<run>` with `Nafas.apk`.
+4. Firebase (community in the APK): `tools/firebase-test/README.md` — rules tests and a two-person end-to-end test
+   against the emulators (`npm run emulators`, then `npm run rules` and `npm run e2e`). Look at `tools/shots/fb-*.png`.
+5. Android: push to `main` → GitHub Actions "Build APK" → Release `v1.0.<run>` with `Nafas.apk`.
    Yassine installs it from https://github.com/yassine1158/nafas-android/releases/latest on his phone.
 
 ## Ideas Yassine may ask for next
-- community working in the APK (own backend, see above)
 - signed release APK / Play Store listing
 - phone notifications (daily promise reminder, milestones) via the Android side
 - fonts bundled offline (now loaded from Google Fonts, falls back to system fonts without internet)

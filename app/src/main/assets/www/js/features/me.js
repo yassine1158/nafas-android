@@ -24,6 +24,7 @@ function renderPrefs() {
     $('#pfPerDay').value = p.perDay; $('#pfPerPack').value = p.perPack; $('#pfPackPrice').value = p.packPrice;
     setCur($('#pfCurrency'), p.currency);
   }
+  if (typeof renderAccPanel === 'function') renderAccPanel();
 }
 
 onInit(() => {

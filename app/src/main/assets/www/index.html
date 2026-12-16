@@ -298,6 +298,16 @@
     <div class="wrap ig">
       <p class="cmNote" id="cmOff" data-t="com.off" hidden></p>
       <p class="muted" id="cmLoad" aria-live="polite"></p>
+      <form class="panel acc" id="acForm" novalidate hidden>
+        <h2 data-t="acc.title"></h2>
+        <p class="muted" data-t="acc.sub"></p>
+        <div class="seg" id="acMode" role="group"><button type="button" data-m="up" data-t="acc.up" aria-pressed="true"></button><button type="button" data-m="in" data-t="acc.in" aria-pressed="false"></button></div>
+        <div class="f"><label for="acEmail" data-t="acc.email"></label><input id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="254" enterkeyhint="next"></div>
+        <div class="f"><label for="acPass" data-t="acc.pass"></label><input id="acPass" type="password" autocomplete="new-password" dir="ltr" maxlength="128" enterkeyhint="go"><span class="note" id="acHint" data-t="acc.passHint"></span></div>
+        <p class="note" id="acMsg" role="status" aria-live="polite" hidden></p>
+        <button class="btn" type="submit" id="acGo"></button>
+        <button class="link" type="button" id="acForgot" data-t="acc.forgot" hidden></button>
+      </form>
       <div class="panel" id="cmJoin" hidden>
         <h2 data-t="com.rulesT"></h2>
         <p class="rules" data-t="com.rules"></p>
@@ -459,6 +469,11 @@
         </div>
         <div class="btns"><button class="btn" type="submit" data-t="pf.save"></button><button class="btn ghost" type="button" id="restartBtn" data-t="pf.restart"></button></div>
       </form>
+      <div class="panel" id="acPanel" hidden>
+        <h2 data-t="acc.title"></h2>
+        <p class="muted" id="acWho" dir="auto"></p>
+        <div class="btns"><button class="btn ghost" type="button" id="acOut" data-t="acc.out"></button></div>
+      </div>
       <div class="panel span">
         <h2 data-t="pf.data"></h2>
         <p class="muted" id="syncNote" data-t="pf.local"></p>
@@ -741,6 +756,8 @@
 <script src="js/app/base.js"></script>
 <script src="js/app/router.js"></script>
 <script src="js/app/store.js"></script>
+<script src="js/app/firebase-config.js"></script>
+<script src="js/app/backend.js"></script>
 <script src="js/features/currency.js"></script>
 <script src="js/features/onboarding.js"></script>
 <script src="js/features/today.js"></script>
@@ -754,6 +771,7 @@
 <script src="js/features/games.js"></script>
 <script src="js/features/me.js"></script>
 <script src="js/community/data.js"></script>
+<script src="js/community/account.js"></script>
 <script src="js/community/feed.js"></script>
 <script src="js/community/stories.js"></script>
 <script src="js/community/create.js"></script>

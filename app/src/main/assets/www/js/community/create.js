@@ -4,7 +4,7 @@ page('create', { group: 'com', bar: true, render: () => renderCreate() });
 const newPost = { kind: 'post', file: null, url: '', mood: null, bg: 0, busy: false };
 function renderCreate() {
   const ready = com.st === 'ready', canW = ready && !com.ro, ok = canW && joined();
-  $('#crGate').hidden = ok || !ready || com.ro;
+  $('#crGate').hidden = ok || !(ready || com.st === 'signin') || com.ro;
   $('#crForm').hidden = !ok;
   if (!ok) return;
   const story = newPost.kind === 'story', pic = !!newPost.url;

@@ -11,7 +11,7 @@ function renderDoctors() {
   $('#drState').hidden = !(isDr || com.myApp);
   $('#drState').textContent = isDr ? t('dr.ok') : com.myApp ? t('dr.pending') : '';
   const ids = Object.keys(com.mod.doctors).filter(u => com.people[u]);
-  $('#drList').innerHTML = !ready ? `<p class="muted">${esc(t(com.st === 'off' ? 'com.off' : 'com.loading'))}</p>` : ids.length ? ids.map(u => personRow(u, com.mod.doctors[u].spec)).join('') : `<p class="muted">${esc(t('mod.none'))}</p>`;
+  $('#drList').innerHTML = !ready ? `<p class="muted">${esc(comWait())}</p>` : ids.length ? ids.map(u => personRow(u, com.mod.doctors[u].spec)).join('') : `<p class="muted">${esc(t('mod.none'))}</p>`;
 }
 function renderMod(feed) {
   const none = `<p class="muted">${esc(t('mod.none'))}</p>`;
