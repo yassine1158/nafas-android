@@ -1,0 +1,67 @@
+/* The cobalt and sky look: overrides that give every page the same finish. */
+/* new look: flat cobalt band, white cards with soft depth, sky blue on the band, coral only for cravings */
+h1{font-weight:700}
+.hero{background:radial-gradient(70% 60% at 92% 75%,rgba(159,228,255,.18),transparent 70%),var(--band);border-radius:0 0 36px 36px}
+.hero.heroPh::after{background:linear-gradient(180deg,color-mix(in srgb,var(--band) 95%,transparent) 0,color-mix(in srgb,var(--band) 80%,transparent) 34%,color-mix(in srgb,var(--band) 12%,transparent) 72%,color-mix(in srgb,var(--band) 32%,transparent) 100%)}
+.hero.heroPh .sub{color:#dfe8ff}
+@media(min-width:860px){
+.hero.heroPh::after{background:linear-gradient(90deg,var(--band) 36%,color-mix(in srgb,var(--band) 60%,transparent) 52%,transparent 80%)}
+[dir=rtl] .hero.heroPh::after{background:linear-gradient(270deg,var(--band) 36%,color-mix(in srgb,var(--band) 60%,transparent) 52%,transparent 80%)}
+}
+.panel,.card{border-color:var(--line);box-shadow:0 1px 2px rgba(16,36,94,.05),0 14px 34px -20px rgba(16,42,120,.28)}
+.panel{border-radius:24px}
+.card.cv:hover{box-shadow:0 18px 36px -18px rgba(16,42,120,.45)}
+.motiv{border:1px solid color-mix(in srgb,var(--teal2) 22%,transparent)}
+.bead{background:rgba(255,255,255,.22)}
+.bead.now{box-shadow:inset 0 0 0 3px var(--mint),0 0 14px rgba(159,228,255,.7)}
+#arc{filter:drop-shadow(0 0 10px rgba(159,228,255,.5))}
+#tip{stroke:#7fd0ff}
+.sos{background:linear-gradient(135deg,#f0503f,#d92f4a);color:#fff;box-shadow:0 18px 36px -16px rgba(220,50,60,.75)}
+.btn{box-shadow:0 10px 22px -12px color-mix(in srgb,var(--teal) 80%,transparent)}
+.btn.ghost,.btn.danger{box-shadow:none}
+.cell{background:rgba(255,255,255,.1)}
+.cell.clean{background:var(--mint)}
+.cell.slip{background:#ff7262}
+svg [stroke="#7fe3c8"]{stroke:var(--mint)}
+svg [fill="#7fe3c8"]{fill:var(--mint)}
+svg [fill="rgba(127,227,200,.1)"]{fill:rgba(159,228,255,.12)}
+svg [stroke^="rgba(127,227,200"]{stroke:rgba(159,228,255,.24)}
+@media(max-width:859px){.top nav{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 -10px 30px -18px rgba(16,42,120,.35)}}
+#intro{background:radial-gradient(90% 60% at 50% 20%,#2f62ea 0,var(--band) 65%) var(--band)}
+#intro .inBg::after{background:linear-gradient(180deg,rgba(10,32,100,.55) 0,rgba(10,32,100,0) 20%,rgba(10,32,100,0) 40%,color-mix(in srgb,var(--band) 80%,transparent) 64%,var(--band) 90%)}
+.inAct .btn,.partyIn .btn,.ovl .btn,.sosAct .ok{color:#06204a}
+#party{background:rgba(5,14,46,.8)}
+.partyIn{box-shadow:0 30px 80px rgba(3,10,40,.5)}
+dialog{box-shadow:0 30px 80px -20px rgba(3,10,40,.5)}
+dialog::backdrop{background:rgba(5,14,46,.6)}
+#sos,.ovl{background:#0b1d55;color:#eef3ff}
+.sosTop p,.ovl .sosTop p,.left,.wkDone p{color:#c3d1f5}
+.close{border-color:#2c4590;color:#eef3ff}
+.breath::before{border-color:rgba(159,228,255,.16)}
+.breath::after{border-color:rgba(159,228,255,.08)}
+.breath i{background:radial-gradient(circle at 38% 32%,#f2fbff,#8fd9ff 52%,#2f6fe0)}
+.breath b{color:#06204a}
+.sosBox{border-color:#24407f;background:rgba(255,255,255,.03)}
+#sos .chip{background:#14307a;border-color:#2c4590;color:#eef3ff}
+.sosAct,.wkAct{background:linear-gradient(transparent,#0b1d55 30%)}
+.sosAct .no{background:#0b1d55;border-color:#2c4590;color:#eef3ff}
+.ovl .btn.ghost{border-color:#2c4590;color:#eef3ff}
+.wkTx,.gmCover p,.qFb p,.qEnd p{color:#d3defa}
+.wkNext,.qTop,.qTime{color:#9fb3e4}
+.wkFig{background:radial-gradient(90% 70% at 50% 30%,#2a5fe6 0,#173fa8 60%,#102f86 100%);box-shadow:inset 0 0 0 1px rgba(159,228,255,.16),0 18px 40px -20px rgba(0,0,0,.6)}
+.gmStage{background:radial-gradient(120% 70% at 50% 100%,#1f4fc9 0,#143892 52%,#0c2468 100%);box-shadow:inset 0 0 0 1px rgba(159,228,255,.16)}
+.wkFig::after,.cvV::after{border-top-color:rgba(159,228,255,.14)}
+.cvV{background:radial-gradient(80% 90% at 50% 18%,#2f66ee 0,#1a44b8 58%,#12339a 100%)}
+.cvV .cI,.cvV .chip,.gmHud>span{background:rgba(6,20,64,.55)}
+.gmHud>span{box-shadow:inset 0 0 0 1px rgba(159,228,255,.18)}
+.gmCover{background:rgba(6,18,58,.74)}
+.qCard{background:linear-gradient(160deg,#1d47b8,#102f86);box-shadow:inset 0 0 0 1px rgba(159,228,255,.16),0 16px 34px -22px rgba(0,0,0,.7)}
+.qIc,.wkDone .winI{background:rgba(159,228,255,.14)}
+.qOpt{border-color:#2c4590;background:#12296e;color:#eef3ff}
+.qOpt em{color:#9fb3e4}
+.qOpt.ok{background:rgba(159,228,255,.16)}
+.qOpt.ok em{color:#06204a}
+.qFb{background:#12296e}
+.qFb.ok{box-shadow:inset 0 0 0 1.5px rgba(159,228,255,.5)}
+.qFb small{color:#93a7da}
+.cmp .tag,.shot .ib{background:rgba(6,20,64,.72)}

@@ -1,0 +1,105 @@
+/* Base: colour tokens, type, layout, header and bottom bar, panels, forms, buttons. */
+/* VOICE everyday, warm and steady: a coach at your side, never a judge
+   IDEA a breath gauge on a calm deep-sea night: a spirometer dial filling toward the next healing milestone
+   PICTURE Today: the dial in a deep teal band, milestone beads, a money growth chart and a wall of packs not bought; Health: lungs filling with fresh air; Progress: a calendar of smoke-free days
+   COLOUR bright cobalt band in both themes, sky blue on it; airy #f4f7fd page with white cards, #070d1f at night; coral only for the craving button and slips
+   TYPE Sora for numbers and titles + Figtree for text
+   LAYOUT phone: band with dial, craving button over its edge, cards in one column; laptop: band split dial | details, cards in three columns */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fd,#070d1f);--ink:light-dark(#0b1533,#e9efff);--muted:light-dark(#55617f,#9aa8c9);--teal:light-dark(#1a4fd6,#8fb3ff);--teal2:light-dark(#3b74f0,#6b98ff);--onTeal:light-dark(#ffffff,#061233);--soft:light-dark(#e6eeff,#13224a);--card:light-dark(#ffffff,#0e1833);--line:light-dark(#dde5f5,#213159);--coral:light-dark(#e8433a,#ff7262);--onCoral:light-dark(#ffffff,#200604);--band:light-dark(#1846d1,#0f2a7a);--bInk:#f2f6ff;--bMuted:#c3d3ff;--mint:#9fe4ff;--g:max(5vw,16px);--fd:Sora,"Noto Kufi Arabic",system-ui,sans-serif;--ft:Figtree,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+/* iOS before 17.5 has no light-dark(): same colours, set the old way */
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:#f4f7fd;--ink:#0b1533;--muted:#55617f;--teal:#1a4fd6;--teal2:#3b74f0;--onTeal:#ffffff;--soft:#e6eeff;--card:#ffffff;--line:#dde5f5;--coral:#e8433a;--onCoral:#ffffff;--band:#1846d1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070d1f;--ink:#e9efff;--muted:#9aa8c9;--teal:#8fb3ff;--teal2:#6b98ff;--onTeal:#061233;--soft:#13224a;--card:#0e1833;--line:#213159;--coral:#ff7262;--onCoral:#200604;--band:#0f2a7a}}
+:root[data-theme=dark]{--bg:#070d1f;--ink:#e9efff;--muted:#9aa8c9;--teal:#8fb3ff;--teal2:#6b98ff;--onTeal:#061233;--soft:#13224a;--card:#0e1833;--line:#213159;--coral:#ff7262;--onCoral:#200604;--band:#0f2a7a}
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,42px);font-weight:600}
+h2{font-size:19px;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(var(--g),env(safe-area-inset-left));padding-right:max(var(--g),env(safe-area-inset-right))}
+.top{background:var(--band);color:var(--bInk)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:4px}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px var(--fd);letter-spacing:-.03em;color:#fff}
+.brand svg{width:30px;height:30px;color:var(--mint)}
+.top nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.top nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;text-align:center;line-height:1.15;padding:4px 2px}
+.top nav a .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:999px}
+.top nav a svg{width:22px;height:22px}
+.top nav a[aria-current=page]{color:var(--teal)}
+.top nav a[aria-current=page] .ic{background:var(--soft)}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.hero{background:var(--band);color:var(--bInk);border-radius:0 0 32px 32px;padding-bottom:58px}
+.hero h1{color:#fff}
+.hero .sub{color:var(--bMuted);margin-top:8px}
+/* hero with a photo under the teal: words on top, the picture showing below them */
+.hero.heroPh{position:relative;overflow:hidden;padding-bottom:clamp(150px,30vw,210px)}
+.hero.heroPh::before{content:'';position:absolute;inset:0;background:var(--ph) var(--phx,50%) var(--phy,50%)/cover no-repeat}
+.hero.heroPh::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,64,60,.94) 0,rgba(10,64,60,.78) 34%,rgba(10,64,60,.12) 72%,rgba(10,64,60,.3) 100%)}
+.hero.heroPh>.wrap{position:relative;z-index:1}
+.hero.heroPh .sub{color:#d7efe9}
+@media(min-width:860px){
+.hero.heroPh{padding-bottom:72px;min-height:300px}
+.hero.heroPh::before{left:36%;background-position:var(--phx,50%) var(--phyw,var(--phy,50%))}
+.hero.heroPh::after{background:linear-gradient(90deg,var(--band) 36%,rgba(10,64,60,.62) 52%,rgba(10,64,60,0) 80%)}
+[dir=rtl] .hero.heroPh::before{left:0;right:36%}
+[dir=rtl] .hero.heroPh::after{background:linear-gradient(270deg,var(--band) 36%,rgba(10,64,60,.62) 52%,rgba(10,64,60,0) 80%)}
+}
+.body{display:grid;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:14px;align-content:start}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lbl{font-size:14px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;line-height:1.2;text-align:start}
+button.chip[aria-pressed=true]{background:var(--teal);color:var(--onTeal);border-color:var(--teal)}
+.chip .x{border:0;background:none;padding:0;padding-inline-start:4px;min-width:28px;min-height:28px;font-size:20px;line-height:1;color:inherit;opacity:.7}
+.note{font-size:14px;color:var(--muted)}
+.ib{width:44px;height:44px;flex:none;border:0;background:none;border-radius:12px;color:var(--muted);display:grid;place-items:center}
+.ib:hover{background:var(--soft)}
+.f{display:grid;gap:6px}
+.f label{font-size:14px;font-weight:600}
+input,select,textarea{font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);width:100%}
+textarea{min-height:96px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;overflow-wrap:anywhere}
+.err{color:var(--coral);font-size:14px}
+.err:empty{display:none}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--teal);background:var(--teal);color:var(--onTeal);font-weight:600;padding:0 20px}
+.btn.ghost{background:transparent;color:var(--teal);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--coral);border-color:var(--line);border-color:color-mix(in srgb,var(--coral) 45%,transparent)}
+.btn.wide{flex:1}
+.filel{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px dashed var(--line);border-radius:14px;color:var(--teal);font-weight:600;cursor:pointer}
+.filel input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}
+.pfHero{padding-bottom:34px}
+.pfBody{padding-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+/* intro: four slides on the band, swiped like a native carousel */
+/* the first slide sits on a photo of someone breathing by the sea */
+/* promise: press and hold until the ring closes */
+/* celebration */
+/* word of the day */
+/* savings goal */
+/* face photos */
+/* intro: hero and the cost calculator */
+@media(max-height:700px){.calcS .art.hg{display:none}.calcBig{margin-top:2px}}
+/* currency picker */
+/* daily promise */
+/* life won back */
+/* triggers */
+/* withdrawal guide */
+/* header profile button, five tabs */
+@media(max-width:400px){.top nav a{font-size:12px}.top nav a .ic{width:46px}}
+/* activity: sport and games */
+/* cover cards: a picture on top, words below */
+/* full-screen players share the craving screen's night colours */
+/* games */

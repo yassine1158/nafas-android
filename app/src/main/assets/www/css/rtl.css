@@ -1,0 +1,4 @@
+/* Arabic script: no tracking, taller lines. */
+/* Arabic script: no tracking, taller lines */
+[dir=rtl] *{letter-spacing:normal!important}
+[dir=rtl] :is(.qQ,.qOpt,.wkName,.ptx,h1,h2,h3,.sos b,.nextT,.slT,.slH,.slQ,.calcR,.motiv p,.plan p,.opt,.goalN,.pBig,.bigU,.cdL,.cdV,.promise .pIn,.preview,.pledge,.pledgeOk){line-height:1.6}
