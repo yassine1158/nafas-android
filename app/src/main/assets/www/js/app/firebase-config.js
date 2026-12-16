@@ -6,10 +6,10 @@
    - storageBucket empty: no photo uploads (Storage needs the Blaze plan); text posts, stories and
      messages still work. */
 window.NAFAS_FIREBASE = window.NAFAS_FIREBASE || {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyBGHdtDDiDVjmJ6h2WZG3oVkmsZ47yjAbg',
+  authDomain: 'nafas-b1071.firebaseapp.com',
+  projectId: 'nafas-b1071',
+  storageBucket: 'nafas-b1071.firebasestorage.app',
+  messagingSenderId: '338705267597',
+  appId: '1:338705267597:web:4918500e1589f64d269bc4',
 };
