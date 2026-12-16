@@ -30,14 +30,16 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   // A fresh phone: the app with a profile and the community stand-in (withProfile), or a first start.
   async function open(hash, withProfile = true, motion = 'reduce') {
     const ctx = await browser.newContext({ viewport: { width: 384, height: 832 }, hasTouch: true, isMobile: true, reducedMotion: motion });
-    await ctx.route(u => !u.href.startsWith(base.replace('/index.html', '/')), r => r.abort());
-    await ctx.addInitScript(BARS + (withProfile ? `window.__lang = 'en';\n${MOCK}` : `try { localStorage.setItem('nafas.lang', 'en'); } catch (e) {}`));
+    const here = base.replace('/index.html', '/'), away = [];
+    ctx.on('request', q => { if (!q.url().startsWith(here) && !/^(data|blob):/.test(q.url())) away.push(q.url()); });
+    await ctx.route(u => !u.href.startsWith(here), r => r.abort());
+    await ctx.addInitScript(BARS + (withProfile ? `window.__lang = 'en';\n${MOCK}` : ''));
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + (hash ? '#' + hash : ''));
     await page.waitForTimeout(1200);
     if (withProfile) await page.evaluate(() => { if (!$('#party').hidden) closeParty(); state.profile.seen = C.unlocked(stats()); });
-    return { ctx, page };
+    return { ctx, page, away };
   }
   const st = page => page.evaluate(() => ({ hash: location.hash, y: Math.round(scrollY) }));
   const back = async page => { const r = await page.evaluate(() => window.nafasBack()); await page.waitForTimeout(350); return r; };
@@ -291,6 +293,34 @@ const near = (a, b) => Math.abs(a - b) <= 3;
       expect(a === want, `${motion}: animation ${a}, expected ${want}`);
       await ctx.close();
     }
+  });
+
+  await test('The fonts come with the app: nothing is fetched from the internet', async () => {
+    const { ctx, page, away } = await open('home');
+    await tab(page, 'community'); await tab(page, 'me');
+    const missing = await page.evaluate(async () => {
+      const want = [['700 20px Sora', '12'], ['400 16px Figtree', 'Aa'], ['600 16px "IBM Plex Sans Arabic"', 'سلام'], ['700 20px "Noto Kufi Arabic"', 'سلام']];
+      const out = [];
+      for (const [f, s] of want) if (!(await document.fonts.load(f, s)).length) out.push(f);
+      return out;
+    });
+    expect(!away.length, 'fetched from the internet: ' + away[0]);
+    expect(!missing.length, 'font not in the app: ' + missing.join(', '));
+    await ctx.close();
+  });
+
+  await test('Numbers are fitted again when a font finishes loading', async () => {
+    const { ctx, page } = await open('home');
+    const calls = await page.evaluate(async () => {
+      let n = 0; const real = fitText;
+      window.fitText = () => { n++; real(); };
+      await document.fonts.load('700 20px "Noto Kufi Arabic"', 'سلام');
+      await new Promise(r => setTimeout(r, 100));
+      window.fitText = real;
+      return n;
+    });
+    expect(calls > 0, 'text was not fitted again after a font loaded');
+    await ctx.close();
   });
 
   await browser.close();

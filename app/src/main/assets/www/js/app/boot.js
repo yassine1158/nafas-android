@@ -14,6 +14,8 @@ setInterval(() => {
   if (ticks60 % 5 === 0) checkUnlocks();
 }, 1000);
 window.addEventListener('resize', () => fitText());
+// a font that arrives after the text was fitted changes its width: fit it again
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => fitText());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.profile && !$('#app').hidden) renderAll(); });
 
 if (state.profile) { enterApp(); setTimeout(checkUnlocks, 900); }

@@ -113,7 +113,7 @@ const serve = () => new Promise(ok => {
     const open = async withMock => {
       const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: DARK ? 'dark' : 'light', hasTouch: true, isMobile: true });
       await ctx.route(u => !u.href.startsWith(`http://127.0.0.1:${PORT}/`), r => r.abort());
-      await ctx.addInitScript(bars + (withMock ? `window.__lang = '${lang}';\n${mock}` : `try { localStorage.setItem('nafas.lang', '${lang}'); } catch (e) {}`));
+      await ctx.addInitScript(bars + (withMock ? `window.__lang = '${lang}';\n${mock}` : ''));
       if (withMock && STRESS) await ctx.addInitScript(() => {
         const s = JSON.parse(localStorage.getItem('nafas.v1'));
         Object.assign(s.profile, { quitAt: Date.now() - 420 * 864e5, perDay: 30, perPack: 20, packPrice: 35000, currency: 'IDR', goal: { name: 'Motorbike', price: 25000000 } });

@@ -144,7 +144,7 @@
     'sym.irritable.t': "In den ersten Wochen normal. Atme langsam, beweg dich und sag es deinen Nächsten.", 'sym.sleep': "Schlafprobleme",
     'sym.sleep.t': "Kein Kaffee und Tee nach Mittag, und geh jeden Abend zur gleichen Zeit ins Bett.", 'sym.hunger': "Mehr Hunger",
     'sym.hunger.t': "Halte Obst, Gemüse und Wasser bereit und iss zu festen Zeiten.", 'sym.cough': "Husten",
-    'sym.cough.t': "Deine Lunge reinigt sich. Das geht meist in ein paar Wochen vorbei.", 'sym.focus': "Konzentrationsprobleme",
+    'sym.cough.t': "Deine Lunge reinigt sich. Das geht meist in ein paar Wochen vorbei.", 'sym.focus': "Konzentrations\u00ADprobleme",
     'sym.focus.t': "Mach kurze Pausen und geh an die frische Luft. Es wird in ein paar Wochen besser.", 'sym.mood': "Gedrückte Stimmung",
     'sym.mood.t': "Sprich mit jemandem, dem du vertraust. Wenn es anhält, geh zum Arzt.", 'home.life': "Gewonnene Lebenszeit",
     'home.lifeNote': "Etwa 20 Minuten pro nicht gerauchter Zigarette (UCL, 2024)", 'pledge.title': "Das Versprechen für heute",
