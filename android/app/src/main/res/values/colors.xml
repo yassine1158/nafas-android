@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the launcher icon's background: the same in dark mode -->
+    <color name="nafas_blue">#1846D1</color>
+    <!-- the app's colour band (CSS colour band): shown while the app starts -->
+    <color name="nafas_band">#1846D1</color>
+</resources>
