@@ -1,0 +1,37 @@
+[
+ {
+  "name": "saved",
+  "text": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":20,\"perPack\":20,\"packPrice\":12.5,\"currency\":\"EUR\",\"lang\":\"aeb\",\"reasons\":[\"صحتي\",\"My kids 👧👦\",\"Quote \\\" and \\\\ backslash\",\"Line\\nbreak\\ttab\",\"Lone \\ud800 half\"],\"updatedAt\":1768030201000,\"seen\":[\"m20\",\"h12\",\"d1\"],\"goal\":{\"name\":\"Vélo 🚲\",\"price\":300}},\"events\":[{\"id\":\"e1\",\"type\":\"craving\",\"at\":1768033800000,\"trigger\":\"coffee\"},{\"id\":\"e2\",\"type\":\"slip\",\"at\":1768037400000,\"count\":2,\"trigger\":\"stress\"},{\"id\":\"e3\",\"type\":\"pledge\",\"at\":1768116600000},{\"id\":\"e4\",\"type\":\"move\",\"at\":1768120200000,\"kind\":\"lungs\"},{\"id\":\"e5\",\"type\":\"restart\",\"at\":1768130200000},{\"id\":\"e6\",\"type\":\"craving\",\"at\":1768140200000}]}",
+  "next": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":20,\"perPack\":20,\"packPrice\":12.5,\"currency\":\"EUR\",\"lang\":\"aeb\",\"reasons\":[\"صحتي\",\"My kids 👧👦\",\"Quote \\\" and \\\\ backslash\",\"Line\\nbreak\\ttab\",\"Lone \\ud800 half\"],\"updatedAt\":1768030201000,\"seen\":[\"m20\",\"h12\",\"d1\"],\"goal\":{\"name\":\"Vélo 🚲\",\"price\":300}},\"events\":[{\"id\":\"e1\",\"type\":\"craving\",\"at\":1768033800000,\"trigger\":\"coffee\"},{\"id\":\"e2\",\"type\":\"slip\",\"at\":1768037400000,\"count\":2,\"trigger\":\"stress\"},{\"id\":\"e3\",\"type\":\"pledge\",\"at\":1768116600000},{\"id\":\"e4\",\"type\":\"move\",\"at\":1768120200000,\"kind\":\"lungs\"},{\"id\":\"e5\",\"type\":\"restart\",\"at\":1768130200000},{\"id\":\"e6\",\"type\":\"craving\",\"at\":1768140200000}]}"
+ },
+ {
+  "name": "numbers",
+  "text": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":7.5,\"perPack\":25,\"packPrice\":0.30000000000000004,\"currency\":\"EUR\",\"lang\":\"aeb\",\"reasons\":[\"صحتي\",\"My kids 👧👦\",\"Quote \\\" and \\\\ backslash\",\"Line\\nbreak\\ttab\",\"Lone \\ud800 half\"],\"updatedAt\":1768030201000,\"seen\":[\"m20\",\"h12\",\"d1\"],\"goal\":{\"name\":\"x\",\"price\":1e-7}},\"events\":[]}",
+  "next": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":7.5,\"perPack\":25,\"packPrice\":0.30000000000000004,\"currency\":\"EUR\",\"lang\":\"aeb\",\"reasons\":[\"صحتي\",\"My kids 👧👦\",\"Quote \\\" and \\\\ backslash\",\"Line\\nbreak\\ttab\",\"Lone \\ud800 half\"],\"updatedAt\":1768030201000,\"seen\":[\"m20\",\"h12\",\"d1\"],\"goal\":{\"name\":\"x\",\"price\":1e-7}},\"events\":[]}"
+ },
+ {
+  "name": "older",
+  "text": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":10,\"perPack\":20,\"packPrice\":9,\"currency\":\"TND\",\"reasons\":[\"a\"],\"updatedAt\":1768030200000,\"theme\":\"dark\"},\"events\":[{\"id\":\"a\",\"type\":\"slip\",\"at\":1768030200005},{\"id\":\"b\",\"type\":\"nope\",\"at\":1768030200000},null,\"x\",{\"id\":\"c\",\"type\":\"craving\",\"at\":\"soon\"},{\"id\":\"d\",\"type\":\"move\",\"at\":1768030200009,\"kind\":\"flying\"},{\"id\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"type\":\"slip\",\"at\":1768030200010,\"count\":900,\"trigger\":\"boredom\"}],\"version\":0}",
+  "next": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":10,\"perPack\":20,\"packPrice\":9,\"currency\":\"TND\",\"reasons\":[\"a\"],\"updatedAt\":1768030200000,\"seen\":[],\"goal\":null},\"events\":[{\"id\":\"a\",\"type\":\"slip\",\"at\":1768030200005,\"count\":1},{\"id\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"type\":\"slip\",\"at\":1768030200010,\"count\":1}]}"
+ },
+ {
+  "name": "badProfile",
+  "text": "{\"profile\":{\"quitAt\":1768030200000,\"perDay\":0,\"perPack\":20,\"packPrice\":12.5,\"currency\":\"EUR\",\"lang\":\"aeb\",\"reasons\":[\"صحتي\",\"My kids 👧👦\",\"Quote \\\" and \\\\ backslash\",\"Line\\nbreak\\ttab\",\"Lone \\ud800 half\"],\"updatedAt\":1768030201000,\"seen\":[\"m20\",\"h12\",\"d1\"],\"goal\":{\"name\":\"Vélo 🚲\",\"price\":300}},\"events\":[{\"id\":\"e1\",\"type\":\"craving\",\"at\":1768033800000,\"trigger\":\"coffee\"},{\"id\":\"e2\",\"type\":\"slip\",\"at\":1768037400000,\"count\":2,\"trigger\":\"stress\"},{\"id\":\"e3\",\"type\":\"pledge\",\"at\":1768116600000},{\"id\":\"e4\",\"type\":\"move\",\"at\":1768120200000,\"kind\":\"lungs\"},{\"id\":\"e5\",\"type\":\"restart\",\"at\":1768130200000},{\"id\":\"e6\",\"type\":\"craving\",\"at\":1768140200000}]}",
+  "next": "{\"profile\":null,\"events\":[{\"id\":\"e1\",\"type\":\"craving\",\"at\":1768033800000,\"trigger\":\"coffee\"},{\"id\":\"e2\",\"type\":\"slip\",\"at\":1768037400000,\"count\":2,\"trigger\":\"stress\"},{\"id\":\"e3\",\"type\":\"pledge\",\"at\":1768116600000},{\"id\":\"e4\",\"type\":\"move\",\"at\":1768120200000,\"kind\":\"lungs\"},{\"id\":\"e5\",\"type\":\"restart\",\"at\":1768130200000},{\"id\":\"e6\",\"type\":\"craving\",\"at\":1768140200000}]}"
+ },
+ {
+  "name": "notJson",
+  "text": "{\"profile\": ",
+  "next": "{\"profile\":null,\"events\":[]}"
+ },
+ {
+  "name": "array",
+  "text": "[1,2,3]",
+  "next": "{\"profile\":null,\"events\":[]}"
+ },
+ {
+  "name": "nul",
+  "text": "null",
+  "next": "{\"profile\":null,\"events\":[]}"
+ }
+]

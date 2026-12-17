@@ -1,0 +1,116 @@
+// The app's state: loaded and saved under 'nafas.v1' exactly as the web app did (store.js), so
+// data moved from the old app keeps working. The stored texts and what the web app would write
+// back come from tools/gen_state_vectors.cjs.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nafas/core/model.dart';
+import 'package:nafas/data/app_store.dart';
+import 'package:nafas/data/local_store.dart';
+
+void main() {
+  late Directory dir;
+  setUp(() => dir = Directory.systemTemp.createTempSync('nafas_app'));
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  final vectors = [
+    for (final v in jsonDecode(File('test/fixtures/state_vectors.json').readAsStringSync()) as List) v as Map<String, dynamic>
+  ];
+  String text(String name) => vectors.firstWhere((v) => v['name'] == name)['text'] as String;
+
+  Future<LocalStore> storeWith(String? v1) async {
+    final s = await LocalStore.open(dir);
+    if (v1 != null) await s.setItem('nafas.v1', v1);
+    return s;
+  }
+
+  test('loads and saves every stored state exactly as the web app did', () async {
+    expect(vectors.length, greaterThanOrEqualTo(7));
+    for (final v in vectors) {
+      final s = await storeWith(v['text'] as String);
+      final app = AppStore(s, deviceLangs: const ['fr-FR'], clock: () => 0);
+      expect(s.getItem('nafas.v1'), v['text'], reason: '${v['name']}: loading writes nothing');
+      await app.save();
+      expect(s.getItem('nafas.v1'), v['next'], reason: v['name'] as String);
+      await s.removeItem('nafas.v1');
+    }
+  });
+
+  test('an invalid profile is ignored but its events are kept', () async {
+    final app = AppStore(await storeWith(text('badProfile')), deviceLangs: const []);
+    expect(app.profile, isNull);
+    expect([for (final e in app.events) e.id], ['e1', 'e2', 'e3', 'e4', 'e5', 'e6']);
+  });
+
+  test('nothing stored: no profile, no events, nothing written', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const []);
+    expect(app.profile, isNull);
+    expect(app.events, isEmpty);
+    expect(s.keys, isEmpty);
+  });
+
+  test("the language: the one chosen in the profile, else the phone's", () async {
+    final s = await storeWith(null);
+    expect(AppStore(s, deviceLangs: const ['ar-TN', 'fr']).lang, 'aeb');
+    expect(AppStore(s, deviceLangs: const ['de-AT']).lang, 'de');
+    expect(AppStore(s, deviceLangs: const []).lang, 'en');
+    await s.setItem('nafas.v1', text('saved')); // lang 'aeb'
+    expect(AppStore(s, deviceLangs: const ['fr-FR']).lang, 'aeb');
+  });
+
+  test('setProfile dates the profile, saves it and tells listeners', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const [], clock: () => 5000);
+    var told = 0;
+    app.addListener(() => told++);
+    await app.setProfile(const Profile(quitAt: 1, perDay: 10, perPack: 20, packPrice: 7, currency: 'EUR', updatedAt: 0));
+    expect(app.profile!.updatedAt, 5000);
+    expect(told, 1);
+    expect(jsonDecode(s.getItem('nafas.v1')!), {
+      'profile': {
+        'quitAt': 1, 'perDay': 10, 'perPack': 20, 'packPrice': 7, 'currency': 'EUR',
+        'reasons': [], 'updatedAt': 5000, 'seen': [], 'goal': null,
+      },
+      'events': [],
+    });
+  });
+
+  test('events are added at the end, removed by id, and saved', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const []);
+    var told = 0;
+    app.addListener(() => told++);
+    await app.addEvent(const Event(id: 'a', type: 'craving', at: 1));
+    await app.addEvent(const Event(id: 'b', type: 'pledge', at: 2));
+    expect((await app.removeEvent('a'))?.id, 'a');
+    expect(await app.removeEvent('zz'), isNull);
+    expect([for (final e in app.events) e.id], ['b']);
+    expect(told, 3);
+    expect(jsonDecode(s.getItem('nafas.v1')!)['events'], [
+      {'id': 'b', 'type': 'pledge', 'at': 2}
+    ]);
+    expect(() => app.events.add(const Event(id: 'c', type: 'craving', at: 3)), throwsUnsupportedError);
+  });
+
+  test('reset forgets the profile and events but not the other saved things', () async {
+    final s = await storeWith(text('saved'));
+    await s.setItem('nafas.games', '{"best":3}');
+    final app = AppStore(s, deviceLangs: const []);
+    expect(app.profile, isNotNull);
+    await app.reset();
+    expect(app.profile, isNull);
+    expect(app.events, isEmpty);
+    expect(s.getItem('nafas.v1'), isNull);
+    expect(s.getItem('nafas.games'), '{"best":3}');
+  });
+
+  test('a save that cannot be written keeps the app going with its data in memory', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const []);
+    Directory('${dir.path}/nafas_storage.json.tmp').createSync(); // the file cannot be written
+    await app.addEvent(const Event(id: 'a', type: 'craving', at: 1));
+    expect([for (final e in app.events) e.id], ['a']);
+  });
+}
