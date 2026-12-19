@@ -91,6 +91,33 @@ abstract final class Glyph {
   static const win = '<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5" fill="none" stroke="currentColor" '
       'stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  /// The tick of something reached (base.js CHECK): a health milestone.
+  static const check = '<svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" '
+      'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /// The arrow at the end of a card that opens a page (.mC); it points the other way right to left.
+  static const next = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+
+  /// A heartbeat: the card to the withdrawal symptoms.
+  static const pulse = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 '
+      '2.5-6H21"/></svg>';
+
+  /// The withdrawal symptoms (#symptoms .symI).
+  static const symptoms = {
+    'irritable': '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 '
+        '8-11h-6z"/></svg>',
+    'sleep': '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 '
+        '8.5 0 1 0 10.5 10.5z"/></svg>',
+    'hunger': '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 7c-1-2.5-3-3.5-5-3M12 7c-4-2-8 '
+        '0-8 5 0 4.5 3 9 5.5 9 1.2 0 1.6-.6 2.5-.6s1.3.6 2.5.6C17 21 20 16.5 20 12c0-5-4-7-8-5z"/></svg>',
+    'cough': '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 '
+        '1 1-3 3M3 17h7"/></svg>',
+    'focus': '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle '
+        'cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
+    'mood': '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M7 18h10a4.5 4.5 0 0 0 .6-9A6 6 0 0 '
+        '0 6 10.2 4 4 0 0 0 7 18z"/></svg>',
+  };
+
   static const _trig = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
       'stroke-linejoin="round"';
 

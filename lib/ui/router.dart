@@ -8,6 +8,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'health.dart';
 import 'money.dart';
 import 'scope.dart';
 import 'sub_page.dart';
@@ -125,6 +126,8 @@ class NavModel extends ChangeNotifier {
 Widget buildPage(String id) => switch (id) {
       'home' => const TodayPage(),
       'money' => const MoneyPage(),
+      'health' => const HealthPage(),
+      'symptoms' => const SymptomsPage(),
       _ => PlaceholderPage(id: id),
     };
 

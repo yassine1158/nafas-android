@@ -119,9 +119,11 @@ final _glass = svgPath('M21 8c0 22 19 30 19 42S21 72 21 92M59 8c0 22-19 30-19 42
 final _sandTop = svgPath('M28 24h24c-3 9-12 13-12 22 0-9-9-13-12-22z');
 final _sandBottom = svgPath('M25 88h30c-2-7-9-12-15-13-6 1-13 6-15 13z');
 final _caps = svgPath('M14 8h52M14 92h52');
-final _lobes = svgPath('M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z'
+/// The two lobes of the lungs (viewBox 200 x 190), shared with Health's lungs.
+final lungLobes = svgPath('M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z'
     'M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z');
-final _airway = svgPath('M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86');
+/// The windpipe and the main bronchi, drawn over the lobes.
+final lungAirway = svgPath('M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86');
 
 Paint _stroke(Color c, double w, {bool round = true}) => Paint()
   ..style = PaintingStyle.stroke
@@ -250,13 +252,13 @@ class _ArtPainter extends CustomPainter {
   }
 
   void _paintLungs(Canvas canvas) {
-    canvas.drawPath(_lobes, _fill(const Color(0x12FFFFFF)));
-    canvas.drawPath(_lobes, _stroke(const Color(0x4DFFFFFF), 1.5, round: false));
+    canvas.drawPath(lungLobes, _fill(const Color(0x12FFFFFF)));
+    canvas.drawPath(lungLobes, _stroke(const Color(0x4DFFFFFF), 1.5, round: false));
     // The air rises from the bottom of the lobes (@keyframes rise: .04 -> 1 by 70 %, ease-out).
     final t = this.t;
     final rise = t == null ? 1.0 : ui.lerpDouble(.04, 1, _part(t, 0, .7, Curves.easeOut))!;
     canvas.save();
-    canvas.clipPath(_lobes);
+    canvas.clipPath(lungLobes);
     canvas.translate(0, 180);
     canvas.scale(1, rise);
     canvas.translate(0, -180);
@@ -271,7 +273,7 @@ class _ArtPainter extends CustomPainter {
         ).createShader(fill),
     );
     canvas.restore();
-    canvas.drawPath(_airway, _stroke(_cream, 7));
+    canvas.drawPath(lungAirway, _stroke(_cream, 7));
   }
 
   @override

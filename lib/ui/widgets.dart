@@ -784,16 +784,7 @@ class BalancedText extends StatelessWidget {
       });
 
   /// The width of [data] on one line.
-  double _oneLine(BuildContext context) {
-    final painter = TextPainter(
-      text: TextSpan(text: data, style: DefaultTextStyle.of(context).style.merge(style)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final w = painter.width;
-    painter.dispose();
-    return w;
-  }
+  double _oneLine(BuildContext context) => textWidth(context, data, style);
 
   /// [data] with a line break where balancing breaks a line, or null where plain wrapping does the same.
   String? _balanced(BuildContext context, double width) {
@@ -833,6 +824,67 @@ class BalancedText extends StatelessWidget {
     } finally {
       painter.dispose();
     }
+  }
+}
+
+/// The width of [data] on one line in [style], over the text style around [context].
+double textWidth(BuildContext context, String data, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: data, style: DefaultTextStyle.of(context).style.merge(style)),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final w = painter.width;
+  painter.dispose();
+  return w;
+}
+
+/// The web app's .linkCard: a card that opens another page, with its icon on a soft square, a title, a
+/// line under it and an arrow at the end.
+class LinkCard extends StatelessWidget {
+  const LinkCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
+
+  /// A [Glyph] source.
+  final String icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    const radius = BorderRadius.all(Radius.circular(22));
+    return Pressable(
+      onTap: onTap,
+      scale: .985,
+      radius: radius,
+      child: DecoratedBox(
+        decoration:
+            BoxDecoration(color: c.card, border: Border.all(color: c.line), borderRadius: radius, boxShadow: cardShadow),
+        child: Padding(
+          // 14 px 16 px inside the 1 px border.
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+          child: Row(spacing: 14, children: [
+            Container(
+              key: const Key('linkIcon'),
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.soft, borderRadius: const BorderRadius.all(Radius.circular(12))),
+              child: Svg(icon, size: 22, color: c.teal),
+            ),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 2, children: [
+                Text(title,
+                    style: display(context, 17, tracking: 0, height: 1.3, rtlHeight: null, color: c.ink)),
+                Text(subtitle, style: text(context, 14, height: 1.4, color: c.muted)),
+              ]),
+            ),
+            Svg(Glyph.next, key: const Key('linkGo'), size: 20, color: c.muted, mirror: true),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

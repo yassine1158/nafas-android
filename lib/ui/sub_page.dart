@@ -211,32 +211,39 @@ class _SubBar extends StatelessWidget {
   }
 }
 
-/// The blue band at the top of a tab's page (.hero), under the header: a title and a line under it.
+/// The blue band at the top of a tab's page (.hero), under the header: a title and a line under it, and
+/// then [children] [gap] apart (a page's own grid, such as Health's .hhGrid).
 class BandHero extends StatelessWidget {
-  const BandHero({super.key, required this.title, this.sub});
+  const BandHero({super.key, required this.title, this.sub, this.children = const [], this.gap = 18});
 
   final String title;
   final String? sub;
+  final List<Widget> children;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
+    final heading = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        header: true,
+        // h1: text-wrap: balance.
+        child: BalancedText(title,
+            textAlign: TextAlign.start,
+            style: display(context, (MediaQuery.sizeOf(context).width * .06).clamp(30, 42),
+                weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+      ),
+      if (sub != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(sub!, style: text(context, 16, color: c.bMuted)),
+        ),
+    ]);
     return BandBackground(
       child: Padding(
         padding: gutters(context).copyWith(top: 10, bottom: 58),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Semantics(
-            header: true,
-            child: Text(title,
-                style: display(context, (MediaQuery.sizeOf(context).width * .06).clamp(30, 42),
-                    weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
-          ),
-          if (sub != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(sub!, style: text(context, 16, color: c.bMuted)),
-            ),
-        ]),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: [heading, ...children]),
       ),
     );
   }
