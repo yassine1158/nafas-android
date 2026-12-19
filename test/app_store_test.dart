@@ -60,6 +60,37 @@ void main() {
     expect(AppStore(s, deviceLangs: const ['fr-FR']).lang, 'aeb');
   });
 
+  test('a language picked before onboarding is used, and nothing is saved', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const ['fr-TN']);
+    expect(app.deviceLangs, ['fr-TN']);
+    var told = 0;
+    app.addListener(() => told++);
+    await app.pickLang('ar');
+    expect(app.lang, 'ar');
+    expect(told, 1);
+    expect(s.keys, isEmpty);
+    await app.pickLang('xx'); // not one of the app's languages
+    expect(app.lang, 'ar');
+    expect(told, 1);
+  });
+
+  test('a language picked with a profile is saved in it', () async {
+    final s = await storeWith(text('saved')); // lang 'aeb'
+    final app = AppStore(s, deviceLangs: const [], clock: () => 7000);
+    await app.pickLang('de');
+    expect(app.lang, 'de');
+    expect(app.profile!.lang, 'de');
+    expect((jsonDecode(s.getItem('nafas.v1')!) as Map)['profile']['lang'], 'de');
+  });
+
+  test('after a reset the app keeps the language it had', () async {
+    final s = await storeWith(text('saved')); // lang 'aeb'
+    final app = AppStore(s, deviceLangs: const ['en-US']);
+    await app.reset();
+    expect(app.lang, 'aeb');
+  });
+
   test('setProfile dates the profile, saves it and tells listeners', () async {
     final s = await storeWith(null);
     final app = AppStore(s, deviceLangs: const [], clock: () => 5000);

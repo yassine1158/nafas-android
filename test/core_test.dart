@@ -139,6 +139,16 @@ void main() {
     expect(f.format(12.5, 'EUR', 'xx'), '€12.50', reason: 'an unknown language is written as English');
   });
 
+  test('money in right-to-left text keeps a Latin amount in one left-to-right piece (base.js iso)', () {
+    final f = MoneyFormats.fromJson(
+        jsonDecode(File('assets/money/formats.json').readAsStringSync()) as Map<String, dynamic>);
+    expect(f.money(12.5, 'EUR', 'en'), f.format(12.5, 'EUR', 'en'));
+    final usd = f.format(1234.5, 'USD', 'ar');
+    expect(usd, contains('\u200f'));
+    expect(f.money(1234.5, 'USD', 'ar'), '\u2066${usd.replaceAll(RegExp('[\u200e\u200f]'), '')}\u2069');
+    expect(f.money(1234.5, 'TND', 'aeb'), f.format(1234.5, 'TND', 'aeb'), reason: 'it has Arabic letters');
+  });
+
   test('cleanProfile dates a profile that has no date with now', () {
     final p = cleanProfile({'quitAt': 5, 'perDay': 10, 'perPack': 20, 'packPrice': 7, 'currency': 'EUR'}, now: 1234);
     expect(p.updatedAt, 1234);
@@ -182,5 +192,12 @@ void main() {
     final ids = {for (var i = 0; i < 200; i++) uid()};
     expect(ids.length, 200);
     expect(ids.every((s) => RegExp(r'^[0-9a-z]{8,40}$').hasMatch(s)), isTrue);
+  });
+
+  test('cutUnits counts as JavaScript does and never cuts a character in two', () {
+    expect(cutUnits('abc', 5), 'abc');
+    expect(cutUnits('abcdef', 3), 'abc');
+    expect(cutUnits('a😀b', 3), 'a😀', reason: 'an emoji is two units');
+    expect(cutUnits('ab😀', 3), 'ab', reason: 'not half of it');
   });
 }

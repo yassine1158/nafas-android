@@ -73,6 +73,9 @@ const myths = [('light', false), ('stress', false), ('late', false), ('shisha', 
 const quizLen = 10, quizSec = 15;
 const triggers = ['coffee', 'meal', 'stress', 'alcohol', 'friends', 'bored', 'driving', 'morning'];
 
+/// The reasons to quit offered as chips (saved as '@health' and so on; base.js PRESETS).
+const reasonPresets = ['health', 'family', 'money', 'breath', 'sport', 'free', 'smell', 'kids'];
+
 /// Minutes of life lost per cigarette (UCL 2024, Journal of Addiction): 17 for men, 22 for women, about 20 overall.
 const lifeMinPerCig = 20;
 
@@ -110,6 +113,14 @@ const _cur = {
 
 /// Cuts a string to n UTF-16 units, as JavaScript's slice did.
 String _cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
+
+/// [s] cut to at most [n] UTF-16 units (what the web app's maxlength and slice counted), without
+/// leaving half of a character at the end.
+String cutUnits(String s, int n) {
+  if (s.length <= n) return s;
+  final last = s.codeUnitAt(n - 1);
+  return s.substring(0, last >= 0xD800 && last <= 0xDBFF ? n - 1 : n);
+}
 
 class Stats {
   const Stats({

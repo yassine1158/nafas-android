@@ -28,14 +28,30 @@ class AppStore extends ChangeNotifier {
   Profile? _profile;
   final List<Event> _events = [];
 
+  /// The language picked before there is a profile (on the intro), or kept after a reset.
+  String? _pickedLang;
+
   /// Null until onboarding is done (or after a reset).
   Profile? get profile => _profile;
 
   /// Oldest first, as added. Change them through addEvent and removeEvent.
   List<Event> get events => UnmodifiableListView(_events);
 
-  /// The language chosen in the settings, else the phone's.
-  String get lang => _profile?.lang ?? detectLang(_deviceLangs);
+  /// The language chosen in the settings (or on the intro), else the phone's.
+  String get lang => _profile?.lang ?? _pickedLang ?? detectLang(_deviceLangs);
+
+  /// The phone's languages (BCP 47), best first.
+  List<String> get deviceLangs => _deviceLangs;
+
+  /// Changes the app's language to [code] (one of core's langs; others are ignored). With a profile
+  /// it is saved in it; before onboarding it is kept in memory until the profile is made.
+  Future<void> pickLang(String code) async {
+    if (!langs.contains(code)) return;
+    final p = _profile;
+    if (p != null) return setProfile(p.copyWith(lang: () => code));
+    _pickedLang = code;
+    notifyListeners();
+  }
 
   int now() => _clock?.call() ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -89,6 +105,7 @@ class AppStore extends ChangeNotifier {
 
   /// Forgets the profile and the events. Other saved things (games, community) stay, as in the web app.
   Future<void> reset() async {
+    _pickedLang = lang; // the intro that follows stays in the app's language
     _profile = null;
     _events.clear();
     notifyListeners();

@@ -15,6 +15,7 @@ import 'ui/scope.dart';
 import 'ui/shell.dart';
 import 'ui/sub_page.dart';
 import 'ui/theme.dart';
+import 'ui/welcome.dart';
 
 class NafasApp extends StatefulWidget {
   const NafasApp({
@@ -53,9 +54,18 @@ class _NafasAppState extends State<NafasApp> {
   /// Made once the old data has moved, from what is saved then.
   AppStore? _app;
 
+  /// The app's language, which the system's own words follow.
+  String? _lang;
+
+  void _langChanged() {
+    final l = _app!.lang;
+    if (l != _lang) setState(() => _lang = l);
+  }
+
   @override
   void initState() {
     super.initState();
+    I18n.useLatinDigits();
     final legacy = widget.legacy;
     if (legacy == null) return;
     migrateOnce(widget.store, widget.photos, read: legacy.read).then((s) {
@@ -71,20 +81,28 @@ class _NafasAppState extends State<NafasApp> {
     super.dispose();
   }
 
+  /// The app's state, made once the old data has moved.
+  AppStore? _state() {
+    if (_moving) return null;
+    return _app ??= AppStore(
+      widget.store,
+      deviceLangs: [for (final l in WidgetsBinding.instance.platformDispatcher.locales) l.toLanguageTag()],
+      clock: widget.clock,
+    )..addListener(_langChanged);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final app = _moving
-        ? null
-        : _app ??= AppStore(
-            widget.store,
-            deviceLangs: [for (final l in WidgetsBinding.instance.platformDispatcher.locales) l.toLanguageTag()],
-            clock: widget.clock,
-          );
+    final app = _state();
+    _lang = app?.lang;
     return MaterialApp(
       title: 'Nafas',
       debugShowCheckedModeBanner: false,
       theme: nafasTheme(Brightness.light),
       darkTheme: nafasTheme(Brightness.dark),
+      locale: _lang == null ? null : I18n.uiLocale(_lang!),
+      supportedLocales: I18n.uiLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => app == null
           ? child!
           : NafasScope(
@@ -103,24 +121,15 @@ class _NafasAppState extends State<NafasApp> {
   }
 }
 
-/// The pages once onboarding is done, else the first screen.
+/// The pages once onboarding is done, else the intro.
 class _Start extends StatelessWidget {
   const _Start({required this.pageBuilder});
 
   final Widget Function(String id) pageBuilder;
 
   @override
-  Widget build(BuildContext context) {
-    if (NafasScope.of(context).store.profile != null) return Shell(pageBuilder: pageBuilder);
-    // The intro and onboarding come next; until then, the name on the band.
-    return AnnotatedRegion(
-      value: bandBars,
-      child: ColoredBox(
-        color: NafasColors.of(context).band,
-        child: Center(child: Text('Nafas', style: display(context, 30, color: const Color(0xFFFFFFFF)))),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      NafasScope.of(context).store.profile != null ? Shell(pageBuilder: pageBuilder) : const Welcome();
 }
 
 /// While the old data moves: the launch screen's colour, over the WebView that reads it.

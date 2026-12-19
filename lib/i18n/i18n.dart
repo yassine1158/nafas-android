@@ -4,9 +4,10 @@
 library;
 
 import 'dart:convert';
-import 'dart:ui' show TextDirection;
+import 'dart:ui' show Locale, TextDirection;
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+import 'package:intl/intl.dart' show DateFormat;
 
 class I18n {
   /// Texts by language, then by key.
@@ -68,6 +69,24 @@ class I18n {
 
   /// The locale used for dates and numbers in [lang].
   static String locale(String lang) => _locales[lang] ?? 'en-GB';
+
+  /// The locale of the system's own words in [lang] (the date and time pickers): [locale]'s language
+  /// and region.
+  static Locale uiLocale(String lang) {
+    final p = locale(lang).split('-');
+    return Locale(p[0], p.length > 1 && p[1].length == 2 ? p[1] : null);
+  }
+
+  /// The app writes Latin digits in Arabic ('ar-u-nu-latn', 'ar-TN'); this makes the system's date and
+  /// time pickers do the same, where they would write Arabic-Indic ones. Call it before they are built.
+  static void useLatinDigits() {
+    for (final l in ['ar', 'ar_TN']) {
+      DateFormat.useNativeDigitsByDefaultFor(l, false);
+    }
+  }
+
+  /// The [uiLocale]s of the languages.
+  static final List<Locale> uiLocales = [for (final l in langs) uiLocale(l.code)];
 
   /// Arabic-script languages are written right to left.
   static TextDirection dir(String lang) => lang == 'aeb' || lang == 'ar' ? TextDirection.rtl : TextDirection.ltr;

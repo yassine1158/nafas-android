@@ -31,6 +31,20 @@ abstract final class Glyph {
   static const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
       'stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 
+  /// The intro's language button (index.html #introLang).
+  static const globe = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" '
+      'cy="10" r="8"/><path d="M2 10h16M10 2c2.4 2.2 3.4 5 3.4 8s-1 5.8-3.4 8c-2.4-2.2-3.4-5-3.4-8s1-5.8 '
+      '3.4-8z"/></svg>';
+
+  /// The arrow of a button that opens a list (the currency button).
+  static const chevronDown = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" '
+      'stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4 4 4-4"/></svg>';
+
+  /// The heart in the promise circle.
+  static const heart = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" '
+      'stroke-linecap="round" stroke-linejoin="round"><path d="M20 34C9 26 4 20 4 13.5 4 9 7.5 6 11.6 6c3.6 0 6.4 2 '
+      '8.4 5 2-3 4.8-5 8.4-5C32.5 6 36 9 36 13.5 36 20 31 26 20 34z"/></svg>';
+
   static const tabs = {'home': home, 'health': health, 'community': community, 'move': move, 'me': me};
 }
 

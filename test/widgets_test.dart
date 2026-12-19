@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,6 +103,24 @@ void main() {
       expect((danger.color, (danger.border! as Border).top.color), (null, light.coral.withValues(alpha: .45)));
       expect(_style(tester, 'Danger').color, light.coral);
       expect(tester.getSize(find.byType(NButton).at(0)).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('on the blue band: mint with dark words, or a white outline; big ones are 56 high with 17 px words',
+        (tester) async {
+      await tester.pumpWidget(_host(Column(children: [
+        NButton(label: 'Mint', kind: ButtonKind.mint, big: true, onPressed: () {}),
+        NButton(label: 'Line', kind: ButtonKind.onBand, onPressed: () {}),
+      ])));
+      final mint = _box(tester, find.byType(NButton).at(0));
+      expect((mint.color, (mint.border! as Border).top.color), (light.mint, light.mint));
+      expect(mint.boxShadow, [cssShadow(0, 10, 22, -12, light.teal.withValues(alpha: .8))]);
+      expect(_style(tester, 'Mint').color, const Color(0xFF06204A));
+      expect(_style(tester, 'Mint').fontSize, 17);
+      expect(tester.getSize(find.byType(NButton).at(0)).height, 56);
+      final line = _box(tester, find.byType(NButton).at(1));
+      expect((line.color, (line.border! as Border).top.color, line.boxShadow), (null, const Color(0x3DFFFFFF), null));
+      expect(_style(tester, 'Line').color, const Color(0xFFFFFFFF));
+      expect(tester.getSize(find.byType(NButton).at(1)).height, 48);
     });
 
     testWidgets('fits its words, or fills the row in an Expanded (.btn.wide)', (tester) async {
@@ -221,6 +242,117 @@ void main() {
       await tester.pumpWidget(_host(SizedBox(width: natural(s) * .7, child: const FitText(s, style: style))));
       final p = tester.renderObject<RenderParagraph>(find.text(s));
       expect((p.maxLines, p.softWrap), (1, false));
+    });
+  });
+
+  testWidgets("an input is 48 high, as the web app's inputs are", (tester) async {
+    await tester.pumpWidget(_host(SizedBox(
+      width: 300,
+      child: Builder(builder: (context) => TextField(decoration: nInput(context, hint: '15'), style: nInputText(context))),
+    )));
+    // The decorator can be 48 high while the box it draws (line and fill) is smaller: measure the drawn box.
+    final box = find.descendant(
+      of: find.byType(InputDecorator),
+      matching: find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter != null),
+    );
+    expect(tester.getSize(box.first).height, 48);
+    expect(tester.getCenter(find.text('15')).dy, closeTo(tester.getCenter(box.first).dy, 1), reason: 'text in the middle');
+  });
+
+  testWidgets("a field's label and error take the web app's line height (16px/1.55 body)", (tester) async {
+    await tester.pumpWidget(_host(const SizedBox(
+      width: 300,
+      child: NField(label: 'Cigarettes a day', error: 'Between 1 and 200', child: SizedBox(height: 48)),
+    )));
+    expect(tester.getSize(find.text('Cigarettes a day')).height, closeTo(14 * 1.55, .5));
+    expect(tester.getSize(find.text('Between 1 and 200')).height, closeTo(14 * 1.55, .5));
+  });
+
+  group('BalancedText', () {
+    const style = TextStyle(fontFamily: 'Figtree', fontSize: 20);
+    final shown = find.descendant(of: find.byType(BalancedText), matching: find.byType(RichText));
+    TextPainter laidOut(WidgetTester tester) {
+      final p = tester.renderObject<RenderParagraph>(shown);
+      return TextPainter(text: p.text, textDirection: p.textDirection, textScaler: p.textScaler)
+        ..layout(maxWidth: p.size.width);
+    }
+
+    List<double> lines(WidgetTester tester) => [for (final l in laidOut(tester).computeLineMetrics()) l.width];
+    List<String> lineTexts(WidgetTester tester) {
+      final tp = laidOut(tester);
+      final s = tp.text!.toPlainText();
+      final out = <String>[];
+      for (var o = 0; o < s.length;) {
+        final r = tp.getLineBoundary(TextPosition(offset: o));
+        out.add(s.substring(r.start, r.end).trim());
+        o = r.end;
+        while (o < s.length && (s[o] == '\n' || s[o] == ' ')) {
+          o++;
+        }
+      }
+      return out;
+    }
+
+    testWidgets('makes its lines about as long as each other (text-wrap: balance)', (tester) async {
+      const s = 'One two three four five six seven eight nine';
+      await tester.pumpWidget(_host(const SizedBox(width: 380, child: BalancedText(s, style: style))));
+      final w = lines(tester);
+      expect(w, hasLength(2), reason: 'as many lines as without balancing');
+      expect((w[0] - w[1]).abs(), lessThan(60));
+      expect(tester.getCenter(shown).dx, closeTo(400, .5), reason: 'centred in the 800 px screen');
+    });
+
+    testWidgets('leaves one line alone, and keeps to its widest', (tester) async {
+      await tester.pumpWidget(_host(const SizedBox(width: 380, child: BalancedText('Short', style: style))));
+      expect(lines(tester), hasLength(1));
+      const long = 'One two three four five six seven eight nine ten eleven twelve';
+      await tester.pumpWidget(_host(const SizedBox(width: 380, child: BalancedText(long, style: style, maxWidth: 200))));
+      expect(tester.getSize(shown).width, lessThanOrEqualTo(200));
+    });
+
+    testWidgets("breaks a heading where the web app does, never leaving one word on the last line", (tester) async {
+      const s = 'Wann hast du deine letzte Zigarette geraucht?';
+      const h1 = TextStyle(fontFamily: 'Sora', fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -.6);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_host(const SizedBox(
+        width: 324,
+        child: BalancedText(s, style: h1, textAlign: TextAlign.start),
+      )));
+      expect(lineTexts(tester), ['Wann hast du', 'deine letzte', 'Zigarette geraucht?']);
+      expect(find.bySemanticsLabel(s), findsOneWidget, reason: 'a screen reader reads it as one');
+      semantics.dispose();
+    });
+
+    test("balanceLines breaks where Chromium's text-wrap: balance does (test/fixtures/balance.json)", () {
+      final fixture = jsonDecode(File('test/fixtures/balance.json').readAsStringSync()) as Map<String, dynamic>;
+      final cases = (fixture['cases'] as List).cast<Map<String, dynamic>>();
+      expect(cases.length, greaterThan(200));
+      for (final c in cases) {
+        final text = c['text'] as String;
+        final breaks = [
+          for (final b in (c['breaks'] as List).cast<List>()) (end: (b[0] as num).toDouble(), next: (b[1] as num).toDouble())
+        ];
+        final at = balanceLines(
+            breaks, (c['total'] as num).toDouble(), (c['width'] as num).toDouble(), (c['size'] as num).toDouble());
+        final spaces = [for (var i = 0; i < text.length; i++) if (text[i] == ' ') i];
+        final got = <String>[];
+        var from = 0;
+        for (final k in at) {
+          got.add(text.substring(from, spaces[k]));
+          from = spaces[k] + 1;
+        }
+        got.add(text.substring(from));
+        expect(got, c['lines'], reason: '${c['lang']} in ${c['width']} px: $text');
+      }
+    });
+
+    test('balanceLines leaves one line, and more than six, as they are', () {
+      // n words 40 px wide with 10 px between them: two fit on a 95 px line.
+      List<({double end, double next})> words(int n) => [for (var i = 1; i < n; i++) (end: i * 50.0 - 10, next: i * 50.0)];
+      expect(balanceLines(words(2), 90, 100, 20), isEmpty, reason: 'one line');
+      expect(balanceLines(words(11), 540, 95, 20), hasLength(5));
+      expect(balanceLines(words(11), 540, 95, 20).last, isNot(9), reason: 'six lines: the lone word is not left last');
+      expect(balanceLines(words(15), 740, 95, 20), [1, 3, 5, 7, 9, 11, 13], reason: 'eight lines, as wrapped');
     });
   });
 }

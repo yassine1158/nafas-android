@@ -100,6 +100,29 @@ class _NafasPageState extends State<NafasPage> {
   }
 }
 
+/// The logo (.brand): the ring and the name.
+class Brand extends StatelessWidget {
+  const Brand({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Svg(Glyph.brand, size: 30, color: NafasColors.of(context).mint),
+      const SizedBox(width: 10),
+      Text('Nafas',
+          style: TextStyle(
+            fontFamily: displayFamily,
+            fontFamilyFallback: displayFallback,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            letterSpacing: rtl ? 0 : -.03 * 22,
+            color: const Color(0xFFFFFFFF),
+          )),
+    ]);
+  }
+}
+
 /// The blue header of a tab's page, with the logo that goes to Today. It scrolls with the page.
 class _Header extends StatelessWidget {
   const _Header();
@@ -107,7 +130,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return AnnotatedRegion(
       value: bandBars,
       child: ColoredBox(
@@ -119,19 +141,7 @@ class _Header extends StatelessWidget {
             child: Pressable(
               key: const Key('brand'),
               onTap: () => NafasScope.read(context).nav.go('home'),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Svg(Glyph.brand, size: 30, color: c.mint),
-                const SizedBox(width: 10),
-                Text('Nafas',
-                    style: TextStyle(
-                      fontFamily: displayFamily,
-                      fontFamilyFallback: displayFallback,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: rtl ? 0 : -.03 * 22,
-                      color: const Color(0xFFFFFFFF),
-                    )),
-              ]),
+              child: const Brand(),
             ),
           ),
         ),
@@ -222,7 +232,7 @@ class BandHero extends StatelessWidget {
               radius: .5,
               colors: [Color(0x2E9FE4FF), Color(0x009FE4FF)],
               stops: [0, .7],
-              transform: _Ellipse(Alignment(.84, .5), .7, .6),
+              transform: CssEllipse(Alignment(.84, .5), .7, .6),
             ),
           ),
           child: Padding(
@@ -244,25 +254,5 @@ class BandHero extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Stretches a [RadialGradient] of radius .5 around [center] into CSS's ellipse, [rx] of the box's
-/// width by [ry] of its height.
-class _Ellipse extends GradientTransform {
-  const _Ellipse(this.center, this.rx, this.ry);
-
-  final Alignment center;
-  final double rx;
-  final double ry;
-
-  @override
-  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
-    final r = .5 * bounds.shortestSide;
-    final c = center.withinRect(bounds);
-    return Matrix4.identity()
-      ..translateByDouble(c.dx, c.dy, 0, 1)
-      ..scaleByDouble(rx * bounds.width / r, ry * bounds.height / r, 1, 1)
-      ..translateByDouble(-c.dx, -c.dy, 0, 1);
   }
 }

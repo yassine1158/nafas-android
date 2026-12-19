@@ -7,6 +7,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
+import 'currency_names.dart';
+
 class _Marks {
   _Marks.fromJson(Map<dynamic, dynamic> j)
       : grp = j['grp'] as String,
@@ -29,8 +31,9 @@ typedef _Around = (String before, String after);
 _Around _around(Object? v) => ((v as List)[0] as String, v[1] as String);
 
 class MoneyFormats {
-  MoneyFormats.fromJson(Map<String, dynamic> j)
-      : _marks = {for (final e in (j['langs'] as Map).entries) e.key as String: _Marks.fromJson(e.value as Map)},
+  MoneyFormats.fromJson(Map<String, dynamic> j, [CurrencyNames? names])
+      : names = names ?? CurrencyNames.none(),
+        _marks = {for (final e in (j['langs'] as Map).entries) e.key as String: _Marks.fromJson(e.value as Map)},
         _frac = {for (final e in (j['frac'] as Map).entries) e.key as String: e.value as int},
         _fmt = {
           for (final l in (j['fmt'] as Map).entries)
@@ -40,13 +43,28 @@ class MoneyFormats {
 
   static const asset = 'assets/money/formats.json';
 
-  static Future<MoneyFormats> load([AssetBundle? bundle]) async =>
-      MoneyFormats.fromJson(jsonDecode(await (bundle ?? rootBundle).loadString(asset)) as Map<String, dynamic>);
+  /// Loads the formats and the currencies' names.
+  static Future<MoneyFormats> load([AssetBundle? bundle]) async {
+    final (text, names) = await ((bundle ?? rootBundle).loadString(asset), CurrencyNames.load(bundle)).wait;
+    return MoneyFormats.fromJson(jsonDecode(text) as Map<String, dynamic>, names);
+  }
+
+  /// Each currency's name and symbol in the app's languages, for the currency picker.
+  final CurrencyNames names;
 
   final Map<String, _Marks> _marks;
   final Map<String, int> _frac;
   final Map<String, Map<String, _Around>> _fmt;
   final Map<String, _Around> _unknown;
+
+  /// Money to show in a page (base.js money): in right-to-left text, an amount without Arabic
+  /// letters ("US$ 12.50") is kept in one left-to-right piece, so its parts stay in order.
+  String money(double amount, String currency, String lang) {
+    final s = format(amount, currency, lang);
+    final rtl = lang == 'aeb' || lang == 'ar';
+    if (!rtl || RegExp('[\u0600-\u06FF]').hasMatch(s)) return s;
+    return '\u2066${s.replaceAll(RegExp('[\u200e\u200f]'), '')}\u2069';
+  }
 
   /// [amount] in [currency] (an ISO 4217 code) for the app language [lang].
   String format(double amount, String currency, String lang) {
