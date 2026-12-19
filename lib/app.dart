@@ -10,6 +10,7 @@ import 'data/local_store.dart';
 import 'data/migration.dart';
 import 'data/photo_store.dart';
 import 'i18n/i18n.dart';
+import 'ui/celebrate.dart';
 import 'ui/router.dart';
 import 'ui/scope.dart';
 import 'ui/shell.dart';
@@ -131,8 +132,9 @@ class _Start extends StatelessWidget {
   final Widget Function(String id) pageBuilder;
 
   @override
-  Widget build(BuildContext context) =>
-      NafasScope.of(context).store.profile != null ? Shell(pageBuilder: pageBuilder) : const Welcome();
+  Widget build(BuildContext context) => NafasScope.of(context).store.profile != null
+      ? Celebrations(child: Shell(pageBuilder: pageBuilder))
+      : const Welcome();
 }
 
 /// While the old data moves: the launch screen's colour, over the WebView that reads it.

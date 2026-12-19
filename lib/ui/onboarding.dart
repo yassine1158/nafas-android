@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../core/model.dart';
+import 'celebrate.dart';
 import 'icons.dart';
 import 'pickers.dart';
 import 'scope.dart';
@@ -161,6 +162,11 @@ class _OnboardingState extends State<Onboarding> {
     );
     scope.nav.reset();
     store.setProfile(p.copyWith(seen: unlocked(computeStats(p, store.events, now))));
+    // Today opens under a celebration of the start (obFinish).
+    openParty(context,
+        title: context.t(_d.pick ? 'party.title' : 'party.start'),
+        sub: context.t('party.startSub'),
+        art: const PartyArt.sun());
     return true;
   }
 

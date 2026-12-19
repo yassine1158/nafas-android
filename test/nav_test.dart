@@ -20,6 +20,7 @@ import 'package:nafas/ui/theme.dart';
 
 import '../test_screens/fonts.dart';
 import '../test_screens/temp_dir.dart';
+import '../test_screens/today_states.dart' show allIds;
 
 late I18n i18n;
 late Formats formats;
@@ -28,7 +29,7 @@ const now = 1780000000000; // 2026-05-28
 String profile({String? lang}) => jsonEncode({
       'profile': {
         'quitAt': now - 3 * 86400000, 'perDay': 12, 'perPack': 20, 'packPrice': 10, 'currency': 'EUR',
-        'lang': ?lang, 'reasons': ['Breathe'], 'updatedAt': now, 'seen': [], 'goal': null,
+        'lang': ?lang, 'reasons': ['Breathe'], 'updatedAt': now, 'seen': allIds, 'goal': null,
       },
       'events': [],
     });

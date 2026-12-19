@@ -146,10 +146,12 @@ class PlaceholderPage extends StatelessWidget {
 }
 
 /// Opens [child] over everything, as the web app's full-screen layers (the craving screen, the
-/// celebration, a workout, a game). Back closes it first. [dark] layers get light system icons.
-Future<T?> openLayer<T>(BuildContext context, Widget child, {bool dark = true}) {
+/// celebration, a workout, a game). Back closes it first. [dark] layers get light system icons; a layer
+/// that is not [opaque] lets what is under it show through (the celebration's dimmed page).
+Future<T?> openLayer<T>(BuildContext context, Widget child, {bool dark = true, bool opaque = true}) {
   final still = MediaQuery.disableAnimationsOf(context);
   return Navigator.of(context, rootNavigator: true).push<T>(PageRouteBuilder<T>(
+    opaque: opaque,
     transitionDuration: still ? Duration.zero : const Duration(milliseconds: 160),
     reverseTransitionDuration: still ? Duration.zero : const Duration(milliseconds: 160),
     pageBuilder: (context, _, _) => AnnotatedRegion(

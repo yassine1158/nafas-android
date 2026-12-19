@@ -13,6 +13,7 @@ import 'icons.dart';
 import 'live.dart';
 import 'scope.dart';
 import 'slip.dart';
+import 'sos.dart';
 import 'sub_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -41,8 +42,7 @@ class TodayPage extends StatelessWidget {
               title: context.t('home.sos'),
               subtitle: context.t('home.sosSub'),
               icon: const Svg(Glyph.sos, size: 26, color: _white),
-              // The craving screen comes with the SOS page.
-              onPressed: () {},
+              onPressed: () => openSos(context),
             ),
             for (final w in [
               _Motiv(stats: s),

@@ -130,8 +130,9 @@ void main() {
     final app = AppStore(s, deviceLangs: const [], clock: () => 7000);
     var told = 0;
     app.addListener(() => told++);
-    final slip = await app.record('slip', count: 2, trigger: 'stress');
-    final pledge = await app.record('pledge');
+    // At once, as the web app's addEvent: what follows (the trigger window) has the event in hand.
+    final slip = app.record('slip', count: 2, trigger: 'stress');
+    final pledge = app.record('pledge');
     expect([slip.type, slip.at, slip.count, slip.trigger], ['slip', 7000, 2, 'stress']);
     expect(pledge.id, isNot(slip.id));
     expect(told, 2);
@@ -139,6 +140,27 @@ void main() {
       {'id': slip.id, 'type': 'slip', 'at': 7000, 'count': 2, 'trigger': 'stress'},
       {'id': pledge.id, 'type': 'pledge', 'at': 7000},
     ]);
+    await app.save(); // the write on its way
+  });
+
+  test('setTrigger notes what set an event off, keeps the rest of it and saves (sos.js #trigList)', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const [], clock: () => 7000);
+    final craving = app.record('craving');
+    final pledge = app.record('pledge');
+    var told = 0;
+    app.addListener(() => told++);
+    await app.setTrigger(craving.id, 'stress');
+    expect([for (final e in app.events) [e.id, e.type, e.at, e.trigger]], [
+      [craving.id, 'craving', 7000, 'stress'],
+      [pledge.id, 'pledge', 7000, null],
+    ]);
+    expect(told, 1);
+    expect(jsonDecode(s.getItem('nafas.v1')!)['events'][0],
+        {'id': craving.id, 'type': 'craving', 'at': 7000, 'trigger': 'stress'});
+    await app.setTrigger('gone', 'meal');
+    expect(told, 1, reason: 'an event removed meanwhile is left alone');
+    expect(app.events, hasLength(2));
   });
 
   test('restart counts again from now: a restart event, quitAt now, the celebrations to come again (base.js)',

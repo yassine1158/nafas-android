@@ -105,23 +105,23 @@ class _PathBuilder extends PathProxy {
   void close() => path.close();
 }
 
-Path _svg(String d) {
+Path svgPath(String d) {
   final b = _PathBuilder();
   writeSvgPathDataToPath(d, b);
   return b.path;
 }
 
-final _heart = _svg('M120 172C68 136 36 108 36 73c0-22 17-39 39-39 19 0 35 11 45 28 10-17 26-28 45-28 22 0 39 17 39 '
+final _heart = svgPath('M120 172C68 136 36 108 36 73c0-22 17-39 39-39 19 0 35 11 45 28 10-17 26-28 45-28 22 0 39 17 39 '
     '39 0 35-32 63-84 99z');
-final _pulse = _svg('M8 106h64l12-28 16 54 15-44 10 18h107');
-final _check = _svg('M86 112l17 17 33-38');
-final _glass = _svg('M21 8c0 22 19 30 19 42S21 72 21 92M59 8c0 22-19 30-19 42s19 20 19 42');
-final _sandTop = _svg('M28 24h24c-3 9-12 13-12 22 0-9-9-13-12-22z');
-final _sandBottom = _svg('M25 88h30c-2-7-9-12-15-13-6 1-13 6-15 13z');
-final _caps = _svg('M14 8h52M14 92h52');
-final _lobes = _svg('M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z'
+final _pulse = svgPath('M8 106h64l12-28 16 54 15-44 10 18h107');
+final _check = svgPath('M86 112l17 17 33-38');
+final _glass = svgPath('M21 8c0 22 19 30 19 42S21 72 21 92M59 8c0 22-19 30-19 42s19 20 19 42');
+final _sandTop = svgPath('M28 24h24c-3 9-12 13-12 22 0-9-9-13-12-22z');
+final _sandBottom = svgPath('M25 88h30c-2-7-9-12-15-13-6 1-13 6-15 13z');
+final _caps = svgPath('M14 8h52M14 92h52');
+final _lobes = svgPath('M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z'
     'M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z');
-final _airway = _svg('M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86');
+final _airway = svgPath('M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86');
 
 Paint _stroke(Color c, double w, {bool round = true}) => Paint()
   ..style = PaintingStyle.stroke
@@ -133,7 +133,7 @@ Paint _stroke(Color c, double w, {bool round = true}) => Paint()
 Paint _fill(Color c) => Paint()..color = c;
 
 /// gAir: a soft glow, radial at (50%, 45%) of the shape's box, radius 55%.
-Paint _air(Rect box) => Paint()
+Paint airGlow(Rect box) => Paint()
   ..shader = const RadialGradient(
     center: Alignment(0, -.1),
     radius: .55,
@@ -141,7 +141,7 @@ Paint _air(Rect box) => Paint()
   ).createShader(box);
 
 /// gArc: white to sky blue, from the box's top left to its bottom right.
-Paint _arc(Rect box, double width) => _stroke(_white, width)
+Paint arcStroke(Rect box, double width) => _stroke(_white, width)
   ..shader = const LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -177,7 +177,7 @@ class _ArtPainter extends CustomPainter {
   }
 
   void _paintHeart(Canvas canvas) {
-    canvas.drawCircle(const Offset(120, 100), 96, _air(Rect.fromCircle(center: const Offset(120, 100), radius: 96)));
+    canvas.drawCircle(const Offset(120, 100), 96, airGlow(Rect.fromCircle(center: const Offset(120, 100), radius: 96)));
     canvas.drawPath(_heart, _fill(const Color(0x1F9FE4FF)));
     canvas.drawPath(_heart, _stroke(_mint, 5));
     // The pulse: dash 330 drawn in over 55% of 3 s, held, then faded (@keyframes draw).
@@ -194,7 +194,7 @@ class _ArtPainter extends CustomPainter {
 
   void _paintRing(Canvas canvas) {
     const c = Offset(110, 110);
-    canvas.drawCircle(c, 88, _air(Rect.fromCircle(center: c, radius: 88)));
+    canvas.drawCircle(c, 88, airGlow(Rect.fromCircle(center: c, radius: 88)));
     // 48 ticks, every fifth longer and brighter (base.js ticks).
     for (var i = 0; i < 48; i++) {
       final a = i / 48 * 2 * math.pi - math.pi / 2, long = i % 5 == 0;
@@ -203,7 +203,7 @@ class _ArtPainter extends CustomPainter {
       canvas.drawLine(c + d * ri, c + d * 78,
           _stroke(_white.withValues(alpha: long ? .3 : .14), long ? 2 : 1.2));
     }
-    canvas.drawCircle(c, 96, _arc(Rect.fromCircle(center: c, radius: 96), 12));
+    canvas.drawCircle(c, 96, arcStroke(Rect.fromCircle(center: c, radius: 96), 12));
     canvas.drawCircle(c, 52, _fill(_mint.withValues(alpha: .14)));
     canvas.drawPath(_check, _stroke(_white, 9));
   }

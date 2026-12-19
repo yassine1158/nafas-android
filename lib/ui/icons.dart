@@ -83,6 +83,14 @@ abstract final class Glyph {
   static String _hex(Color c) =>
       '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
 
+  /// The × that closes a full-screen layer (.close).
+  static const close = '<svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" '
+      'stroke-width="2" stroke-linecap="round"/></svg>';
+
+  /// The tick of a win (.winI): a craving beaten, a workout done.
+  static const win = '<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5" fill="none" stroke="currentColor" '
+      'stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   static const _trig = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
       'stroke-linejoin="round"';
 

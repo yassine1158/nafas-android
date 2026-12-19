@@ -199,6 +199,11 @@ TextStyle display(BuildContext context, double size,
 /// (.97 em) and descent (.29 em) each to whole pixels.
 double displayNormal(double size) => ((size * .97).roundToDouble() + (size * .29).roundToDouble()) / size;
 
+/// The same for Arabic words, whose letters come from Noto Kufi Arabic (ascent 1.282 em, descent .615 em):
+/// its taller line is the one Chromium keeps.
+double displayNormalArabic(double size) =>
+    ((size * 1.282).roundToDouble() + (size * .615).roundToDouble()) / size;
+
 /// Digits all as wide as each other (font-variant-numeric: tabular-nums), for numbers that tick.
 const tabular = [FontFeature.tabularFigures()];
 

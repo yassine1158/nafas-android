@@ -93,11 +93,23 @@ class AppStore extends ChangeNotifier {
     return save();
   }
 
-  /// Adds what happens now: a craving beaten, a slip, the daily promise... (base.js addEvent).
-  Future<Event> record(String type, {int? count, String? trigger, String? kind}) async {
+  /// Adds what happens now: a craving beaten, a slip, the daily promise... (base.js addEvent). It is
+  /// there at once, as in the web app, and saved on the way.
+  Event record(String type, {int? count, String? trigger, String? kind}) {
     final e = Event(id: uid(), type: type, at: now(), count: count, trigger: trigger, kind: kind);
-    await addEvent(e);
+    addEvent(e);
     return e;
+  }
+
+  /// Notes what set off the event [id] (the trigger window after a craving beaten); an event removed
+  /// meanwhile is left alone.
+  Future<void> setTrigger(String id, String trigger) {
+    final i = _events.indexWhere((e) => e.id == id);
+    if (i < 0) return Future.value();
+    final e = _events[i];
+    _events[i] = Event(id: e.id, type: e.type, at: e.at, count: e.count, trigger: trigger, kind: e.kind);
+    notifyListeners();
+    return save();
   }
 
   /// Starts the counter again from now (base.js restart): a restart event, the quit time now, and what

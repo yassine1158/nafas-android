@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +81,13 @@ void main() {
     await t.tap(find.byKey(Key(key)));
     await settle(t);
   }
+
+  /// The words of the celebration's part [k].
+  String partyText(WidgetTester t, String k) => t
+      .renderObject<RenderParagraph>(
+          find.descendant(of: find.byKey(Key(k)), matching: find.byType(RichText)).first)
+      .text
+      .toPlainText();
 
   Future<void> back(WidgetTester t) async {
     await t.binding.handlePopRoute();
@@ -515,12 +523,22 @@ void main() {
       expect((jsonDecode(store.getItem('nafas.v1')!) as Map)['profile'], p.toJson());
       expect(find.byType(Shell), findsOneWidget);
       expect(NafasScope.of(t.element(find.byType(Shell))).nav.stack, ['home']);
+      // Today opens under a celebration: day one starts now (onboarding.js obFinish).
+      expect(partyText(t, 'partyT').replaceAll('\n', ' '), i18n.t('de', 'party.start'));
+      expect(partyText(t, 'partyS'), i18n.t('de', 'party.startSub'));
+      expect(find.byKey(const Key('partyBig')), findsNothing);
       final buzz = [for (final c in calls) if (c.method == 'HapticFeedback.vibrate') c.arguments];
       expect(buzz, [
         'HapticFeedbackType.lightImpact', // the first hold
         'HapticFeedbackType.lightImpact', // the second
         'HapticFeedbackType.heavyImpact', // done
+        'HapticFeedbackType.mediumImpact', // the celebration
       ]);
+      await tapKey(t, 'partyGo');
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('party')), findsNothing);
+      await t.pump(const Duration(seconds: 6));
+      expect(find.byKey(const Key('party')), findsNothing, reason: 'what is reached at the start is already seen');
     });
 
     testWidgets('a picked quit date is saved, with what it has already unlocked', (t) async {
@@ -549,6 +567,10 @@ void main() {
       expect(p.quitAt, DateTime(2026, 5, 25, 22, 26).millisecondsSinceEpoch);
       expect(p.seen, unlocked(computeStats(p, const [], now)));
       expect(p.seen, containsAll(['m20', 'h12', 'h48', 'h72']));
+      expect(partyText(t, 'partyT'), en('party.title'), reason: 'a date picked: congratulations');
+      await tapKey(t, 'partyGo');
+      await t.pump(const Duration(seconds: 6));
+      expect(find.byKey(const Key('party')), findsNothing, reason: 'what was reached before is not celebrated again');
     });
 
     testWidgets('a screen reader makes the promise with one tap', (t) async {

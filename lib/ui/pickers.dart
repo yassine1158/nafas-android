@@ -27,7 +27,8 @@ Future<T?> showNDialog<T>(BuildContext context, WidgetBuilder builder) {
 }
 
 /// A dialog's card: the page colour, round corners, a deep shadow, at most 420 wide and clear of the
-/// screen's edges and the keyboard. [title] (h2) comes first. Like a modal `<dialog>`, it is never
+/// screen's edges and the keyboard. [title] (h2, its lines balanced) comes first, under [icon] if there
+/// is one. Like a modal `<dialog>`, it is never
 /// wider than the screen less 38 px (the browser's max-width: calc(100% - 6px - 2em)), and when it is
 /// taller than the room its content scrolls, padding and all (overflow: auto).
 class NDialog extends StatelessWidget {
@@ -39,6 +40,9 @@ class NDialog extends StatelessWidget {
     this.maxHeight = double.infinity,
     this.gap = 14,
     this.scroll = true,
+    this.icon,
+    this.center = false,
+    this.titleKey,
   });
 
   final String title;
@@ -49,6 +53,13 @@ class NDialog extends StatelessWidget {
 
   /// False for a window that fits its content itself (a Flexible list in [children]).
   final bool scroll;
+
+  /// A picture above the title, in the middle (.winI).
+  final Widget? icon;
+
+  /// The title in the middle.
+  final bool center;
+  final Key? titleKey;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +74,14 @@ class NDialog extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
       children: [
-        Semantics(header: true, child: Text(title, style: display(context, 19, color: c.ink))), // h2
+        if (icon case final icon?) Center(child: icon),
+        Semantics(
+          header: true,
+          child: BalancedText(title,
+              key: titleKey,
+              style: display(context, 19, color: c.ink),
+              textAlign: center ? TextAlign.center : TextAlign.start),
+        ), // h2
         ...children,
       ],
     );

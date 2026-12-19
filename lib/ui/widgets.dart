@@ -88,6 +88,7 @@ class Pressable extends StatefulWidget {
     this.scale = .96,
     this.radius = BorderRadius.zero,
     this.toggled,
+    this.autofocus = false,
   });
 
   final Widget child;
@@ -101,6 +102,9 @@ class Pressable extends StatefulWidget {
 
   /// For toggles (aria-pressed): whether it is on.
   final bool? toggled;
+
+  /// Takes the focus when it shows (the web app's focus() on a layer's main button).
+  final bool autofocus;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -125,6 +129,7 @@ class _PressableState extends State<Pressable> {
       toggled: widget.toggled,
       child: FocusableActionDetector(
         enabled: on,
+        autofocus: widget.autofocus,
         onShowFocusHighlight: (v) => setState(() => _ring = v),
         actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap?.call())},
         child: GestureDetector(
@@ -315,6 +320,8 @@ class NButton extends StatelessWidget {
     this.kind = ButtonKind.primary,
     this.icon,
     this.big = false,
+    this.minHeight,
+    this.autofocus = false,
   });
 
   final String label;
@@ -328,6 +335,12 @@ class NButton extends StatelessWidget {
 
   /// The band's big buttons: 56 high, 17 px words.
   final bool big;
+
+  /// At least this high, in place of 48 (56 when [big]).
+  final double? minHeight;
+
+  /// Takes the focus when it shows.
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -344,6 +357,7 @@ class NButton extends StatelessWidget {
     return Pressable(
       onTap: onPressed,
       radius: radius,
+      autofocus: autofocus,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: bg,
@@ -352,7 +366,7 @@ class NButton extends StatelessWidget {
           boxShadow: shadow ? [cssShadow(0, 10, 22, -12, c.teal.withValues(alpha: .8))] : null,
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: big ? 56 : 48),
+          constraints: BoxConstraints(minHeight: minHeight ?? (big ? 56 : 48)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 21),
             child: Row(
@@ -470,7 +484,14 @@ class Panel extends StatelessWidget {
 /// With [onRemove] it ends in a × button, which [removeLabel] names for screen readers.
 class NChip extends StatelessWidget {
   const NChip(
-      {super.key, required this.label, this.selected = false, this.onTap, this.onRemove, this.removeLabel, this.icon});
+      {super.key,
+      required this.label,
+      this.selected = false,
+      this.onTap,
+      this.onRemove,
+      this.removeLabel,
+      this.icon,
+      this.colors});
 
   final String label;
   final bool selected;
@@ -483,15 +504,19 @@ class NChip extends StatelessWidget {
   final VoidCallback? onRemove;
   final String? removeLabel;
 
+  /// Its own background, line and words colours, in place of the page's (the craving screen's chips).
+  final ({Color background, Color line, Color words})? colors;
+
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    final fg = selected ? c.onTeal : c.ink;
+    final own = colors;
+    final fg = selected ? c.onTeal : own?.words ?? c.ink;
     const radius = BorderRadius.all(Radius.circular(999));
     final body = DecoratedBox(
       decoration: BoxDecoration(
-        color: selected ? c.teal : c.bg,
-        border: Border.all(color: selected ? c.teal : c.line),
+        color: selected ? c.teal : own?.background ?? c.bg,
+        border: Border.all(color: selected ? c.teal : own?.line ?? c.line),
         borderRadius: radius,
       ),
       child: ConstrainedBox(
@@ -721,16 +746,22 @@ List<int> _scoreLines(List<({double end, double next})> breaks, double total, do
 }
 
 class BalancedText extends StatelessWidget {
-  const BalancedText(this.data, {super.key, required this.style, this.textAlign = TextAlign.center, this.maxWidth});
+  const BalancedText(this.data,
+      {super.key, required this.style, this.textAlign = TextAlign.center, this.maxWidth, this.shrinkWrap = false});
 
   final String data;
   final TextStyle style;
   final TextAlign textAlign;
   final double? maxWidth;
 
+  /// As wide as the text when it fits on one line (a shrink-to-fit box, such as a centred grid item),
+  /// else the whole width.
+  final bool shrinkWrap;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final most = math.min(box.maxWidth, maxWidth ?? double.infinity);
+        var most = math.min(box.maxWidth, maxWidth ?? double.infinity);
+        if (shrinkWrap) most = math.min(most, _oneLine(context));
         final shown = most.isFinite && !data.contains('\n') ? _balanced(context, most) : null;
         // The box keeps its full width (CSS block); the lines sit where textAlign puts them.
         final AlignmentGeometry at = switch (textAlign) {
@@ -743,6 +774,7 @@ class BalancedText extends StatelessWidget {
         return Align(
           alignment: at,
           heightFactor: 1,
+          widthFactor: shrinkWrap ? 1 : null,
           child: SizedBox(
             width: most.isFinite ? most : null,
             child: Text(shown ?? data,
@@ -750,6 +782,18 @@ class BalancedText extends StatelessWidget {
           ),
         );
       });
+
+  /// The width of [data] on one line.
+  double _oneLine(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: data, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
 
   /// [data] with a line break where balancing breaks a line, or null where plain wrapping does the same.
   String? _balanced(BuildContext context, double width) {
@@ -1038,4 +1082,76 @@ class _RenderEvenRow extends RenderBox
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
+}
+
+/// Keeps [child] in view at the bottom of the scrolling page while its own place is further down, and
+/// lets it scroll up with the rest once its place comes into view (CSS position: sticky; bottom: 0).
+/// It must be the last thing painted over what scrolls under it (the last child of its column).
+class StickyBottom extends SingleChildRenderObjectWidget {
+  const StickyBottom({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderStickyBottom(Scrollable.maybeOf(context)?.position);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderStickyBottom renderObject) =>
+      renderObject.position = Scrollable.maybeOf(context)?.position;
+}
+
+/// The render object of a [StickyBottom], moved up by as much as its place is below the scrolling box.
+class RenderStickyBottom extends RenderProxyBox {
+  RenderStickyBottom(this._position);
+
+  ScrollPosition? _position;
+
+  /// How far it is drawn above its place, as last painted.
+  double _lift = 0;
+
+  set position(ScrollPosition? p) {
+    if (p == _position) return;
+    if (attached) _position?.removeListener(markNeedsPaint);
+    _position = p;
+    if (attached) _position?.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _position?.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _position?.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  /// How far its bottom is below the bottom of the scrolling box it is in.
+  double _below() {
+    final viewport = RenderAbstractViewport.maybeOf(this);
+    if (viewport is! RenderBox) return 0;
+    final box = viewport as RenderBox;
+    final top = getTransformTo(box).getTranslation().y;
+    return math.max(0, top + size.height - box.size.height);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    _lift = _below();
+    super.paint(context, offset.translate(0, -_lift));
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) => result.addWithPaintOffset(
+        offset: Offset(0, -_lift),
+        position: position,
+        hitTest: (result, shifted) => super.hitTest(result, position: shifted),
+      );
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    transform.translateByDouble(0, -_lift, 0, 1);
+    super.applyPaintTransform(child, transform);
+  }
 }

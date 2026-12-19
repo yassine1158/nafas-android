@@ -18,6 +18,7 @@ import 'package:nafas/ui/widgets.dart';
 import 'fonts.dart';
 import 'snap.dart';
 import 'temp_dir.dart';
+import 'today_states.dart' show allIds;
 
 const now = 1780000000000;
 
@@ -72,7 +73,7 @@ void main() {
         final s = await LocalStore.open(dir);
         await s.setItem('nafas.v1', jsonEncode({
           'profile': {'quitAt': now - 86400000, 'perDay': 12, 'perPack': 20, 'packPrice': 10, 'currency': 'EUR',
-            'lang': lang, 'reasons': [], 'updatedAt': now, 'seen': [], 'goal': null},
+            'lang': lang, 'reasons': [], 'updatedAt': now, 'seen': allIds, 'goal': null},
           'events': [],
         }));
         return (s, await PhotoStore.open(dir, s));
