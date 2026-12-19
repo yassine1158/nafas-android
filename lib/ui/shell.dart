@@ -2,6 +2,7 @@
 /// kept as you left it) and the phone's Back button (js/app/nav.js).
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
@@ -203,10 +204,12 @@ class _TabState extends State<_Tab> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  _TabLabel(
                     context.t('nav.${widget.id}'),
-                    textAlign: TextAlign.center,
                     style: text(context, narrow ? 12 : 13, weight: FontWeight.w600, color: colour, height: 1.15),
+                    // The tab's share of the bar, less its 2 px sides. (Measured from the screen:
+                    // a LayoutBuilder cannot sit in the bar's IntrinsicHeight.)
+                    room: MediaQuery.sizeOf(context).width / tabs.length - 4,
                   ),
                 ]),
               ),
@@ -215,5 +218,33 @@ class _TabState extends State<_Tab> {
         ),
       ),
     );
+  }
+}
+
+/// A tab's name, centred, on two lines if it must, but never cut inside a word: a word too wide for
+/// the tab gets smaller until it fits (the web app let it run over the tab's edges).
+class _TabLabel extends StatelessWidget {
+  const _TabLabel(this.label, {required this.style, required this.room});
+
+  final String label;
+  final TextStyle style;
+  final double room;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = style.fontSize!;
+    var widest = 0.0;
+    for (final word in label.split(RegExp(r'\s+'))) {
+      final p = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      widest = math.max(widest, p.width);
+      p.dispose();
+    }
+    // As the web app's fitText: in proportion, a quarter pixel under, never below 60%.
+    final fit = widest <= room ? size : math.max(size * .6, size * room / widest - .25);
+    return Text(label, textAlign: TextAlign.center, style: style.copyWith(fontSize: fit));
   }
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -289,6 +290,31 @@ void main() {
     await t.pumpAndSettle();
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   });
+
+  // Long tab names (German, Turkish, Portuguese...) on a small phone: on two lines if they must,
+  // never cut inside a word.
+  for (final width in [360.0, 320.0]) {
+    for (final (:code, label: _) in I18n.langs) {
+      testWidgets('at $width px in $code no tab name is cut inside a word', (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = Size(width, 800);
+        addTearDown(t.view.reset);
+        await start(t, lang: code);
+        for (final id in tabs) {
+          final p = t.renderObject<RenderParagraph>(find.descendant(of: tab(id), matching: find.byType(RichText)));
+          for (final word in p.text.toPlainText().split(RegExp(r'\s+'))) {
+            final m = TextPainter(
+              text: TextSpan(text: word, style: p.text.style),
+              textDirection: p.textDirection,
+              textScaler: p.textScaler,
+            )..layout();
+            expect(m.width, lessThanOrEqualTo(p.constraints.maxWidth), reason: '$code, $id: "$word"');
+            m.dispose();
+          }
+        }
+      });
+    }
+  }
 
   testWidgets('the tab bar steps aside while the keyboard is open', (t) async {
     await start(t);
