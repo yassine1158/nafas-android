@@ -93,6 +93,23 @@ class AppStore extends ChangeNotifier {
     return save();
   }
 
+  /// Adds what happens now: a craving beaten, a slip, the daily promise... (base.js addEvent).
+  Future<Event> record(String type, {int? count, String? trigger, String? kind}) async {
+    final e = Event(id: uid(), type: type, at: now(), count: count, trigger: trigger, kind: kind);
+    await addEvent(e);
+    return e;
+  }
+
+  /// Starts the counter again from now (base.js restart): a restart event, the quit time now, and what
+  /// is reached from then on celebrated again.
+  /// Both change at once (one save), so nothing in between sees the restart with the old quit time.
+  Future<void> restart() {
+    final at = now();
+    _events.add(Event(id: uid(), type: 'restart', at: at));
+    final p = _profile!.copyWith(quitAt: at);
+    return setProfile(p.copyWith(seen: unlocked(computeStats(p, _events, at))));
+  }
+
   /// Removes the event [id] and gives it back (to undo), or null when there is none.
   Future<Event?> removeEvent(String id) async {
     final i = _events.indexWhere((e) => e.id == id);

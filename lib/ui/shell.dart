@@ -104,23 +104,27 @@ class _TabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(boxShadow: [cssShadow(0, -10, 30, -18, const Color(0x59102A78))]),
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.card.withValues(alpha: .9),
-              border: Border(top: BorderSide(color: c.line)),
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(top: 1, bottom: MediaQuery.paddingOf(context).bottom),
-              // As high as its tallest tab (a name on two lines), every tab as high (a CSS grid row).
-              child: IntrinsicHeight(
-                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (final id in tabs) Expanded(child: _Tab(id: id, on: id == selected)),
-                ]),
+    // The system's navigation bar is under this bar: its icons follow the bar, not the page under it.
+    return AnnotatedRegion(
+      value: pageBars(Theme.of(context).brightness == Brightness.dark),
+      child: DecoratedBox(
+        decoration: BoxDecoration(boxShadow: [cssShadow(0, -10, 30, -18, const Color(0x59102A78))]),
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.card.withValues(alpha: .9),
+                border: Border(top: BorderSide(color: c.line)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(top: 1, bottom: MediaQuery.paddingOf(context).bottom),
+                // As high as its tallest tab (a name on two lines), every tab as high (a CSS grid row).
+                child: IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final id in tabs) Expanded(child: _Tab(id: id, on: id == selected)),
+                  ]),
+                ),
               ),
             ),
           ),

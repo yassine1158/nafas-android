@@ -8,8 +8,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'money.dart';
 import 'scope.dart';
 import 'sub_page.dart';
+import 'today.dart';
 
 class PageInfo {
   const PageInfo({required this.tab, this.parent, required this.title});
@@ -120,7 +122,11 @@ class NavModel extends ChangeNotifier {
 }
 
 /// The page [id]. Pages not ported yet show their name.
-Widget buildPage(String id) => PlaceholderPage(id: id);
+Widget buildPage(String id) => switch (id) {
+      'home' => const TodayPage(),
+      'money' => const MoneyPage(),
+      _ => PlaceholderPage(id: id),
+    };
 
 /// A page still to come: its name and nothing else.
 class PlaceholderPage extends StatelessWidget {

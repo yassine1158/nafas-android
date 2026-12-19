@@ -4,7 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'core/money_format.dart';
+import 'core/formats.dart';
 import 'data/app_store.dart';
 import 'data/local_store.dart';
 import 'data/migration.dart';
@@ -15,6 +15,7 @@ import 'ui/scope.dart';
 import 'ui/shell.dart';
 import 'ui/sub_page.dart';
 import 'ui/theme.dart';
+import 'ui/toast.dart';
 import 'ui/welcome.dart';
 
 class NafasApp extends StatefulWidget {
@@ -23,7 +24,7 @@ class NafasApp extends StatefulWidget {
     required this.store,
     required this.photos,
     required this.i18n,
-    required this.money,
+    required this.formats,
     this.legacy,
     this.clock,
     this.pageBuilder = buildPage,
@@ -32,7 +33,7 @@ class NafasApp extends StatefulWidget {
   final LocalStore store;
   final PhotoStore photos;
   final I18n i18n;
-  final MoneyFormats money;
+  final Formats formats;
 
   /// The old app's data to move before anything shows (first start on Android), or null.
   final LegacySource? legacy;
@@ -108,12 +109,14 @@ class _NafasAppState extends State<NafasApp> {
           : NafasScope(
               store: app,
               i18n: widget.i18n,
-              money: widget.money,
+              formats: widget.formats,
               photos: widget.photos,
               nav: _nav,
               child: Builder(
-                builder: (context) =>
-                    Directionality(textDirection: I18n.dir(NafasScope.of(context).store.lang), child: child!),
+                builder: (context) => Directionality(
+                  textDirection: I18n.dir(NafasScope.of(context).store.lang),
+                  child: ToastHost(child: child!),
+                ),
               ),
             ),
       home: app == null ? _Moving(view: widget.legacy!.view()) : _Start(pageBuilder: widget.pageBuilder),

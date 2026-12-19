@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nafas/app.dart';
 import 'package:nafas/core/core.dart';
 import 'package:nafas/core/model.dart';
-import 'package:nafas/core/money_format.dart';
+import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/app_store.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
@@ -21,9 +21,10 @@ import 'package:nafas/ui/scope.dart';
 import 'package:nafas/ui/shell.dart';
 
 import '../test_screens/fonts.dart';
+import '../test_screens/temp_dir.dart';
 
 late I18n i18n;
-late MoneyFormats money;
+late Formats formats;
 const now = 1780000000000; // 2026-05-28 22:26:40 in Paris (tools/test.sh runs the tests there)
 
 String en(String key, [Map<String, Object?>? vars]) => i18n.t('en', key, vars);
@@ -39,10 +40,10 @@ void main() {
     WidgetController.hitTestWarningShouldBeFatal = true; // a tap that misses its target fails the test
     await loadAppFonts();
     i18n = await I18n.load();
-    money = await MoneyFormats.load();
+    formats = await Formats.load();
   });
   setUp(() => dir = Directory.systemTemp.createTempSync('nafas_welcome'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTestDir(dir));
 
   /// The app with nothing saved, on a 390 x 844 phone whose languages are [locales].
   Future<(AppStore, LocalStore)> start(WidgetTester t,
@@ -62,7 +63,7 @@ void main() {
       final s = await LocalStore.open(dir);
       return (s, await PhotoStore.open(dir, s));
     }))!;
-    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, money: money, clock: () => now));
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, clock: () => now));
     await t.pump();
     return (NafasScope.of(t.element(find.byKey(const Key('intro')))).store, store);
   }
@@ -378,7 +379,7 @@ void main() {
       expect(find.byKey(const Key('obPreview')), findsNothing);
       await type(t, 'perDay', '10');
       await type(t, 'packPrice', '12,5');
-      expect(shown(t, 'obPreview'), i18n.t('fr', 'ob.preview', {'money': money.money(2281.25, 'TND', 'fr')}));
+      expect(shown(t, 'obPreview'), i18n.t('fr', 'ob.preview', {'money': formats.money(2281.25, 'TND', 'fr')}));
       await type(t, 'perPack', '0');
       expect(find.byKey(const Key('obPreview')), findsNothing);
     });
@@ -403,7 +404,7 @@ void main() {
       final cur = find.byKey(const Key('currency'));
       expect(find.descendant(of: cur, matching: find.text('TND')), findsOneWidget);
       expect(find.descendant(of: cur, matching: find.text('dinar tunecino')), findsOneWidget);
-      expect(shown(t, 'obPreview'), i18n.t('es', 'ob.preview', {'money': money.money(912.5, 'TND', 'es')}));
+      expect(shown(t, 'obPreview'), i18n.t('es', 'ob.preview', {'money': formats.money(912.5, 'TND', 'es')}));
     });
 
     test("the picker's headings are in capitals, with Turkish's dotted İ", () {
@@ -595,7 +596,7 @@ void main() {
       }));
       return (s, await PhotoStore.open(dir, s));
     }))!;
-    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, money: money, clock: () => now));
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, clock: () => now));
     await t.pumpAndSettle();
     expect(find.byType(Shell), findsOneWidget);
     expect(find.byKey(const Key('intro')), findsNothing);

@@ -174,9 +174,14 @@ const displayFallback = ['Noto Kufi Arabic'];
 bool _rtl(BuildContext context) => Directionality.maybeOf(context) == TextDirection.rtl;
 
 /// A title or number in the display font. [tracking] is the CSS letter-spacing in em (h1-h3: -.02em);
-/// in Arabic script there is none, and lines are taller (css/rtl.css).
+/// in Arabic script there is none, and lines are [rtlHeight] high (css/rtl.css: 1.6 for titles and
+/// words; numbers, given null, keep [height]).
 TextStyle display(BuildContext context, double size,
-    {FontWeight weight = FontWeight.w600, Color? color, double tracking = -.02, double height = 1.05}) {
+    {FontWeight weight = FontWeight.w600,
+    Color? color,
+    double tracking = -.02,
+    double height = 1.05,
+    double? rtlHeight = 1.6}) {
   final rtl = _rtl(context);
   return TextStyle(
     fontFamily: displayFamily,
@@ -185,10 +190,17 @@ TextStyle display(BuildContext context, double size,
     fontWeight: weight,
     color: color,
     letterSpacing: rtl ? 0 : tracking * size,
-    height: rtl ? 1.6 : height,
+    height: rtl ? rtlHeight ?? height : height,
     leadingDistribution: TextLeadingDistribution.even,
   );
 }
+
+/// CSS line-height: normal in the display font at [size], as a height: Chromium rounds Sora's ascent
+/// (.97 em) and descent (.29 em) each to whole pixels.
+double displayNormal(double size) => ((size * .97).roundToDouble() + (size * .29).roundToDouble()) / size;
+
+/// Digits all as wide as each other (font-variant-numeric: tabular-nums), for numbers that tick.
+const tabular = [FontFeature.tabularFigures()];
 
 /// Running text in the text font (body: 16 px, line height 1.55).
 TextStyle text(BuildContext context, double size,

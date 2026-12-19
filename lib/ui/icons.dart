@@ -45,6 +45,66 @@ abstract final class Glyph {
       'stroke-linecap="round" stroke-linejoin="round"><path d="M20 34C9 26 4 20 4 13.5 4 9 7.5 6 11.6 6c3.6 0 6.4 2 '
       '8.4 5 2-3 4.8-5 8.4-5C32.5 6 36 9 36 13.5 36 20 31 26 20 34z"/></svg>';
 
+  // Today's numbers under the dial (.hstats).
+  static const avoided = '<svg viewBox="0 0 24 24" $_line><rect x="2.5" y="13" width="14" height="4.5" rx="1"/>'
+      '<path d="M19 13v4.5M21.5 13v4.5M4 4l16 16"/></svg>';
+  static const resisted = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 '
+      '10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+  static const streak = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M5 19c0-8 6-13 14-14-1 '
+      '8-6 14-14 14z"/><path d="M5 19l7-7"/></svg>';
+
+  /// The craving button's target.
+  static const sos = '<svg viewBox="0 0 26 26" $_line><circle cx="13" cy="13" r="10.5"/><circle cx="13" cy="13" '
+      'r="5.5"/></svg>';
+
+  /// The word of the day's sun.
+  static const sun = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" '
+      'stroke-linecap="round"><circle cx="17" cy="17" r="6.5"/><path d="M17 2.5v4M17 27.5v4M2.5 17h4M27.5 17h4M6.7 '
+      '6.7l2.9 2.9M24.4 24.4l2.9 2.9M6.7 27.3l2.9-2.9M24.4 9.6l2.9-2.9"/></svg>';
+
+  // Today's shortcuts (.tiles); the health one is the tab's.
+  static const money = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><rect x="2.5" y="6" width="19" '
+      'height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg>';
+  static const progress = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><rect x="4" y="4" width="16" '
+      'height="16" rx="3"/><path d="M4 9h16M9 4v16M14.5 4v16"/></svg>';
+  static const badge = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/>'
+      '<path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg>';
+
+  /// The life won back: a heart with a pulse.
+  static const life = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 20.5C6 16.4 3 13 3 9.3 '
+      '3 6.6 5 4.5 7.6 4.5c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6C19 4.5 21 6.6 21 9.3c0 3.7-3 7.1-9 '
+      '11.2z"/><path d="M7 11h2.6l1.4-2.6 2 5 1.4-2.4H17"/></svg>';
+
+  /// The promise kept today: a filled circle with a check in [check]'s colour.
+  static String done(Color check) => '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="currentColor"/>'
+      '<path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="${_hex(check)}" stroke-width="2.2" stroke-linecap="round" '
+      'stroke-linejoin="round"/></svg>';
+
+  static String _hex(Color c) =>
+      '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
+
+  static const _trig = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
+      'stroke-linejoin="round"';
+
+  /// What set off a craving or a slip (base.js TRIG_IC).
+  static const triggers = {
+    'coffee': '<svg viewBox="0 0 20 20" $_trig><path d="M3.5 8h10v4.5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path '
+        'd="M13.5 9h1.3a2.4 2.4 0 0 1 0 4.8h-1.3M7 3v2.2M10 3v2.2"/></svg>',
+    'meal': '<svg viewBox="0 0 20 20" $_trig><path d="M5 3v5a2 2 0 0 0 4 0V3M7 8v9M14 17V3c2 1.2 3 3.4 3 '
+        '6.5h-3"/></svg>',
+    'stress': '<svg viewBox="0 0 20 20" $_trig><path d="M11 2 4.5 11H9l-1 7 6.5-9H10z"/></svg>',
+    'alcohol': '<svg viewBox="0 0 20 20" $_trig><path d="M6 3h8l-.4 3.8a3.6 3.6 0 0 1-7.2 0z"/><path '
+        'd="M10 10.4V16M7 17h6"/></svg>',
+    'friends': '<svg viewBox="0 0 20 20" $_trig><circle cx="7" cy="7" r="2.6"/><circle cx="13.8" cy="7.6" '
+        'r="2.1"/><path d="M2.5 16.5c.5-3 2.2-4.6 4.5-4.6s4 1.6 4.5 4.6M12.2 12.2c2.6-.5 4.7 1 5.3 4.3"/></svg>',
+    'bored': '<svg viewBox="0 0 20 20" $_trig><path d="M5 3h10M5 17h10M6 3c0 4 4 5 4 7s-4 3-4 7M14 3c0 4-4 5-4 '
+        '7s4 3 4 7"/></svg>',
+    'driving': '<svg viewBox="0 0 20 20" $_trig><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" '
+        'r="1.8"/><path d="M3.4 9h4.8M11.8 9h4.8M10 11.8V17"/></svg>',
+    'morning': '<svg viewBox="0 0 20 20" $_trig><path d="M2.5 15h15M6 15a4 4 0 0 1 8 0M10 4v3M4.3 8.3l1.6 1.6M15.7 '
+        '8.3l-1.6 1.6"/></svg>',
+  };
+
   static const tabs = {'home': home, 'health': health, 'community': community, 'move': move, 'me': me};
 }
 

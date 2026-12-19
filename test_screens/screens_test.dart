@@ -1,7 +1,7 @@
 // Screenshots to look at, not to compare: flutter test test_screens, then open test_screens/out.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nafas/core/money_format.dart';
+import 'package:nafas/core/formats.dart';
 import 'package:nafas/i18n/i18n.dart';
 import 'package:nafas/ui/theme.dart';
 import 'package:nafas/ui/widgets.dart';
@@ -10,7 +10,7 @@ import 'fonts.dart';
 import 'snap.dart';
 
 late I18n i18n;
-late MoneyFormats money;
+late Formats formats;
 
 /// The web app's craving icon: two rings (26 x 26, 2 px lines).
 class _Rings extends CustomPainter {
@@ -58,7 +58,7 @@ class _Gallery extends StatelessWidget {
         const SizedBox(height: 14),
         Panel(children: [
           Text(t('home.saved'), style: text(context, 14, weight: FontWeight.w600, color: c.muted)),
-          FitText(money.format(1234567.891, 'EUR', lang), style: display(context, 40, weight: FontWeight.w700)),
+          FitText(formats.format(1234567.891, 'EUR', lang), style: display(context, 40, weight: FontWeight.w700)),
           // Counts are grouped with no-break spaces, as the app writes them: they stay one number
           // in right-to-left text.
           Row(spacing: 12, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -91,7 +91,7 @@ void main() {
   setUpAll(() async {
     await loadAppFonts();
     i18n = await I18n.load();
-    money = await MoneyFormats.load();
+    formats = await Formats.load();
   });
 
   for (final (lang, b) in [

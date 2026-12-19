@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nafas/core/core.dart';
 import 'package:nafas/core/model.dart';
-import 'package:nafas/core/money_format.dart';
+import 'package:nafas/core/formats.dart';
 
 final Map<String, dynamic> vectors =
     jsonDecode(File('test/fixtures/core_vectors.json').readAsStringSync()) as Map<String, dynamic>;
@@ -118,8 +118,8 @@ void main() {
   check('parseImport', (a) => parseImport(a[0] as String, now: 0).toJson());
 
   test('formatMoney writes money as the web app did, in every language', () {
-    final formats = MoneyFormats.fromJson(
-        jsonDecode(File('assets/money/formats.json').readAsStringSync()) as Map<String, dynamic>);
+    final formats = Formats.fromJson(
+        jsonDecode(File('assets/i18n/formats.json').readAsStringSync()) as Map<String, dynamic>);
     final list = cases('formatMoney');
     expect(list.length, greaterThan(1000));
     for (final c in list) {
@@ -129,8 +129,8 @@ void main() {
   });
 
   test('money: JPY has no decimals, TND has 3, Arabic keeps Latin digits, a bad code goes after the number', () {
-    final f = MoneyFormats.fromJson(
-        jsonDecode(File('assets/money/formats.json').readAsStringSync()) as Map<String, dynamic>);
+    final f = Formats.fromJson(
+        jsonDecode(File('assets/i18n/formats.json').readAsStringSync()) as Map<String, dynamic>);
     expect(f.format(1234.5, 'JPY', 'en'), '¥1,235');
     expect(f.format(12.5, 'TND', 'fr'), '12,500\u00a0TND');
     expect(f.format(1234.5, 'TND', 'aeb'), '\u200f1.234,500\u00a0د.ت.\u200f');
@@ -140,8 +140,8 @@ void main() {
   });
 
   test('money in right-to-left text keeps a Latin amount in one left-to-right piece (base.js iso)', () {
-    final f = MoneyFormats.fromJson(
-        jsonDecode(File('assets/money/formats.json').readAsStringSync()) as Map<String, dynamic>);
+    final f = Formats.fromJson(
+        jsonDecode(File('assets/i18n/formats.json').readAsStringSync()) as Map<String, dynamic>);
     expect(f.money(12.5, 'EUR', 'en'), f.format(12.5, 'EUR', 'en'));
     final usd = f.format(1234.5, 'USD', 'ar');
     expect(usd, contains('\u200f'));

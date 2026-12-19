@@ -6,7 +6,6 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -393,7 +392,7 @@ class _OnboardingState extends State<Onboarding> {
     final lang = scope.store.lang;
     final h = _habits;
     final year = (h['perDay']! as double) * 365 * (h['packPrice']! as double) / (h['perPack']! as double);
-    return scope.i18n.t(lang, 'ob.preview', {'money': scope.money.money(year, _d.currency, lang)});
+    return scope.i18n.t(lang, 'ob.preview', {'money': scope.formats.money(year, _d.currency, lang)});
   }
 }
 
@@ -555,7 +554,7 @@ class _CurrencyButton extends StatelessWidget {
           Text(code, style: display(context, 16, color: c.ink, tracking: 0).copyWith(height: 1.26)),
           Expanded(
             child: Text(
-              scope.money.names.name(code, scope.store.lang),
+              scope.formats.names.name(code, scope.store.lang),
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
@@ -606,63 +605,23 @@ class _Promise extends StatefulWidget {
   State<_Promise> createState() => _PromiseState();
 }
 
-class _PromiseState extends State<_Promise> with SingleTickerProviderStateMixin {
-  // Done on the frame the ring is full, as the web app's holdable() was.
-  late final AnimationController _hold =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))
-    ..addListener(() {
-      if (!_done && _hold.value >= 1) _complete();
-    });
-  final _focus = FocusNode(debugLabel: 'promise');
-  bool _done = false, _down = false;
+class _PromiseState extends State<_Promise> {
+  bool _done = false;
   Timer? _finish;
 
   @override
   void dispose() {
     _finish?.cancel();
-    _hold.dispose();
-    _focus.dispose();
     super.dispose();
   }
 
-  void _begin() {
-    if (_done || _hold.isAnimating) return;
-    HapticFeedback.lightImpact();
-    _hold.forward(from: 0);
-  }
-
-  void _end() {
-    if (_hold.isAnimating) _hold.value = 0;
-  }
-
   void _complete() {
-    _hold.stop();
     setState(() => _done = true);
     HapticFeedback.heavyImpact();
     _finish = Timer(MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500), () {
       if (!mounted || widget.onDone()) return;
       setState(() => _done = false);
-      _hold.value = 0;
     });
-  }
-
-  /// A screen reader's tap: done at once.
-  void _tap() {
-    if (!_done && !_hold.isAnimating) _hold.value = 1;
-  }
-
-  void _press(bool down) {
-    if (_down != down) setState(() => _down = down);
-  }
-
-  KeyEventResult _key(FocusNode node, KeyEvent e) {
-    final k = e.logicalKey;
-    if (k != LogicalKeyboardKey.space && k != LogicalKeyboardKey.enter && k != LogicalKeyboardKey.numpadEnter) {
-      return KeyEventResult.ignored;
-    }
-    if (e is KeyDownEvent) _begin();
-    if (e is KeyUpEvent) _end();
-    return KeyEventResult.handled;
   }
 
   @override
@@ -670,63 +629,28 @@ class _PromiseState extends State<_Promise> with SingleTickerProviderStateMixin 
     final c = NafasColors.of(context);
     final size = math.min(MediaQuery.sizeOf(context).width * .58, 230.0);
     final fg = _done ? c.onTeal : c.teal;
-    final ring = _focus.hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    return Semantics(
-      container: true,
-      button: true,
-      onTap: _tap,
-      child: Focus(
-        focusNode: _focus,
-        onKeyEvent: _key,
-        onFocusChange: (_) => setState(() {}),
-        // The circle keeps the finger: the page does not scroll from it (touch-action: none).
-        child: RawGestureDetector(
-          behavior: HitTestBehavior.opaque,
-          gestures: {
-            EagerGestureRecognizer:
-                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(EagerGestureRecognizer.new, (_) {}),
-          },
-          child: Listener(
-            onPointerDown: (e) {
-              if (e.buttons & kPrimaryButton == 0) return;
-              _press(true);
-              _begin();
-            },
-            onPointerUp: (_) {
-              _press(false);
-              _end();
-            },
-            onPointerCancel: (_) {
-              _press(false);
-              _end();
-            },
-            child: AnimatedScale(
-              scale: _down ? .96 : 1,
-              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 160),
-              curve: Curves.ease,
-              child: SizedBox.square(
-                dimension: size,
-                child: AnimatedBuilder(
-                  animation: _hold,
-                  builder: (context, child) => CustomPaint(
-                    painter: _PromisePainter(f: _hold.value, done: _done, ring: ring, colors: c),
-                    child: child,
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: Column(key: const Key('promiseIn'), mainAxisSize: MainAxisSize.min, spacing: 6, children: [
-                        Svg(Glyph.heart, size: 40, color: fg),
-                        Text(widget.label,
-                            textAlign: TextAlign.center,
-                            style: display(context, 22, weight: FontWeight.w700, color: fg, tracking: 0, height: 1.2)),
-                      ]),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return Holdable(
+      duration: const Duration(milliseconds: 1600),
+      done: _done,
+      onDone: _complete,
+      builder: (context, f, down, ring, child) => AnimatedScale(
+        scale: down ? .96 : 1,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 160),
+        curve: Curves.ease,
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(painter: _PromisePainter(f: f, done: _done, ring: ring, colors: c), child: child),
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Column(key: const Key('promiseIn'), mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+            Svg(Glyph.heart, size: 40, color: fg),
+            Text(widget.label,
+                textAlign: TextAlign.center,
+                style: display(context, 22, weight: FontWeight.w700, color: fg, tracking: 0, height: 1.2)),
+          ]),
         ),
       ),
     );

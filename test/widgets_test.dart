@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nafas/ui/pickers.dart';
 import 'package:nafas/ui/theme.dart';
+import 'package:nafas/ui/toast.dart';
 import 'package:nafas/ui/widgets.dart';
 
 import '../test_screens/fonts.dart';
@@ -25,6 +27,7 @@ double _scale(WidgetTester tester, Finder of) =>
 
 void main() {
   setUpAll(loadAppFonts);
+  group('toast', toastTests);
   const light = NafasColors.light;
 
   test('cssShadow turns a CSS box-shadow into the same blur', () {
@@ -156,6 +159,23 @@ void main() {
       await g.up();
       await tester.pump(const Duration(milliseconds: 200));
       expect(taps, 1);
+    });
+  });
+
+  group('NDialog', () {
+    testWidgets("a window taller than the screen scrolls, its padding with it (a dialog's overflow: auto)",
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_host(NDialog(title: 'Long', children: [
+        for (var i = 0; i < 12; i++) SizedBox(key: Key('row$i'), height: 40),
+      ])));
+      final card = find.descendant(of: find.byType(NDialog), matching: find.byType(DecoratedBox)).first;
+      expect(tester.getRect(card), const Rect.fromLTRB(19, 19, 341, 381), reason: 'as high as the screen less 38');
+      await tester.drag(find.byKey(const Key('row3')), const Offset(0, -800));
+      await tester.pumpAndSettle(); // the overscroll stretch goes back
+      expect(tester.getRect(find.byKey(const Key('row11'))).bottom, closeTo(381 - 22, .01));
     });
   });
 
@@ -354,5 +374,72 @@ void main() {
       expect(balanceLines(words(11), 540, 95, 20).last, isNot(9), reason: 'six lines: the lone word is not left last');
       expect(balanceLines(words(15), 740, 95, 20), [1, 3, 5, 7, 9, 11, 13], reason: 'eight lines, as wrapped');
     });
+  });
+}
+
+void toastTests() {
+  Future<BuildContext> host(WidgetTester t, {double keyboard = 0}) async {
+    t.view.devicePixelRatio = 2;
+    t.view.physicalSize = const Size(720, 1600);
+    t.view.padding = const FakeViewPadding(bottom: 48);
+    t.view.viewInsets = FakeViewPadding(bottom: keyboard * 2);
+    addTearDown(t.view.reset);
+    late BuildContext ctx;
+    await t.pumpWidget(MaterialApp(
+      theme: nafasTheme(Brightness.light),
+      builder: (context, child) => ToastHost(child: child!),
+      home: Scaffold(body: Builder(builder: (context) {
+        ctx = context;
+        return const SizedBox.expand();
+      })),
+    ));
+    return ctx;
+  }
+
+  testWidgets('a toast shows over the page above the bottom bar, in the ink colours, and goes after 3.2 s',
+      (t) async {
+    final ctx = await host(t);
+    showToast(ctx, 'Saved');
+    await t.pump();
+    final box = t.getRect(find.byKey(const Key('toast')));
+    expect(box.bottom, 800 - 78 - 24, reason: 'bottom: calc(78px + the safe area)');
+    expect(box.center.dx, 180);
+    expect(box.height, closeTo(10 + 16 * 1.55 + 10, 1));
+    expect(_box(t, find.byKey(const Key('toast'))).color, NafasColors.light.ink);
+    expect(_style(t, 'Saved').color, NafasColors.light.bg);
+    expect(t.getSemantics(find.byKey(const Key('toast'))), isSemantics(isLiveRegion: true));
+    await t.pump(const Duration(milliseconds: 3190));
+    expect(find.text('Saved'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 20));
+    expect(find.text('Saved'), findsNothing);
+  });
+
+  testWidgets('a toast with an action stays 6 s; the action closes it; a new toast takes the place of the last',
+      (t) async {
+    final ctx = await host(t);
+    var undone = 0;
+    showToast(ctx, 'Deleted', action: (label: 'Undo', onTap: () => undone++));
+    await t.pump();
+    expect(t.getRect(find.byKey(const Key('toast'))).height, closeTo(10 + 40 + 10, 1), reason: 'the button is 40 high');
+    await t.pump(const Duration(milliseconds: 5900));
+    await t.tap(find.text('Undo'));
+    await t.pump();
+    expect((undone, find.text('Deleted').evaluate().length), (1, 0));
+    showToast(ctx, 'One');
+    await t.pump(const Duration(seconds: 2));
+    showToast(ctx, 'Two');
+    await t.pump();
+    expect((find.text('One').evaluate().length, find.text('Two').evaluate().length), (0, 1));
+    await t.pump(const Duration(milliseconds: 3100));
+    expect(find.text('Two'), findsOneWidget, reason: 'its own 3.2 s');
+    await t.pump(const Duration(milliseconds: 200));
+    expect(find.text('Two'), findsNothing);
+  });
+
+  testWidgets('with the keyboard open a toast sits 16 px above it', (t) async {
+    final ctx = await host(t, keyboard: 300);
+    showToast(ctx, 'Saved');
+    await t.pump();
+    expect(t.getRect(find.byKey(const Key('toast'))).bottom, 800 - 300 - 16);
   });
 }

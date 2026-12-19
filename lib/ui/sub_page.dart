@@ -117,6 +117,9 @@ class Brand extends StatelessWidget {
             fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: rtl ? 0 : -.03 * 22,
+            // font: 700 22px: line-height normal, not the body's 1.55 (the header is 74 high).
+            height: displayNormal(22),
+            leadingDistribution: TextLeadingDistribution.even,
             color: const Color(0xFFFFFFFF),
           )),
     ]);
@@ -218,41 +221,65 @@ class BandHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    const radius = BorderRadius.vertical(bottom: Radius.circular(36));
-    return AnnotatedRegion(
-      value: bandBars,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: c.band, borderRadius: radius),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            borderRadius: radius,
-            // radial-gradient(70% 60% at 92% 75%, rgba(159,228,255,.18), transparent 70%)
-            gradient: RadialGradient(
-              center: Alignment(.84, .5),
-              radius: .5,
-              colors: [Color(0x2E9FE4FF), Color(0x009FE4FF)],
-              stops: [0, .7],
-              transform: CssEllipse(Alignment(.84, .5), .7, .6),
+    return BandBackground(
+      child: Padding(
+        padding: gutters(context).copyWith(top: 10, bottom: 58),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Semantics(
+            header: true,
+            child: Text(title,
+                style: display(context, (MediaQuery.sizeOf(context).width * .06).clamp(30, 42),
+                    weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+          ),
+          if (sub != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(sub!, style: text(context, 16, color: c.bMuted)),
             ),
-          ),
-          child: Padding(
-            padding: gutters(context).copyWith(top: 10, bottom: 58),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Semantics(
-                header: true,
-                child: Text(title,
-                    style: display(context, (MediaQuery.sizeOf(context).width * .06).clamp(30, 42),
-                        weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
-              ),
-              if (sub != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(sub!, style: text(context, 16, color: c.bMuted)),
-                ),
-            ]),
-          ),
-        ),
+        ]),
       ),
     );
   }
+}
+
+/// The band behind [child] (.hero): the band colour with a sky glow low on the end side, round at the
+/// bottom. [overhang] draws it that much lower than [child], under what follows (Today's craving
+/// button sits 40 px up on it: .sosWrap's margin-top: -40px).
+class BandBackground extends StatelessWidget {
+  const BandBackground({super.key, this.overhang = 0, required this.child});
+
+  final double overhang;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion(
+        value: bandBars,
+        child: CustomPaint(painter: _BandPainter(NafasColors.of(context).band, overhang), child: child),
+      );
+}
+
+class _BandPainter extends CustomPainter {
+  _BandPainter(this.band, this.overhang);
+
+  final Color band;
+  final double overhang;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & Size(size.width, size.height + overhang);
+    final shape = const BorderRadius.vertical(bottom: Radius.circular(36)).toRRect(box);
+    canvas.drawRRect(shape, Paint()..color = band);
+    // radial-gradient(70% 60% at 92% 75%, rgba(159,228,255,.18), transparent 70%)
+    const glow = RadialGradient(
+      center: Alignment(.84, .5),
+      radius: .5,
+      colors: [Color(0x2E9FE4FF), Color(0x009FE4FF)],
+      stops: [0, .7],
+      transform: CssEllipse(Alignment(.84, .5), .7, .6),
+    );
+    canvas.drawRRect(shape, Paint()..shader = glow.createShader(box));
+  }
+
+  @override
+  bool shouldRepaint(_BandPainter old) => old.band != band || old.overhang != overhang;
 }

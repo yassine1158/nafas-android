@@ -5,11 +5,12 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nafas/app.dart';
-import 'package:nafas/core/money_format.dart';
+import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/migration.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import '../test_screens/temp_dir.dart';
 
 /// Stands in for the WebView: answers when told to.
 class FakeSource implements LegacySource {
@@ -29,13 +30,13 @@ class FakeSource implements LegacySource {
 void main() {
   late Directory dir;
   late I18n i18n;
-  late MoneyFormats money;
+  late Formats formats;
   setUpAll(() async {
     i18n = await I18n.load();
-    money = await MoneyFormats.load();
+    formats = await Formats.load();
   });
   setUp(() => dir = Directory.systemTemp.createTempSync('nafas_start'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTestDir(dir));
 
   Future<(LocalStore, PhotoStore)> open(WidgetTester t) async => (await t.runAsync(() async {
         final s = await LocalStore.open(dir);
@@ -52,14 +53,14 @@ void main() {
 
   testWidgets('the app starts and shows its name', (t) async {
     final (store, photos) = await open(t);
-    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, money: money));
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats));
     expect(find.text('Nafas'), findsOneWidget);
   });
 
   testWidgets('on its first start the old data moves before the app shows', (t) async {
     final (store, photos) = await open(t);
     final src = FakeSource();
-    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, money: money, legacy: src));
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: src));
     expect(find.byKey(const Key('legacy')), findsOneWidget);
     expect(find.text('Nafas'), findsNothing);
     src.answer.complete(const LegacyExport(local: {'nafas.games': '{"quiz":1}'}, photos: []));
@@ -74,7 +75,7 @@ void main() {
   testWidgets('when the old data cannot be read the app still starts, and tries again next time', (t) async {
     final (store, photos) = await open(t);
     final src = FakeSource();
-    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, money: money, legacy: src));
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: src));
     src.answer.complete(null);
     await settle(t, find.text('Nafas'));
     expect(find.text('Nafas'), findsOneWidget);

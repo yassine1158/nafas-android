@@ -2,10 +2,13 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart' show cutUnits;
+import 'icons.dart';
 import 'theme.dart';
 
 /// A CSS box-shadow in Flutter's terms: CSS blur is twice the Gaussian sigma, and Flutter's
@@ -152,6 +155,145 @@ class _PressableState extends State<Pressable> {
                   ),
                 ),
             ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Press and hold for [duration] to do [onDone] (base.js holdable): [builder] draws the control as it
+/// fills (f from 0 to 1) and shrinks while pressed. Let go too soon and it empties. A screen reader's
+/// tap does it at once; Space or Enter held does it from a keyboard. The control keeps the finger: the
+/// page does not scroll from it (touch-action: none).
+class Holdable extends StatefulWidget {
+  const Holdable({
+    super.key,
+    required this.duration,
+    required this.onDone,
+    required this.builder,
+    this.done = false,
+    this.child,
+  });
+
+  final Duration duration;
+
+  /// Called on the frame it is full. It stays full, and holding does nothing, until [done] is set and
+  /// then cleared again.
+  final VoidCallback onDone;
+
+  /// True while what holding does is done; set back to false, the control empties and can be held again.
+  final bool done;
+
+  /// The control: how full it is, whether it is pressed, whether the keyboard's focus ring shows, and
+  /// [child] (built once, not on every frame).
+  final Widget Function(BuildContext context, double f, bool down, bool ring, Widget? child) builder;
+  final Widget? child;
+
+  @override
+  State<Holdable> createState() => _HoldableState();
+}
+
+class _HoldableState extends State<Holdable> with SingleTickerProviderStateMixin {
+  // Done on the frame it is full, as the web app's holdable() was.
+  late final AnimationController _hold = AnimationController(vsync: this, duration: widget.duration)
+    ..addListener(() {
+      if (!_fired && _hold.value >= 1) _complete();
+    });
+  final _focus = FocusNode(debugLabel: 'hold');
+  bool _fired = false, _down = false;
+
+  @override
+  void didUpdateWidget(Holdable old) {
+    super.didUpdateWidget(old);
+    _hold.duration = widget.duration;
+    if (old.done && !widget.done) {
+      _fired = false;
+      _hold.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _hold.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  bool get _locked => _fired || widget.done;
+
+  void _begin() {
+    if (_locked || _hold.isAnimating) return;
+    HapticFeedback.lightImpact();
+    _hold.forward(from: 0);
+  }
+
+  void _end() {
+    if (_hold.isAnimating) _hold.value = 0;
+  }
+
+  void _complete() {
+    _hold.stop();
+    _fired = true;
+    widget.onDone();
+  }
+
+  /// A screen reader's tap: done at once.
+  void _tap() {
+    if (!_locked && !_hold.isAnimating) _hold.value = 1;
+  }
+
+  void _press(bool down) {
+    // The finger may come up after the hold is done and this button is gone.
+    if (mounted && _down != down) setState(() => _down = down);
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent e) {
+    final k = e.logicalKey;
+    if (k != LogicalKeyboardKey.space && k != LogicalKeyboardKey.enter && k != LogicalKeyboardKey.numpadEnter) {
+      return KeyEventResult.ignored;
+    }
+    if (e is KeyDownEvent) _begin();
+    if (e is KeyUpEvent) _end();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = _focus.hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    return Semantics(
+      container: true,
+      button: true,
+      onTap: _tap,
+      child: Focus(
+        focusNode: _focus,
+        onKeyEvent: _key,
+        onFocusChange: (_) => setState(() {}),
+        child: RawGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          gestures: {
+            EagerGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(EagerGestureRecognizer.new, (_) {}),
+          },
+          child: Listener(
+            onPointerDown: (e) {
+              if (e.buttons & kPrimaryButton == 0) return;
+              _press(true);
+              _begin();
+            },
+            onPointerUp: (_) {
+              _press(false);
+              _end();
+            },
+            onPointerCancel: (_) {
+              _press(false);
+              _end();
+            },
+            child: AnimatedBuilder(
+              animation: _hold,
+              builder: (context, child) => widget.builder(context, _hold.value, _down, ring, child),
+              child: widget.child,
+            ),
           ),
         ),
       ),
@@ -327,10 +469,14 @@ class Panel extends StatelessWidget {
 /// The web app's .chip: a round pill on the page colour. A pressed one (aria-pressed) is teal.
 /// With [onRemove] it ends in a × button, which [removeLabel] names for screen readers.
 class NChip extends StatelessWidget {
-  const NChip({super.key, required this.label, this.selected = false, this.onTap, this.onRemove, this.removeLabel});
+  const NChip(
+      {super.key, required this.label, this.selected = false, this.onTap, this.onRemove, this.removeLabel, this.icon});
 
   final String label;
   final bool selected;
+
+  /// An 18 px picture before the words (.trigs .chip), drawn in the words' colour.
+  final String? icon;
 
   /// Null makes it a plain label (not a button).
   final VoidCallback? onTap;
@@ -352,7 +498,8 @@ class NChip extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+          child: Row(mainAxisSize: MainAxisSize.min, spacing: icon == null ? 6 : 8, children: [
+            if (icon != null) Svg(icon!, size: 18, color: fg),
             Flexible(child: Text(label, style: text(context, 15, weight: FontWeight.w500, height: 1.2, color: fg))),
             if (onRemove != null)
               Pressable(
@@ -387,11 +534,15 @@ class NChip extends StatelessWidget {
 /// A number kept on one line (.fit): when it is wider than its box it gets a smaller font, down to
 /// 60 % of its size, like the web app's fitText().
 class FitText extends StatelessWidget {
-  const FitText(this.data, {super.key, required this.style, this.textAlign});
+  const FitText(this.data, {super.key, required this.style, this.textAlign, this.overflow = TextOverflow.visible});
 
   final String data;
   final TextStyle style;
   final TextAlign? textAlign;
+
+  /// What shows of a text still too wide at 60 %: all of it, past the box (the default), or the start
+  /// and "…" (text-overflow: ellipsis).
+  final TextOverflow overflow;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
@@ -413,10 +564,51 @@ class FitText extends StatelessWidget {
           style: style.copyWith(fontSize: fit),
           maxLines: 1,
           softWrap: false,
-          overflow: TextOverflow.visible,
+          overflow: overflow,
           textAlign: textAlign,
         );
       });
+}
+
+/// Gives [child] the width CSS gives a grid's auto track or a shrink-to-fit box: as wide as it would
+/// like, no wider than the room, but never narrower than its widest unbreakable part, which may then
+/// stick out of the room on both sides, centred (Today's dial centre: display: grid; place-content:
+/// center).
+class AutoWidth extends SingleChildRenderObjectWidget {
+  const AutoWidth({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderAutoWidth();
+}
+
+class _RenderAutoWidth extends RenderShiftedBox {
+  _RenderAutoWidth() : super(null);
+
+  double _width(double room) {
+    final c = child!;
+    return math.max(c.getMinIntrinsicWidth(double.infinity), math.min(c.getMaxIntrinsicWidth(double.infinity), room));
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => child!.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => child!.getMaxIntrinsicWidth(height);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final w = _width(constraints.maxWidth);
+    return constraints.constrain(Size(w, child!.getDryLayout(BoxConstraints.tightFor(width: w)).height));
+  }
+
+  @override
+  void performLayout() {
+    final c = child!;
+    final w = _width(constraints.maxWidth);
+    c.layout(BoxConstraints.tightFor(width: w), parentUsesSize: true);
+    size = constraints.constrain(Size(w, c.size.height));
+    (c.parentData! as BoxParentData).offset = Offset((size.width - w) / 2, (size.height - c.size.height) / 2);
+  }
 }
 
 /// A title whose lines are about as long as each other (CSS text-wrap: balance): the narrowest
@@ -765,4 +957,85 @@ class StepDots extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [children] side by side in equal columns [gap] apart, each as tall as the tallest (a CSS grid row:
+/// grid-template-columns: repeat(n, minmax(0, 1fr)), its items stretched). Each child is laid out
+/// twice, so it may hold a LayoutBuilder (which IntrinsicHeight cannot measure).
+class EvenRow extends MultiChildRenderObjectWidget {
+  const EvenRow({super.key, this.gap = 0, required super.children});
+
+  final double gap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderEvenRow(gap, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderEvenRow)
+    ..gap = gap
+    ..direction = Directionality.of(context);
+}
+
+class _EvenRowData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderEvenRow extends RenderBox
+    with ContainerRenderObjectMixin<RenderBox, _EvenRowData>, RenderBoxContainerDefaultsMixin<RenderBox, _EvenRowData> {
+  _RenderEvenRow(this._gap, this._direction);
+
+  double _gap;
+  set gap(double v) {
+    if (v == _gap) return;
+    _gap = v;
+    markNeedsLayout();
+  }
+
+  TextDirection _direction;
+  set direction(TextDirection v) {
+    if (v == _direction) return;
+    _direction = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _EvenRowData) child.parentData = _EvenRowData();
+  }
+
+  double _column(double width) => childCount == 0 ? 0 : math.max(0, (width - _gap * (childCount - 1)) / childCount);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final w = _column(constraints.maxWidth);
+    var h = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      h = math.max(h, c.getDryLayout(BoxConstraints.tightFor(width: w)).height);
+    }
+    return constraints.constrain(Size(constraints.maxWidth, h));
+  }
+
+  @override
+  void performLayout() {
+    final full = constraints.maxWidth;
+    final w = _column(full);
+    var h = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      c.layout(BoxConstraints.tightFor(width: w), parentUsesSize: true);
+      h = math.max(h, c.size.height);
+    }
+    h = constraints.constrainHeight(h);
+    var i = 0;
+    for (var c = firstChild; c != null; c = childAfter(c), i++) {
+      c.layout(BoxConstraints.tightFor(width: w, height: h));
+      final x = i * (w + _gap);
+      (c.parentData! as _EvenRowData).offset = Offset(_direction == TextDirection.rtl ? full - w - x : x, 0);
+    }
+    size = constraints.constrain(Size(full, h));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

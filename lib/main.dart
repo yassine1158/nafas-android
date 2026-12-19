@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
-import 'core/money_format.dart';
+import 'core/formats.dart';
 import 'data/local_store.dart';
 import 'data/migration.dart';
 import 'data/photo_store.dart';
@@ -16,9 +16,9 @@ Future<void> main() async {
   // The pages run under the see-through system bars, as the web app did; each page keeps clear of them.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final dir = await getApplicationSupportDirectory();
-  final (store, i18n, money) = await (LocalStore.open(dir), I18n.load(), MoneyFormats.load()).wait;
+  final (store, i18n, formats) = await (LocalStore.open(dir), I18n.load(), Formats.load()).wait;
   final photos = await PhotoStore.open(dir, store);
   // The old app only ever ran on Android: there is something to move only there.
   final legacy = Platform.isAndroid && needsMigration(store) ? LegacyReader() : null;
-  runApp(NafasApp(store: store, photos: photos, i18n: i18n, money: money, legacy: legacy));
+  runApp(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: legacy));
 }

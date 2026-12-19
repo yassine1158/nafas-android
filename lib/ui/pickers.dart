@@ -28,7 +28,8 @@ Future<T?> showNDialog<T>(BuildContext context, WidgetBuilder builder) {
 
 /// A dialog's card: the page colour, round corners, a deep shadow, at most 420 wide and clear of the
 /// screen's edges and the keyboard. [title] (h2) comes first. Like a modal `<dialog>`, it is never
-/// wider than the screen less 38 px (the browser's max-width: calc(100% - 6px - 2em)).
+/// wider than the screen less 38 px (the browser's max-width: calc(100% - 6px - 2em)), and when it is
+/// taller than the room its content scrolls, padding and all (overflow: auto).
 class NDialog extends StatelessWidget {
   const NDialog({
     super.key,
@@ -37,6 +38,7 @@ class NDialog extends StatelessWidget {
     this.padding = const EdgeInsets.all(22),
     this.maxHeight = double.infinity,
     this.gap = 14,
+    this.scroll = true,
   });
 
   final String title;
@@ -45,18 +47,33 @@ class NDialog extends StatelessWidget {
   final double maxHeight;
   final double gap;
 
+  /// False for a window that fits its content itself (a Flexible list in [children]).
+  final bool scroll;
+
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
     final media = MediaQuery.of(context);
-    final room = media.size.height - media.viewInsets.bottom - media.padding.vertical;
+    // Between the system bars (and above the keyboard), and like a browser's dialog never taller than
+    // what is shown less 38 px (max-height: calc(100% - 6px - 2em)).
+    final shown = media.size.height - media.viewInsets.bottom;
+    final room = math.min(shown - media.padding.vertical, shown - 38);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Semantics(header: true, child: Text(title, style: display(context, 19, color: c.ink))), // h2
+        ...children,
+      ],
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom) + media.padding,
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: math.min(420, media.size.width - 38),
-            maxHeight: math.max(0, math.min(maxHeight, room - 40)),
+            maxHeight: math.max(0, math.min(maxHeight, room)),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -66,18 +83,9 @@ class NDialog extends StatelessWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(22)),
                 boxShadow: [cssShadow(0, 30, 80, -20, const Color.fromRGBO(3, 10, 40, .5))],
               ),
-              child: Padding(
-                padding: padding,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: gap,
-                  children: [
-                    Semantics(header: true, child: Text(title, style: display(context, 19, color: c.ink))), // h2
-                    ...children,
-                  ],
-                ),
-              ),
+              child: scroll
+                  ? SingleChildScrollView(padding: padding, child: content)
+                  : Padding(padding: padding, child: content),
             ),
           ),
         ),
@@ -186,7 +194,7 @@ class _CurrencyPickerState extends State<_CurrencyPicker> {
   @override
   Widget build(BuildContext context) {
     final scope = NafasScope.of(context);
-    final names = scope.money.names;
+    final names = scope.formats.names;
     final lang = scope.store.lang;
     final chosen = widget.chosen;
     // Rows (a code and its key) and headings (a text), as renderCurList made them.
@@ -212,6 +220,7 @@ class _CurrencyPickerState extends State<_CurrencyPicker> {
       // dialog.curD: at most 640 high, its content (.in) at most 600: 600 and the padding.
       maxHeight: 628,
       gap: 10,
+      scroll: false,
       children: [
         FocusRing(
           focus: _focus,

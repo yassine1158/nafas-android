@@ -125,6 +125,39 @@ void main() {
     expect(() => app.events.add(const Event(id: 'c', type: 'craving', at: 3)), throwsUnsupportedError);
   });
 
+  test('record adds what happens now, with a new id each time (base.js addEvent)', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const [], clock: () => 7000);
+    var told = 0;
+    app.addListener(() => told++);
+    final slip = await app.record('slip', count: 2, trigger: 'stress');
+    final pledge = await app.record('pledge');
+    expect([slip.type, slip.at, slip.count, slip.trigger], ['slip', 7000, 2, 'stress']);
+    expect(pledge.id, isNot(slip.id));
+    expect(told, 2);
+    expect(jsonDecode(s.getItem('nafas.v1')!)['events'], [
+      {'id': slip.id, 'type': 'slip', 'at': 7000, 'count': 2, 'trigger': 'stress'},
+      {'id': pledge.id, 'type': 'pledge', 'at': 7000},
+    ]);
+  });
+
+  test('restart counts again from now: a restart event, quitAt now, the celebrations to come again (base.js)',
+      () async {
+    final s = await storeWith(text('saved')); // seen: m20, h12, d1
+    const now = 1770000000000;
+    final app = AppStore(s, deviceLangs: const [], clock: () => now);
+    final before = app.events.length;
+    await app.restart();
+    expect(app.events, hasLength(before + 1));
+    expect([app.events.last.type, app.events.last.at], ['restart', now]);
+    expect(app.profile!.quitAt, now);
+    expect(app.profile!.updatedAt, now);
+    expect(app.profile!.seen, isEmpty, reason: 'nothing is reached at the very start');
+    final saved = jsonDecode(s.getItem('nafas.v1')!) as Map;
+    expect(saved['profile']['quitAt'], now);
+    expect((saved['events'] as List).last['type'], 'restart');
+  });
+
   test('reset forgets the profile and events but not the other saved things', () async {
     final s = await storeWith(text('saved'));
     await s.setItem('nafas.games', '{"best":3}');

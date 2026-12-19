@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nafas/app.dart';
-import 'package:nafas/core/money_format.dart';
+import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
@@ -19,9 +19,10 @@ import 'package:nafas/ui/sub_page.dart';
 import 'package:nafas/ui/theme.dart';
 
 import '../test_screens/fonts.dart';
+import '../test_screens/temp_dir.dart';
 
 late I18n i18n;
-late MoneyFormats money;
+late Formats formats;
 const now = 1780000000000; // 2026-05-28
 
 String profile({String? lang}) => jsonEncode({
@@ -43,10 +44,10 @@ void main() {
     WidgetController.hitTestWarningShouldBeFatal = true; // a tap that misses its target fails the test
     await loadAppFonts();
     i18n = await I18n.load();
-    money = await MoneyFormats.load();
+    formats = await Formats.load();
   });
   setUp(() => dir = Directory.systemTemp.createTempSync('nafas_nav'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTestDir(dir));
 
   /// The app on Today, with a profile (in [lang] if given) and every page from [pageBuilder].
   Future<NavModel> start(WidgetTester t, {String? lang, Widget Function(String)? pageBuilder}) async {
@@ -59,7 +60,7 @@ void main() {
       store: store,
       photos: photos,
       i18n: i18n,
-      money: money,
+      formats: formats,
       clock: () => now,
       pageBuilder: pageBuilder ?? buildPage,
     ));

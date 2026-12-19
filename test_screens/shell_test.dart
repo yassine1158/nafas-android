@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nafas/app.dart';
-import 'package:nafas/core/money_format.dart';
+import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
@@ -17,6 +17,7 @@ import 'package:nafas/ui/widgets.dart';
 
 import 'fonts.dart';
 import 'snap.dart';
+import 'temp_dir.dart';
 
 const now = 1780000000000;
 
@@ -40,11 +41,11 @@ Widget cards(String id) {
 
 void main() {
   late I18n i18n;
-  late MoneyFormats money;
+  late Formats formats;
   setUpAll(() async {
     await loadAppFonts();
     i18n = await I18n.load();
-    money = await MoneyFormats.load();
+    formats = await Formats.load();
   });
 
   for (final (lang, dark, go, scroll) in [
@@ -66,7 +67,7 @@ void main() {
         t.view.reset();
       });
       final dir = Directory.systemTemp.createTempSync('nafas_shot');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      addTearDown(() => deleteTestDir(dir));
       final (store, photos) = (await t.runAsync(() async {
         final s = await LocalStore.open(dir);
         await s.setItem('nafas.v1', jsonEncode({
@@ -77,7 +78,7 @@ void main() {
         return (s, await PhotoStore.open(dir, s));
       }))!;
       await t.pumpWidget(
-          NafasApp(store: store, photos: photos, i18n: i18n, money: money, clock: () => now, pageBuilder: cards));
+          NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, clock: () => now, pageBuilder: cards));
       await t.pumpAndSettle();
       final nav = NafasScope.of(t.element(find.byType(Scaffold))).nav;
       if (go != 'home') {
