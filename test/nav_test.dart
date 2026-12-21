@@ -235,6 +235,21 @@ void main() {
     expect(nav.stack, ['home']);
   });
 
+  testWidgets("a community page opened from elsewhere sits on the community tab: Back goes there (navRoot)",
+      (t) async {
+    final nav = await start(t);
+    nav.go('me');
+    await t.pumpAndSettle();
+    nav.go('inbox');
+    await t.pumpAndSettle();
+    expect(nav.stack, ['home', 'community', 'inbox']);
+    expect(selected(t, 'community'), isTrue);
+    await back(t);
+    expect(nav.current, 'community');
+    await back(t);
+    expect(nav.current, 'home');
+  });
+
   testWidgets('pages not ported yet show their title', (t) async {
     final nav = await start(t);
     nav.go('badges');

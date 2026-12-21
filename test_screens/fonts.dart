@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 
@@ -14,7 +15,9 @@ Future<Map<String, Map<int, String>>> fontManifest() async {
   };
 }
 
-/// Loads every font of the app, so tests draw real letters (they draw boxes otherwise).
+/// Loads every font of the app, so tests draw real letters (they draw boxes otherwise); and, where this
+/// machine has it, DejaVu Sans Mono as the phone's monospace font (the one the web screenshots got for
+/// "monospace").
 Future<void> loadAppFonts() async {
   for (final MapEntry(key: family, value: files) in (await fontManifest()).entries) {
     final loader = FontLoader(family);
@@ -22,5 +25,10 @@ Future<void> loadAppFonts() async {
       loader.addFont(rootBundle.load(asset));
     }
     await loader.load();
+  }
+  final mono = File('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf');
+  if (mono.existsSync()) {
+    final bytes = mono.readAsBytesSync();
+    await (FontLoader('monospace')..addFont(Future.value(ByteData.sublistView(bytes)))).load();
   }
 }

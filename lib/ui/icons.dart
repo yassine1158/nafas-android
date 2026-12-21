@@ -98,6 +98,33 @@ abstract final class Glyph {
   /// The arrow at the end of a card that opens a page (.mC); it points the other way right to left.
   static const next = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 
+  // Me's rows (#me .menu .mI); progress, badge and me are above, triggers is the symptoms' bolt.
+  static const camera = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><rect x="3" y="5" width="18" '
+      'height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5l1.5-2h4l1.5 2"/></svg>';
+  static const journal = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 '
+      '2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>';
+  static const send = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 '
+      '18-4-7.5L3 9.5z"/></svg>';
+  static const doctor = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 3l2.2 1.6 2.7-.2.9 '
+      '2.6 2.3 1.5-.8 2.6.8 2.6-2.3 1.5-.9 2.6-2.7-.2L12 20l-2.2-1.6-2.7.2-.9-2.6-2.3-1.5.8-2.6-.8-2.6 2.3-1.5.9-2.6 '
+      '2.7.2z"/><path d="M8.8 11.8l2.2 2.2 4.4-4.6"/></svg>';
+  static const reasons = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 20.5C6 16.4 3 13 3 '
+      '9.3 3 6.6 5 4.5 7.6 4.5c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6C19 4.5 21 6.6 21 9.3c0 3.7-3 7.1-9 '
+      '11.2z"/></svg>';
+  static const settings = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><circle cx="12" cy="12" r="3"/>'
+      '<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 '
+      '1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 '
+      '0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 '
+      '2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 '
+      '1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 '
+      '0 0 0-1.5 1z"/></svg>';
+
+  /// The face in place of a photo (#selfiePrev, base.js FACE): Me's picture before there is a profile
+  /// picture.
+  static const face = '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.2" '
+      'stroke-linecap="round"><circle cx="22" cy="22" r="17"/><circle cx="16" cy="19" r="1.6" fill="currentColor"/>'
+      '<circle cx="28" cy="19" r="1.6" fill="currentColor"/><path d="M15.5 27c3.6 3.4 9.4 3.4 13 0"/></svg>';
+
   /// The journal's delete button (base.js BIN).
   static const bin = '<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" fill="none" '
       'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';

@@ -307,8 +307,9 @@ class _HoldableState extends State<Holdable> with SingleTickerProviderStateMixin
 }
 
 /// The web app's button kinds: .btn, .btn.ghost and .btn.danger; on the blue band (the intro, the
-/// celebration, the craving layer) mint with dark words, or a white outline.
-enum ButtonKind { primary, ghost, danger, mint, onBand }
+/// celebration, the craving layer) mint with dark words, or a white outline; and coral, as the reset
+/// question's Yes (#confirmYes).
+enum ButtonKind { primary, ghost, danger, mint, onBand, coral }
 
 /// The web app's .btn: at least 48 high, round corners, 600 weight. Put it in an Expanded for
 /// .btn.wide.
@@ -351,8 +352,10 @@ class NButton extends StatelessWidget {
       ButtonKind.danger => (null, c.coral, c.coral.withValues(alpha: .45)),
       ButtonKind.mint => (c.mint, const Color(0xFF06204A), c.mint),
       ButtonKind.onBand => (null, const Color(0xFFFFFFFF), const Color(0x3DFFFFFF)),
+      ButtonKind.coral => (c.coral, c.onCoral, c.coral),
     };
-    final shadow = kind == ButtonKind.primary || kind == ButtonKind.mint;
+    // .btn's teal shadow; ghost and danger have none (an inline colour leaves the coral one its shadow).
+    final shadow = kind == ButtonKind.primary || kind == ButtonKind.mint || kind == ButtonKind.coral;
     const radius = BorderRadius.all(Radius.circular(14));
     return Pressable(
       onTap: onPressed,
@@ -996,14 +999,16 @@ class FocusRing extends StatelessWidget {
 }
 
 /// The web app's .f: a label over its input (read together by screen readers), the error under it.
-/// While the input has [focus], it shows the focus ring.
+/// While the input has [focus], it shows the focus ring. A [note] (p.note) goes between the label and
+/// the input.
 class NField extends StatelessWidget {
-  const NField({super.key, required this.label, required this.child, this.error, this.focus});
+  const NField({super.key, required this.label, required this.child, this.error, this.focus, this.note});
 
   final String label;
   final Widget child;
   final String? error;
   final FocusNode? focus;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -1013,6 +1018,7 @@ class NField extends StatelessWidget {
       MergeSemantics(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
           Text(label, style: text(context, 14, weight: FontWeight.w600, color: c.ink)),
+          if (note case final note?) Text(note, style: text(context, 14, color: c.muted)),
           f == null ? child : FocusRing(focus: f, child: child),
         ]),
       ),
@@ -1126,6 +1132,108 @@ class _RenderEvenRow extends RenderBox
       (c.parentData! as _EvenRowData).offset = Offset(_direction == TextDirection.rtl ? full - w - x : x, 0);
     }
     size = constraints.constrain(Size(full, h));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+}
+
+/// [children] one under another [gap] apart, as the rows of a CSS grid (display: grid; gap): when the box
+/// is given more height than they take, as a card in an [EvenRow] beside a taller one, each row gets an
+/// equal share of the rest (align-content: normal), its child at the row's top.
+class GridRows extends MultiChildRenderObjectWidget {
+  const GridRows({super.key, this.gap = 0, required super.children});
+
+  final double gap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGridRows(gap);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderGridRows).gap = gap;
+}
+
+class _GridRowsData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderGridRows extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _GridRowsData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _GridRowsData> {
+  _RenderGridRows(this._gap);
+
+  double _gap;
+  set gap(double v) {
+    if (v == _gap) return;
+    _gap = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _GridRowsData) child.parentData = _GridRowsData();
+  }
+
+  double get _gaps => childCount == 0 ? 0 : _gap * (childCount - 1);
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    var w = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      w = math.max(w, c.getMinIntrinsicWidth(double.infinity));
+    }
+    return w;
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    var w = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      w = math.max(w, c.getMaxIntrinsicWidth(double.infinity));
+    }
+    return w;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    var h = _gaps;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      h += c.getMinIntrinsicHeight(width);
+    }
+    return h;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => computeMinIntrinsicHeight(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    var h = _gaps;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      h += c.getDryLayout(BoxConstraints.tightFor(width: constraints.maxWidth)).height;
+    }
+    return constraints.constrain(Size(constraints.maxWidth, h));
+  }
+
+  @override
+  void performLayout() {
+    final w = constraints.maxWidth;
+    var h = _gaps;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      c.layout(BoxConstraints.tightFor(width: w), parentUsesSize: true);
+      h += c.size.height;
+    }
+    size = constraints.constrain(Size(w, h));
+    final share = childCount == 0 ? 0.0 : math.max(0.0, size.height - h) / childCount;
+    var y = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      (c.parentData! as _GridRowsData).offset = Offset(0, y);
+      y += c.size.height + share + _gap;
+    }
   }
 
   @override

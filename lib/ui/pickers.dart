@@ -6,7 +6,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/core.dart' show kDay;
 import '../i18n/i18n.dart';
+import 'icons.dart';
 import 'scope.dart';
 import 'sub_page.dart';
 import 'theme.dart';
@@ -118,31 +120,44 @@ Future<void> showLangPicker(BuildContext context) => showNDialog<void>(context, 
       return NDialog(
         title: context.t('ob.lang.title'),
         children: [
-          LayoutBuilder(builder: (context, box) {
-            // .langs: as many 128 px columns as fit, 8 apart.
-            final cols = math.max(1, ((box.maxWidth + 8) / 136).floor());
-            final w = (box.maxWidth - 8 * (cols - 1)) / cols;
-            return Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final l in I18n.langs)
-                SizedBox(
-                  width: w,
-                  child: _LangButton(
-                    key: Key('lang-${l.code}'),
-                    code: l.code,
-                    label: l.label,
-                    on: l.code == scope.store.lang,
-                    onTap: () {
-                      scope.store.pickLang(l.code);
-                      Navigator.pop(context);
-                    },
-                  ),
-                ),
-            ]);
+          LangGrid(onPick: (code) {
+            scope.store.pickLang(code);
+            Navigator.pop(context);
           }),
           LinkButton(label: context.t('sos.close'), onPressed: () => Navigator.pop(context)),
         ],
       );
     });
+
+/// The ten languages' buttons (.langs, base.js langButtons), the app's own pressed: as many 128 px
+/// columns as fit, 8 apart. [onPick] gets the code tapped.
+class LangGrid extends StatelessWidget {
+  const LangGrid({super.key, required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = NafasScope.of(context).store.lang;
+    return LayoutBuilder(builder: (context, box) {
+      final cols = math.max(1, ((box.maxWidth + 8) / 136).floor());
+      final w = (box.maxWidth - 8 * (cols - 1)) / cols;
+      return Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final l in I18n.langs)
+          SizedBox(
+            width: w,
+            child: _LangButton(
+              key: Key('lang-${l.code}'),
+              code: l.code,
+              label: l.label,
+              on: l.code == lang,
+              onTap: () => onPick(l.code),
+            ),
+          ),
+      ]);
+    });
+  }
+}
 
 class _LangButton extends StatelessWidget {
   const _LangButton({super.key, required this.code, required this.label, required this.on, required this.onTap});
@@ -346,3 +361,86 @@ class _CurrencyRow extends StatelessWidget {
 
 /// [s] in capitals as CSS text-transform wrote it for the page's language: Turkish dots its I.
 String upper(String s, String lang) => (lang == 'tr' ? s.replaceAll('i', 'İ') : s).toUpperCase();
+
+/// Asks for a day, then a time (kept as it was when that one is cancelled), from 1950 to a year and a day
+/// after [now], starting at [current] or else now. Null when the day is cancelled.
+Future<int?> pickQuitTime(BuildContext context, {int? current, required int now}) async {
+  // 2 January, so that midnight is after 1950 began everywhere on Earth.
+  final first = DateTime(1950, 1, 2), last = DateTime.fromMillisecondsSinceEpoch(now + 366 * kDay);
+  var at = DateTime.fromMillisecondsSinceEpoch(current ?? now);
+  if (at.isBefore(first)) at = first;
+  if (at.isAfter(last)) at = last;
+  final day = await showDatePicker(context: context, initialDate: at, firstDate: first, lastDate: last);
+  if (day == null || !context.mounted) return null;
+  final time =
+      await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(at)) ?? TimeOfDay.fromDateTime(at);
+  return DateTime(day.year, day.month, day.day, time.hour, time.minute).millisecondsSinceEpoch;
+}
+
+/// The picked date and time, looking like an input; tapping it opens the pickers.
+class TimeButton extends StatelessWidget {
+  const TimeButton({super.key, required this.ms, required this.onTap});
+
+  final int ms;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final l = MaterialLocalizations.of(context);
+    final at = DateTime.fromMillisecondsSinceEpoch(ms);
+    final time = l.formatTimeOfDay(TimeOfDay.fromDateTime(at),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context));
+    const radius = BorderRadius.all(Radius.circular(12));
+    return Pressable(
+      onTap: onTap,
+      radius: radius,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        alignment: AlignmentDirectional.centerStart,
+        decoration: BoxDecoration(color: c.bg, border: Border.all(color: c.line), borderRadius: radius),
+        child: Text('${l.formatCompactDate(at)} $time', key: const Key('time'), style: nInputText(context)),
+      ),
+    );
+  }
+}
+
+/// The currency button (.curBtn): the code, its name, and an arrow; it opens the currency picker.
+class CurrencyButton extends StatelessWidget {
+  const CurrencyButton({super.key, required this.code, required this.onTap});
+
+  final String code;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final scope = NafasScope.of(context);
+    const radius = BorderRadius.all(Radius.circular(12));
+    return Pressable(
+      onTap: onTap,
+      radius: radius,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
+        decoration: BoxDecoration(color: c.bg, border: Border.all(color: c.line), borderRadius: radius),
+        child: Row(spacing: 8, children: [
+          Text(code,
+              key: const Key('curCode'), style: display(context, 16, color: c.ink, tracking: 0).copyWith(height: 1.26)),
+          Expanded(
+            child: Text(
+              scope.formats.names.name(code, scope.store.lang),
+              key: const Key('curName'),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: text(context, 14, color: c.muted),
+            ),
+          ),
+          Svg(Glyph.chevronDown, size: 18, color: c.muted),
+        ]),
+      ),
+    );
+  }
+}

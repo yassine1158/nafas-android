@@ -82,5 +82,14 @@ class PhotoStore {
     if (await f.exists()) await f.delete();
   }
 
+  /// Removes every picture (the settings' reset): the list first, then every file in the folder.
+  Future<void> clear() async {
+    _list.clear();
+    await _saveList();
+    await for (final f in _dir.list()) {
+      if (f is File) await f.delete();
+    }
+  }
+
   Future<void> _saveList() => _store.setItem(key, jsonEncode([for (final p in _list) p.toJson()]));
 }

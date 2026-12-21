@@ -180,21 +180,11 @@ class _OnboardingState extends State<Onboarding> {
     });
   }
 
-  /// The day, then the time (kept as it was when that one is cancelled).
   Future<void> _pickTime() async {
-    final now = NafasScope.read(context).store.now();
-    // 2 January, so that midnight is after 1950 began everywhere on Earth.
-    final first = DateTime(1950, 1, 2), last = DateTime.fromMillisecondsSinceEpoch(now + 366 * kDay);
-    var at = DateTime.fromMillisecondsSinceEpoch(_d.quitAt ?? now);
-    if (at.isBefore(first)) at = first;
-    if (at.isAfter(last)) at = last;
-    final day = await showDatePicker(context: context, initialDate: at, firstDate: first, lastDate: last);
-    if (day == null || !mounted) return;
-    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(at)) ??
-        TimeOfDay.fromDateTime(at);
-    if (!mounted) return;
+    final ms = await pickQuitTime(context, current: _d.quitAt, now: NafasScope.read(context).store.now());
+    if (ms == null || !mounted) return;
     setState(() {
-      _d.quitAt = DateTime(day.year, day.month, day.day, time.hour, time.minute).millisecondsSinceEpoch;
+      _d.quitAt = ms;
       _badQuit = false;
     });
   }
@@ -302,7 +292,7 @@ class _OnboardingState extends State<Onboarding> {
             NField(
               label: context.t('f.quitAt'),
               error: _badQuit ? context.t('err.quitAt') : null,
-              child: _TimeButton(key: const Key('quitAt'), ms: _d.quitAt!, onTap: _pickTime),
+              child: TimeButton(key: const Key('quitAt'), ms: _d.quitAt!, onTap: _pickTime),
             ),
         ],
       1 => [
@@ -314,7 +304,7 @@ class _OnboardingState extends State<Onboarding> {
             Expanded(
               child: NField(
                 label: context.t('f.currency'),
-                child: _CurrencyButton(key: const Key('currency'), code: _d.currency, onTap: _pickCurrency),
+                child: CurrencyButton(key: const Key('currency'), code: _d.currency, onTap: _pickCurrency),
               ),
             ),
           ]),
@@ -502,72 +492,6 @@ class _Option extends StatelessWidget {
               child: on ? Text('✓', style: text(context, 14, color: c.onTeal, height: 1)) : null,
             ),
           ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// The picked date and time, looking like an input; tapping it opens the pickers.
-class _TimeButton extends StatelessWidget {
-  const _TimeButton({super.key, required this.ms, required this.onTap});
-
-  final int ms;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = NafasColors.of(context);
-    final l = MaterialLocalizations.of(context);
-    final at = DateTime.fromMillisecondsSinceEpoch(ms);
-    final time = l.formatTimeOfDay(TimeOfDay.fromDateTime(at),
-        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context));
-    const radius = BorderRadius.all(Radius.circular(12));
-    return Pressable(
-      onTap: onTap,
-      radius: radius,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        alignment: AlignmentDirectional.centerStart,
-        decoration: BoxDecoration(color: c.bg, border: Border.all(color: c.line), borderRadius: radius),
-        child: Text('${l.formatCompactDate(at)} $time', style: nInputText(context)),
-      ),
-    );
-  }
-}
-
-/// The currency button (.curBtn): the code, its name, and an arrow; it opens the currency picker.
-class _CurrencyButton extends StatelessWidget {
-  const _CurrencyButton({super.key, required this.code, required this.onTap});
-
-  final String code;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = NafasColors.of(context);
-    final scope = NafasScope.of(context);
-    const radius = BorderRadius.all(Radius.circular(12));
-    return Pressable(
-      onTap: onTap,
-      radius: radius,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
-        decoration: BoxDecoration(color: c.bg, border: Border.all(color: c.line), borderRadius: radius),
-        child: Row(spacing: 8, children: [
-          Text(code, style: display(context, 16, color: c.ink, tracking: 0).copyWith(height: 1.26)),
-          Expanded(
-            child: Text(
-              scope.formats.names.name(code, scope.store.lang),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: text(context, 14, color: c.muted),
-            ),
-          ),
-          Svg(Glyph.chevronDown, size: 18, color: c.muted),
         ]),
       ),
     );

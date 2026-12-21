@@ -9,6 +9,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'health.dart';
+import 'me.dart';
 import 'money.dart';
 import 'progress.dart';
 import 'scope.dart';
@@ -48,6 +49,10 @@ const pages = <String, PageInfo>{
   'photos': PageInfo(tab: 'me', parent: 'me', title: 'photo.section'),
   'prefs': PageInfo(tab: 'me', parent: 'me', title: 'me.settings'),
   'reasons': PageInfo(tab: 'me', parent: 'me', title: 'pf.reasons'),
+  // The community's pages that Me links to; they come with the community.
+  'user': PageInfo(tab: 'community', title: 'c.myProfile'),
+  'inbox': PageInfo(tab: 'community', title: 'c.messages'),
+  'doctors': PageInfo(tab: 'me', parent: 'me', title: 'dr.ask'),
 };
 
 /// The visited pages (nav.js's navS): [stack] starts with Today and ends with the page on screen.
@@ -64,15 +69,17 @@ class NavModel extends ChangeNotifier {
   /// On Today, with nowhere further back to go: Back leaves the app.
   bool get atToday => _stack.length == 1;
 
-  /// Opens page [v]. A page without a parent comes after Today (and its tab); a page already in the
-  /// list is gone back to; any other page goes on top, at its top.
+  /// Opens page [v]. A page without a parent comes after Today, and after its tab when that is another
+  /// one (navRoot: your profile sits on the community tab); a page already in the list is gone back to;
+  /// any other page goes on top, at its top.
   void go(String v) {
     final info = pages[v];
     if (info == null) throw ArgumentError.value(v, 'v', 'no such page');
     if (v == current) return;
     _keepScroll(current);
     if (info.parent == null) {
-      _stack = v == 'home' ? ['home'] : ['home', v];
+      final tab = info.tab;
+      _stack = v == 'home' ? ['home'] : ['home', if (tab != v && tab != 'home' && pages[tab]?.parent == null) tab, v];
     } else if (_stack.contains(v)) {
       _stack = _stack.sublist(0, _stack.indexOf(v) + 1);
     } else {
@@ -133,6 +140,9 @@ Widget buildPage(String id) => switch (id) {
       'badges' => const BadgesPage(),
       'triggers' => const TriggersPage(),
       'journal' => const JournalPage(),
+      'me' => const MePage(),
+      'prefs' => const PrefsPage(),
+      'reasons' => const ReasonsPage(),
       _ => PlaceholderPage(id: id),
     };
 

@@ -145,6 +145,27 @@ class AppStore extends ChangeNotifier {
     return save();
   }
 
+  /// The backup the settings copy (me.js export): the profile and the events as the web app wrote them,
+  /// which parseImport reads back.
+  String backup() => jsonEncode({
+        'app': 'nafas',
+        'version': 1,
+        'profile': _profile?.toJson(),
+        'events': [for (final e in _events) e.toJson()],
+      });
+
+  /// Puts a backup read by parseImport in place of the profile and the events (me.js import): the
+  /// profile dated now, in its own language or else the app's.
+  Future<void> restore(Profile p, List<Event> events) {
+    final keep = lang;
+    _profile = p.copyWith(lang: () => p.lang ?? keep, updatedAt: now());
+    _events
+      ..clear()
+      ..addAll(events);
+    notifyListeners();
+    return save();
+  }
+
   /// Forgets the profile and the events. Other saved things (games, community) stay, as in the web app.
   Future<void> reset() async {
     _pickedLang = lang; // the intro that follows stays in the app's language
