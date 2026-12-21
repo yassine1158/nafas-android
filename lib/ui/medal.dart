@@ -49,7 +49,12 @@ void paintEarnedMedal(Canvas canvas, Badge b, NafasColors colors) {
   for (var at = 0.0; at < around; at += 5) {
     canvas.drawArc(Rect.fromCircle(center: centre, radius: r), at / r, math.min(2, around - at) / r, false, ring);
   }
-  final label = medalLabel(b);
+  _paintLabel(canvas, medalLabel(b), FontWeight.w700, const Color(0xFFFFFFFF));
+}
+
+/// The medal's number, centred on x 32 with its baseline at y 35.5 (text-anchor: middle), 13 px when it is
+/// longer than 3 characters, else 16.
+void _paintLabel(Canvas canvas, String label, FontWeight weight, Color color) {
   final painter = TextPainter(
     text: TextSpan(
       text: label,
@@ -57,14 +62,46 @@ void paintEarnedMedal(Canvas canvas, Badge b, NafasColors colors) {
         fontFamily: displayFamily,
         fontFamilyFallback: displayFallback,
         fontSize: label.length > 3 ? 13 : 16,
-        fontWeight: FontWeight.w700,
-        color: const Color(0xFFFFFFFF),
+        fontWeight: weight,
+        color: color,
       ),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
-  // text-anchor: middle, its baseline at y 35.5.
   final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
   painter.paint(canvas, Offset(32 - painter.width / 2, 35.5 - baseline));
   painter.dispose();
+}
+
+/// A badge's medal in a 64 x 64 box (progress.js medal()): the earned medal, or a ring on the page colour with
+/// the blue arc from the top, clockwise, as far round as the badge has got (from 3 %), and its number in grey.
+class MedalPainter extends CustomPainter {
+  const MedalPainter(this.badge, this.colors);
+
+  final BadgeState badge;
+  final NafasColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (badge.earned) return paintEarnedMedal(canvas, badge.def, colors);
+    const centre = Offset(32, 30), r = 26.0;
+    Paint ring(Color c) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = c;
+    canvas.drawCircle(centre, r, Paint()..color = colors.bg);
+    canvas.drawCircle(centre, r, ring(colors.line));
+    if (badge.progress >= .03) {
+      canvas.drawArc(Rect.fromCircle(center: centre, radius: r), -math.pi / 2, 2 * math.pi * badge.progress, false,
+          ring(colors.teal2)..strokeCap = StrokeCap.round);
+    }
+    _paintLabel(canvas, medalLabel(badge.def), FontWeight.w600, colors.muted);
+  }
+
+  @override
+  bool shouldRepaint(MedalPainter old) =>
+      old.badge.id != badge.id ||
+      old.badge.earned != badge.earned ||
+      old.badge.progress != badge.progress ||
+      old.colors != colors;
 }

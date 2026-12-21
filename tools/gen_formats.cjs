@@ -37,9 +37,13 @@ const fmt1 = (locale, n) => new Intl.NumberFormat(locale, { maximumFractionDigit
 const pct = (locale, f) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(f);
 
 // Its date formats: a date and time (Today's "since"), a date (the money goal).
-const DATES = { dt: { dateStyle: 'medium', timeStyle: 'short' }, d: { dateStyle: 'medium' } };
+// Dates with the time, dates, and for the progress page: the weekday, the month and the hour alone.
+const DATES = {
+  dt: { dateStyle: 'medium', timeStyle: 'short' }, d: { dateStyle: 'medium' },
+  wd: { weekday: 'short' }, mo: { month: 'short' }, hm: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+};
 
-// The pattern of a date format, in the letters of ICU patterns: d dd M MM MMM y H HH h hh mm a,
+// The pattern of a date format, in the letters of ICU patterns: d dd M MM MMM EEE y H HH h hh mm a,
 // and text in single quotes. Read from 3 March 2027, 09:07, where every field shows whether it is
 // padded, and checked below on many times.
 function pattern(locale, o) {
@@ -54,6 +58,7 @@ function pattern(locale, o) {
     switch (type) {
       case 'day': return two ? 'dd' : 'd';
       case 'month': return /^\d+$/.test(value) ? (two ? 'MM' : 'M') : 'MMM';
+      case 'weekday': return 'EEE';
       case 'year': if (value !== '2027') throw new Error('year ' + value); return 'y';
       case 'hour': return (h12 ? 'h' : 'H').repeat(two ? 2 : 1);
       case 'minute': return 'mm';
@@ -95,6 +100,7 @@ function render(fmt, ms) {
       case 'M': return String(d.getMonth() + 1);
       case 'MM': return pad(d.getMonth() + 1);
       case 'MMM': return fmt.months[d.getMonth()];
+      case 'EEE': return fmt.weekdays[(d.getDay() + 6) % 7];
       case 'y': return String(d.getFullYear());
       case 'H': return String(h);
       case 'HH': return pad(h);
@@ -108,13 +114,14 @@ function render(fmt, ms) {
 }
 
 // Times to check the patterns on and to give the Dart test: every month, both halves of the day,
-// one- and two-digit days and hours, midnight and noon, and a summer-time change.
+// one- and two-digit days and hours, midnight and noon, a summer-time change, and a whole week.
 const SAMPLE_TIMES = [];
 for (let m = 0; m < 12; m++) SAMPLE_TIMES.push(new Date(2026, m, m + 1, (m * 5) % 24, (m * 13) % 60).getTime());
 for (const [y, mo, d, h, mi] of [[2026, 11, 19, 15, 50], [2027, 0, 15, 0, 0], [2027, 6, 4, 12, 0], [2027, 2, 28, 3, 30],
   [1999, 9, 31, 23, 59], [2041, 4, 9, 9, 5], [2026, 11, 31, 11, 59], [2027, 1, 28, 12, 30]]) {
   SAMPLE_TIMES.push(new Date(y, mo, d, h, mi).getTime());
 }
+for (let d = 14; d <= 20; d++) SAMPLE_TIMES.push(new Date(2026, 11, d, d - 6, 30).getTime());
 
 const out = { langs: {}, frac: {}, fmt: {}, unknown: {}, dates: {} };
 const vectors = { tz: process.env.TZ, node: process.version, numbers: {}, dates: {} };
@@ -160,6 +167,8 @@ for (const lang of LANGS) {
     const parts = ms => new Intl.DateTimeFormat(locale, o).formatToParts(ms);
     const field = (ms, type) => parts(ms).find(p => p.type === type).value;
     if (fmt.pattern.includes('MMM')) fmt.months = Array.from({ length: 12 }, (_, m) => field(new Date(2027, m, 3, 9, 7), 'month'));
+    // Monday first: 1 to 7 March 2027.
+    if (fmt.pattern.includes('EEE')) fmt.weekdays = Array.from({ length: 7 }, (_, i) => field(new Date(2027, 2, 1 + i, 9, 7), 'weekday'));
     if (fmt.pattern.includes('a')) { fmt.am = field(new Date(2027, 2, 3, 9, 7), 'dayPeriod'); fmt.pm = field(new Date(2027, 2, 3, 14, 5), 'dayPeriod'); }
     out.dates[lang][k] = fmt;
     const intl = new Intl.DateTimeFormat(locale, o);

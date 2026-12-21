@@ -125,6 +125,23 @@ void main() {
     expect(() => app.events.add(const Event(id: 'c', type: 'craving', at: 3)), throwsUnsupportedError);
   });
 
+  test('putBack returns a deleted event and puts all events in time order, equal times keeping their order '
+      '(progress.js undo)', () async {
+    final s = await storeWith(null);
+    final app = AppStore(s, deviceLangs: const []);
+    var told = 0;
+    for (final (id, at) in [('a', 5), ('b', 1), ('c', 3), ('d', 3), ('e', 9)]) {
+      await app.addEvent(Event(id: id, type: 'craving', at: at));
+    }
+    app.addListener(() => told++);
+    final e = (await app.removeEvent('c'))!;
+    await app.putBack(e);
+    // As the web app: pushed at the end, then a stable sort by time ('d' stays before 'c').
+    expect([for (final e in app.events) e.id], ['b', 'd', 'c', 'a', 'e']);
+    expect(told, 2);
+    expect([for (final e in jsonDecode(s.getItem('nafas.v1')!)['events'] as List) e['id']], ['b', 'd', 'c', 'a', 'e']);
+  });
+
   test('record adds what happens now, with a new id each time (base.js addEvent)', () async {
     final s = await storeWith(null);
     final app = AppStore(s, deviceLangs: const [], clock: () => 7000);

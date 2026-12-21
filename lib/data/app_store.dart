@@ -132,6 +132,19 @@ class AppStore extends ChangeNotifier {
     return e;
   }
 
+  /// Gives back an event removed with [removeEvent] (the journal's Undo): as the web app, it goes at the end
+  /// and then every event is put in time order, those at the same time keeping their order.
+  Future<void> putBack(Event e) {
+    _events.add(e);
+    final order = [for (var i = 0; i < _events.length; i++) (i, _events[i])]
+      ..sort((a, b) => a.$2.at != b.$2.at ? a.$2.at.compareTo(b.$2.at) : a.$1.compareTo(b.$1));
+    _events
+      ..clear()
+      ..addAll([for (final (_, e) in order) e]);
+    notifyListeners();
+    return save();
+  }
+
   /// Forgets the profile and the events. Other saved things (games, community) stay, as in the web app.
   Future<void> reset() async {
     _pickedLang = lang; // the intro that follows stays in the app's language

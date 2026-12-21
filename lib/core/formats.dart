@@ -88,6 +88,16 @@ class Formats {
   /// The local date of [ms] (the browser's dateStyle medium).
   String date(int ms, String lang) => _dateIn(lang, 'd').format(DateTime.fromMillisecondsSinceEpoch(ms));
 
+  /// The short name of the local weekday of [ms] (the browser's weekday: short), such as "Mon".
+  String weekday(int ms, String lang) => _dateIn(lang, 'wd').format(DateTime.fromMillisecondsSinceEpoch(ms));
+
+  /// The short name of the local month of [ms] (the browser's month: short), such as "Oct".
+  String month(int ms, String lang) => _dateIn(lang, 'mo').format(DateTime.fromMillisecondsSinceEpoch(ms));
+
+  /// The local hour and minute of [ms] on a 24-hour clock (the browser's 2-digit hour and minute, h23),
+  /// such as "08:00".
+  String hourMinute(int ms, String lang) => _dateIn(lang, 'hm').format(DateTime.fromMillisecondsSinceEpoch(ms));
+
   _DatePattern _dateIn(String lang, String kind) => (_dates[lang] ?? _dates['en']!)[kind]!;
 
   /// Money to show in a page (base.js money): in right-to-left text, an amount without Arabic
@@ -181,18 +191,21 @@ String _plusOne(String d) {
   return String.fromCharCodes(c);
 }
 
-/// A date pattern of the browser (tools/gen_formats.cjs): ICU letters (d dd M MM MMM y H HH h hh mm a)
-/// and text in single quotes, with the month names and the halves of the day it needs.
+/// A date pattern of the browser (tools/gen_formats.cjs): ICU letters (d dd M MM MMM EEE y H HH h hh mm a)
+/// and text in single quotes, with the month and weekday names and the halves of the day it needs.
 class _DatePattern {
   _DatePattern(Map<dynamic, dynamic> j)
       : _parts = _dateTokens(j['pattern'] as String),
         _months = [for (final m in j['months'] as List? ?? const []) m as String],
+        _weekdays = [for (final w in j['weekdays'] as List? ?? const []) w as String],
         _am = j['am'] as String? ?? '',
         _pm = j['pm'] as String? ?? '';
 
   /// Each part: a field's letters, or null and the text to write.
   final List<(String?, String)> _parts;
-  final List<String> _months;
+
+  /// The months from January; the weekdays from Monday.
+  final List<String> _months, _weekdays;
   final String _am, _pm;
 
   String format(DateTime d) {
@@ -207,6 +220,7 @@ class _DatePattern {
         'M' => '${d.month}',
         'MM' => two(d.month),
         'MMM' => _months[d.month - 1],
+        'EEE' => _weekdays[d.weekday - 1],
         'y' => '${d.year}',
         'H' => '${d.hour}',
         'HH' => two(d.hour),

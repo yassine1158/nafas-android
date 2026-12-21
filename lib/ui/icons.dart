@@ -98,6 +98,10 @@ abstract final class Glyph {
   /// The arrow at the end of a card that opens a page (.mC); it points the other way right to left.
   static const next = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 
+  /// The journal's delete button (base.js BIN).
+  static const bin = '<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" fill="none" '
+      'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   /// A heartbeat: the card to the withdrawal symptoms.
   static const pulse = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 '
       '2.5-6H21"/></svg>';

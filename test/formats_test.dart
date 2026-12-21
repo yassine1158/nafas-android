@@ -45,6 +45,23 @@ void main() {
     expect(dates.keys, hasLength(10));
   });
 
+  test('weekdays, months and hours alone are written as the web app did, in every language', () {
+    for (final lang in dates.keys) {
+      final v = dates[lang] as Map<String, dynamic>;
+      for (final c in v['wd'] as List) {
+        expect(f.weekday(c[0] as int, lang), c[1], reason: '$lang weekday ${c[0]}');
+      }
+      for (final c in v['mo'] as List) {
+        expect(f.month(c[0] as int, lang), c[1], reason: '$lang month ${c[0]}');
+      }
+      for (final c in v['hm'] as List) {
+        expect(f.hourMinute(c[0] as int, lang), c[1], reason: '$lang hourMinute ${c[0]}');
+      }
+      // Every day of the week is among the times checked.
+      expect({for (final c in v['wd'] as List) c[1]}, hasLength(7), reason: lang);
+    }
+  });
+
   test('a few by hand: Arabic keeps Latin digits and its marks, an unknown language is written as English', () {
     final at = DateTime(2026, 12, 16, 10, 17).millisecondsSinceEpoch;
     expect(f.dateTime(at, 'en'), '16 Dec 2026, 10:17');
@@ -56,5 +73,9 @@ void main() {
     expect(f.fmt1(3.15, 'de'), '3,1');
     expect(f.fmtInt(1234, 'xx'), f.fmtInt(1234, 'en'));
     expect(f.date(at, 'xx'), f.date(at, 'en'));
+    final monday = DateTime(2026, 12, 14, 8).millisecondsSinceEpoch;
+    expect([f.weekday(monday, 'en'), f.weekday(monday, 'de'), f.weekday(monday, 'ar')], ['Mon', 'Mo', 'الاثنين']);
+    expect([f.month(monday, 'en'), f.month(monday, 'fr'), f.month(monday, 'aeb')], ['Dec', 'déc.', 'ديسمبر']);
+    expect([f.hourMinute(monday, 'en'), f.hourMinute(at, 'ar'), f.hourMinute(at, 'xx')], ['08:00', '10:17', '10:17']);
   });
 }

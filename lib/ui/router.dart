@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'health.dart';
 import 'money.dart';
+import 'progress.dart';
 import 'scope.dart';
 import 'sub_page.dart';
 import 'today.dart';
@@ -128,6 +129,10 @@ Widget buildPage(String id) => switch (id) {
       'money' => const MoneyPage(),
       'health' => const HealthPage(),
       'symptoms' => const SymptomsPage(),
+      'progress' => const ProgressPage(),
+      'badges' => const BadgesPage(),
+      'triggers' => const TriggersPage(),
+      'journal' => const JournalPage(),
       _ => PlaceholderPage(id: id),
     };
 
