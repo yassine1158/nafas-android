@@ -48,12 +48,24 @@ EdgeInsets gutters(BuildContext context, {double? max}) {
 /// A page: [hero] under the header (a tab's page), then [children] inside the side margins.
 /// It remembers how far it was scrolled when you leave it (see NavModel).
 class NafasPage extends StatefulWidget {
-  const NafasPage(
-      {super.key, required this.id, this.hero, required this.children, this.title, this.titleExtra, this.maxWidth});
+  const NafasPage({
+    super.key,
+    required this.id,
+    this.hero,
+    this.children = const [],
+    this.body,
+    this.title,
+    this.titleExtra,
+    this.maxWidth,
+  });
 
   final String id;
   final Widget? hero;
   final List<Widget> children;
+
+  /// In place of the scrolling [children]: what lays itself out under the bar (a chat, whose box to write in
+  /// stays at the bottom).
+  final Widget? body;
 
   /// A sub-page's title in place of its name: a person's name.
   final String? title;
@@ -112,16 +124,20 @@ class _NafasPageState extends State<NafasPage> {
           c is Bleed ? c : Padding(key: c.key is LocalKey ? ValueKey<Key>(c.key!) : null, padding: g, child: c),
       ],
     );
+    final content = widget.body ?? list;
     return KeyedSubtree(
       key: ValueKey('page-${widget.id}'),
       child: sub
           ? Column(children: [
               _SubBar(title: widget.title ?? context.t(info!.title), extra: widget.titleExtra),
-              Expanded(child: list),
+              Expanded(child: content),
             ])
           : comBar
-              ? Stack(children: [list, PositionedDirectional(top: 0, start: 0, end: 0, child: ComBar(page: widget.id))])
-              : list,
+              ? Stack(children: [
+                  content,
+                  PositionedDirectional(top: 0, start: 0, end: 0, child: ComBar(page: widget.id)),
+                ])
+              : content,
     );
   }
 }

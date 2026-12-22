@@ -103,10 +103,11 @@ Future<ComApp> openCommunity(
   return ComApp(c, d, a, blobs, store);
 }
 
-/// Lets what is under way finish (the fakes answer in microtasks).
+/// Lets what is under way finish: the fakes answer in microtasks, and opening messages waits a zero-length
+/// timer between two people (a frame for the app), which only time passing runs.
 Future<void> comFlush(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
-    await t.pump();
+    await t.pump(Duration.zero);
   }
 }
 

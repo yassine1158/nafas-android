@@ -957,7 +957,7 @@ class FileButton extends StatelessWidget {
       onTap: onTap,
       radius: radius,
       child: CustomPaint(
-        painter: _DashedOutline(color: c.line),
+        painter: DashedOutline(color: c.line),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
@@ -973,16 +973,17 @@ class FileButton extends StatelessWidget {
   }
 }
 
-/// A 1 px dashed line round a box with 14 px corners (border: 1px dashed), 3 px on and 3 off.
-class _DashedOutline extends CustomPainter {
-  const _DashedOutline({required this.color});
+/// A 1 px dashed line round a box with [radius] corners (border: 1px dashed), 3 px on and 3 off.
+class DashedOutline extends CustomPainter {
+  const DashedOutline({required this.color, this.radius = 14});
 
   final Color color;
+  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final outline = Path()
-      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), const Radius.circular(13.5)));
+      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), Radius.circular(radius - .5)));
     final dashes = Path();
     for (final m in outline.computeMetrics()) {
       for (var d = 0.0; d < m.length; d += 6) {
@@ -998,7 +999,7 @@ class _DashedOutline extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedOutline old) => old.color != color;
+  bool shouldRepaint(DashedOutline old) => old.color != color || old.radius != radius;
 }
 
 /// The web app's .link: a quiet underlined button, such as Cancel under a dialog's list.

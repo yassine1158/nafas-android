@@ -107,6 +107,7 @@ void main() {
         String page = 'community',
         String bucket = 'nafas-test.firebasestorage.app',
         Map<String, String> stored = const {},
+        void Function(MemoryDb db)? seed,
         FutureOr<void> Function(BuildContext shell)? then}) async {
       if (dark) t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       t.platformDispatcher.localesTestValue = [_locales[lang]!];
@@ -114,7 +115,11 @@ void main() {
         t.platformDispatcher.clearPlatformBrightnessTestValue();
         t.platformDispatcher.clearLocalesTestValue();
       });
-      await openCommunity(t, lang: lang, db: db, bucket: bucket, stored: stored);
+      final app = await openCommunity(t, lang: lang, db: db, bucket: bucket, stored: stored);
+      if (seed != null) {
+        seed(app.db);
+        await comFlush(t);
+      }
       await comGo(t, page);
       await then?.call(t.element(find.byType(Shell)));
       await comFlush(t);
@@ -123,12 +128,15 @@ void main() {
         // laid its posts out at for the posts it still holds.
         t.view.physicalSize = const Size(720, 1600);
         await t.pump();
-        // The page's own list: the first, round any box that scrolls inside it.
-        final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
-        t.state<ScrollableState>(list).position.jumpTo(0);
-        await t.pump();
-        t.state<ScrollableState>(list).position.jumpTo(y);
-        await t.pump();
+        // The page's own list: the first, round any box that scrolls inside it (a chat has none: its
+        // messages are kept to the bottom).
+        final lists = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        if (lists.evaluate().isNotEmpty) {
+          t.state<ScrollableState>(lists.first).position.jumpTo(0);
+          await t.pump();
+          t.state<ScrollableState>(lists.first).position.jumpTo(y);
+          await t.pump();
+        }
         await snap(t, '$name-${y.toInt()}-$lang${dark ? '-dark' : ''}');
       }
     }
@@ -237,6 +245,29 @@ void main() {
           await t.enterText(find.byKey(const Key('exQ')), 'zzz');
           FocusManager.instance.primaryFocus?.unfocus();
         }));
+
+    // Private messages (shots25.py): the inbox and Sami's chat; Dr Leila's, with one that does not open, and
+    // with no key on her side; a chat with no messages yet, and no messages at all.
+    final read = {'nafas.dmRead': chatReadAt(now)};
+    void chats(MemoryDb db) => seedChats(db, now);
+    void noKey(MemoryDb db) => seedChats(db, now, leilaKey: false);
+    void none(MemoryDb db) => seedChats(db, now, msgs: const []);
+    Future<void> chat(WidgetTester t, String name, String lang, String uid,
+            {bool dark = false, void Function(MemoryDb db)? seed}) =>
+        shot(t, name, lang,
+            dark: dark, page: 'inbox', stored: read, seed: seed ?? chats, then: (shell) => openChat(shell, uid));
+    for (final (lang, dark) in runs) {
+      final tag = '$lang${dark ? ' dark' : ''}';
+      testWidgets('the inbox $tag',
+          (t) => shot(t, 'inbox', lang, dark: dark, page: 'inbox', stored: read, seed: chats));
+      testWidgets('a chat $tag', (t) => chat(t, 'chat', lang, 'u2', dark: dark));
+    }
+    for (final lang in ['en', 'ar']) {
+      testWidgets("a doctor's chat $lang", (t) => chat(t, 'chat-dr', lang, 'u3'));
+      testWidgets('say hello $lang', (t) => chat(t, 'chat-hi', lang, 'u2', seed: none));
+      testWidgets('no messages $lang', (t) => shot(t, 'inbox-none', lang, page: 'inbox', stored: read, seed: none));
+    }
+    testWidgets('a chat, no key on her side', (t) => chat(t, 'chat-nokey', 'en', 'u3', seed: noKey));
   });
 }
 

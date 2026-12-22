@@ -12,7 +12,7 @@ import 'community/activity.dart';
 import 'community/create.dart';
 import 'community/explore.dart';
 import 'community/feed.dart';
-import 'community/people.dart';
+import 'community/messages.dart';
 import 'community/profile.dart';
 import 'health.dart';
 import 'me.dart';
@@ -193,10 +193,12 @@ Widget buildPage(String id) => switch (id) {
       'activity' => const ActivityPage(),
       'user' => const UserPage(mine: true),
       'person' => const UserPage(mine: false),
+      'inbox' => const InboxPage(),
+      'chat' => const ChatPage(),
       _ => PlaceholderPage(id: id),
     };
 
-/// A page still to come: its name and nothing else (a person's for a chat).
+/// A page still to come: its name and nothing else.
 class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({super.key, required this.id});
 
@@ -205,16 +207,7 @@ class PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = pages[id]!;
-    final com = context.com;
-    final who = id == 'chat' ? com.viewChat : null;
-    return NafasPage(
-      id: id,
-      title: who == null ? null : com.nameOf(who),
-      titleExtra:
-          id == 'chat' && who != null ? ComAvatar(uid: who, name: com.nameOf(who), size: 34, fontSize: 14) : null,
-      hero: info.parent == null && !info.bar ? BandHero(title: context.t(info.title)) : null,
-      children: const [],
-    );
+    return NafasPage(id: id, hero: info.parent == null && !info.bar ? BandHero(title: context.t(info.title)) : null);
   }
 }
 
