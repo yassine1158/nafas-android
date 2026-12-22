@@ -71,6 +71,9 @@ const chems = ['ammonia', 'arsenic', 'cadmium', 'formaldehyde', 'acetone', 'co',
 /// Smoking myths and facts: (id, true?). Sources: WHO, NHS.
 const myths = [('light', false), ('stress', false), ('late', false), ('shisha', false), ('secondhand', true), ('craving', false), ('weight', false), ('heal', true), ('ecig', false), ('filter', false), ('few', false), ('taste', true), ('help', true), ('cough', true)];
 const quizLen = 10, quizSec = 15;
+
+/// The games, in the Games page's order (move.js GAMES).
+const games = ['crush', 'chem', 'tf'];
 const triggers = ['coffee', 'meal', 'stress', 'alcohol', 'friends', 'bored', 'driving', 'morning'];
 
 /// The reasons to quit offered as chips (saved as '@health' and so on; base.js PRESETS).

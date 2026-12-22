@@ -216,4 +216,55 @@ void main() {
     await app.addEvent(const Event(id: 'a', type: 'craving', at: 1));
     expect([for (final e in app.events) e.id], ['a']);
   });
+  group('best scores (nafas.games, move.js bests and setBest)', () {
+    Future<(LocalStore, AppStore)> withGames(String? games) async {
+      final s = await storeWith(null);
+      if (games != null) await s.setItem(AppStore.gamesKey, games);
+      return (s, AppStore(s, deviceLangs: const []));
+    }
+
+    test('reads best scores like the web app', () async {
+      expect(AppStore.gamesKey, 'nafas.games');
+      expect((await withGames('{"crush":12,"chem":-1,"tf":"7","x":5}')).$2.bests, {'crush': 12});
+      for (final odd in ['[1,2]', '{bad', 'null', '{"crush":1e400}', '"12"', '12', 'true', '{"chem":true,"tf":null}']) {
+        expect((await withGames(odd)).$2.bests, isEmpty, reason: odd);
+      }
+      expect((await withGames(null)).$2.bests, isEmpty);
+      final all = (await withGames('{"tf":3.5,"chem":0,"crush":2}')).$2.bests;
+      expect(all, {'crush': 2, 'chem': 0, 'tf': 3.5});
+      expect(all.keys, ['crush', 'chem', 'tf'], reason: 'in the games\' order');
+    });
+
+    test('setBest only raises, and keeps the others', () async {
+      final (s, app) = await withGames('{"crush":12}');
+      await app.setBest('chem', 7);
+      expect(s.getItem(AppStore.gamesKey), '{"crush":12,"chem":7}');
+      for (final low in [5, 12]) {
+        await app.setBest('crush', low);
+        expect(s.getItem(AppStore.gamesKey), '{"crush":12,"chem":7}');
+      }
+      await app.setBest('crush', 13);
+      expect(s.getItem(AppStore.gamesKey), '{"crush":13,"chem":7}');
+      expect(app.bests, {'crush': 13, 'chem': 7});
+
+      // What the old app left that is not a count goes when a best is written (setBest writes bests()).
+      final (s2, app2) = await withGames('{"x":1,"chem":"9","tf":4}');
+      await app2.setBest('chem', 2);
+      expect(s2.getItem(AppStore.gamesKey), '{"tf":4,"chem":2}');
+      final (s3, app3) = await withGames('{bad');
+      await app3.setBest('tf', 0);
+      expect(s3.getItem(AppStore.gamesKey), '{"tf":0}');
+      expect(s3.getItem('nafas.v1'), isNull, reason: 'the state is not touched');
+    });
+
+    test('setBest notifies', () async {
+      final (_, app) = await withGames(null);
+      var n = 0;
+      app.addListener(() => n++);
+      await app.setBest('crush', 3);
+      expect(n, 1);
+      await app.setBest('crush', 2);
+      expect(n, 1, reason: 'nothing written, nothing to tell');
+    });
+  });
 }

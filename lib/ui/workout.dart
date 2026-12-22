@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../core/rig.dart';
 import 'icons.dart';
+import 'layer.dart';
 import 'live.dart';
 import 'rig_painter.dart';
 import 'router.dart';
@@ -23,20 +24,8 @@ import 'widgets.dart';
 /// The seconds to get ready before the first move (READY).
 const _ready = 3.0;
 
-// The layer's colours (css/move.css with css/theme.css).
-const _bg = Color(0xFF0B1D55);
-const _white = Color(0xFFFFFFFF);
-const _soft = Color(0xFFC3D1F5);
-const _words = Color(0xFFD3DEFA);
-const _faint = Color(0xFF9FB3E4);
-const _mint = Color(0xFF9FE4FF);
-
 /// What to do in each four seconds of box breathing (renderWorkTime).
 const _boxPhases = ['sos.in', 'sos.hold', 'sos.out', 'sos.hold'];
-
-/// The layer is dark whatever the app's theme (.ovl color-scheme: dark): its buttons take the dark
-/// theme's colours.
-final _layerTheme = nafasTheme(Brightness.dark);
 
 /// [sec] seconds as whole minutes, at least one (move.js fmtMin).
 String fmtMinutes(BuildContext context, int sec) =>
@@ -172,72 +161,31 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final width = media.size.width;
-    final g = math.max(16.0, width * .05);
-    double side(double inset) => math.max(g, inset);
-    final inner = math.min(width, 560.0) - side(media.padding.left) - side(media.padding.right);
+    final inner = LayerFrame.inner(context);
     final title = context.t('r.${widget.routine}');
     final done = _done;
-
-    // .sosTop: the routine and its minutes, the × at the end.
-    final head = Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
-          Semantics(
-            header: true,
-            child: BalancedText(title,
-                key: const Key('wkT'),
-                textAlign: TextAlign.start,
-                style: display(context, (width * .08).clamp(32, 44), weight: FontWeight.w700, color: _white)),
-          ),
-          Text(fmtMinutes(context, routineSec(widget.routine)),
-              key: const Key('wkSub'), style: text(context, 16, color: _soft)),
-        ]),
+    // At the bottom, the actions' own padding clears the navigation bar (.wkAct's negative margin),
+    // while the done panel keeps clear of it.
+    return LayerFrame(
+      label: title,
+      head: LayerHead(
+        title: title,
+        sub: fmtMinutes(context, routineSec(widget.routine)),
+        titleKey: const Key('wkT'),
+        subKey: const Key('wkSub'),
+        closeKey: const Key('wkClose'),
       ),
-      CloseRing(key: const Key('wkClose'), label: context.t('sos.close'), onTap: () => Navigator.maybePop(context)),
-    ]);
-
-    // .ovIn: under the status bar; at the bottom, the actions' own padding clears the navigation bar
-    // (.wkAct's negative margin), while the done panel keeps clear of it.
-    final top = 16 + media.padding.top;
-    final bottom = done == null ? 20.0 : 20 + media.padding.bottom;
-    return Theme(
-      data: _layerTheme,
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
-        label: title,
-        child: Material(
-          color: _bg,
-          child: LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(side(media.padding.left), top, side(media.padding.right), bottom),
-                    child: FillColumn(
-                      minHeight: box.maxHeight - top - bottom,
-                      gap: 14,
-                      centerLast: done != null,
-                      children: [
-                        head,
-                        if (done == null) ...[
-                          _dots(),
-                          _stage(context, inner, media.size.height),
-                          _actions(context, media),
-                        ] else
-                          // .wkDone: in the middle of what is left (margin: auto 0).
-                          Center(child: _donePanel(context, width, inner, done)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      room: done == null ? LayerRoom.beforeLast : LayerRoom.aroundLast,
+      clearBottom: done != null,
+      children: [
+        if (done == null) ...[
+          _dots(),
+          _stage(context, inner, media.size.height),
+          _actions(context, media),
+        ] else
+          // .wkDone: in the middle of what is left (margin: auto 0).
+          Center(child: _donePanel(context, width, inner, done)),
+      ],
     );
   }
 
@@ -249,7 +197,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
               width: 22,
               height: 5,
               decoration: BoxDecoration(
-                color: k < _i ? _mint : (k == _i ? _white : const Color.fromRGBO(255, 255, 255, .16)),
+                color: k < _i ? layerMint : (k == _i ? layerWhite : const Color.fromRGBO(255, 255, 255, .16)),
                 borderRadius: const BorderRadius.all(Radius.circular(5)),
               ),
             ),
@@ -282,7 +230,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                 child: BalancedText(ready ? context.t('w.ready') : name,
                     key: const Key('wkName'),
                     textAlign: TextAlign.start,
-                    style: display(context, (width * .058).clamp(21, 27), color: _white, height: 1.25)),
+                    style: display(context, (width * .058).clamp(21, 27), color: layerWhite, height: 1.25)),
               ),
             ),
             ExcludeSemantics(
@@ -290,7 +238,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                   key: const Key('wkSec'),
                   textDirection: TextDirection.ltr,
                   style: display(context, (width * .1).clamp(34, 46),
-                          weight: FontWeight.w700, color: _white, tracking: 0, height: 1, rtlHeight: 1)
+                          weight: FontWeight.w700, color: layerWhite, tracking: 0, height: 1, rtlHeight: 1)
                       .copyWith(fontFeatures: tabular)),
             ),
           ]),
@@ -304,17 +252,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
               key: const Key('wkPh'),
               textAlign: TextAlign.center,
               style: display(context, 18,
-                  color: _mint, tracking: 0, height: displayNormal(18), rtlHeight: displayNormalArabic(18))),
+                  color: layerMint, tracking: 0, height: displayNormal(18), rtlHeight: displayNormalArabic(18))),
         ),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 26 * 16),
         child: Text(ready ? context.t('w.next', {'name': name}) : context.t('ex.$_move.t'),
-            key: const Key('wkTx'), textAlign: TextAlign.center, style: text(context, 16, color: _words)),
+            key: const Key('wkTx'), textAlign: TextAlign.center, style: text(context, 16, color: layerWords)),
       ),
       if (next.isEmpty)
         const SizedBox(key: Key('wkNext'))
       else
-        Text(next, key: const Key('wkNext'), textAlign: TextAlign.center, style: text(context, 15, color: _faint)),
+        Text(next, key: const Key('wkNext'), textAlign: TextAlign.center, style: text(context, 15, color: layerFaint)),
     ]);
   }
 
@@ -325,7 +273,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x000B1D55), _bg],
+              colors: [Color(0x000B1D55), layerBg],
               stops: [0, .3],
             ),
           ),
@@ -367,21 +315,21 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
             height: 84,
             alignment: Alignment.center,
             decoration: const BoxDecoration(shape: BoxShape.circle, color: Color.fromRGBO(159, 228, 255, .14)),
-            child: const Svg(Glyph.win, size: 44, color: _mint),
+            child: const Svg(Glyph.win, size: 44, color: layerMint),
           ),
         ),
         Semantics(
           header: true,
           liveRegion: true,
           child: BalancedText(context.t('w.done'),
-              style: display(context, (width * .07).clamp(26, 34), color: _white)),
+              style: display(context, (width * .07).clamp(26, 34), color: layerWhite)),
         ),
-        Text(context.t('w.doneSub'), textAlign: TextAlign.center, style: text(context, 16, color: _soft)),
+        Text(context.t('w.doneSub'), textAlign: TextAlign.center, style: text(context, 16, color: layerSoft)),
         Text(context.t('move.count', {'n': context.fmtInt(count)}),
             key: const Key('wkCount'),
             textAlign: TextAlign.center,
             style: display(context, 15,
-                color: _soft, tracking: 0, height: displayNormal(15), rtlHeight: displayNormalArabic(15))),
+                color: layerSoft, tracking: 0, height: displayNormal(15), rtlHeight: displayNormalArabic(15))),
         ConstrainedBox(
           constraints: BoxConstraints(minWidth: inner * .6),
           child: NButton(
@@ -478,7 +426,7 @@ class _Figure extends StatelessWidget {
                       widthFactor: done.clamp(0, 1),
                       child: const DecoratedBox(
                         decoration: BoxDecoration(
-                          color: _mint,
+                          color: layerMint,
                           borderRadius: BorderRadius.all(Radius.circular(6)),
                         ),
                       ),

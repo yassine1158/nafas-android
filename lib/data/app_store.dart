@@ -21,6 +21,9 @@ class AppStore extends ChangeNotifier {
 
   static const key = 'nafas.v1';
 
+  /// The games' best scores, kept apart from the state (move.js BEST).
+  static const gamesKey = 'nafas.games';
+
   final LocalStore _store;
   final List<String> _deviceLangs;
   final int Function()? _clock;
@@ -39,6 +42,38 @@ class AppStore extends ChangeNotifier {
 
   /// How many workouts were done (move.js moves).
   int get workouts => _events.where((e) => e.type == 'move').length;
+
+  /// The best score of each game (move.js bests): only the games', and only counts (finite numbers from
+  /// 0); anything else saved, or what cannot be read, is no best.
+  Map<String, num> get bests {
+    Object? raw;
+    try {
+      raw = jsonDecode(_store.getItem(gamesKey) ?? 'null');
+    } on FormatException {
+      raw = null;
+    }
+    return {
+      if (raw is Map)
+        for (final g in games)
+          if (raw[g] case final num n when n.isFinite && n >= 0) g: n,
+    };
+  }
+
+  /// Keeps [score] as the best of [game] when it beats the one saved (move.js setBest); the other bests
+  /// are written back with it.
+  Future<void> setBest(String game, num score) async {
+    final b = bests;
+    final old = b[game];
+    if (old != null && old >= score) return;
+    b[game] = score;
+    final write = _store.setItem(gamesKey, jsonEncode(b));
+    notifyListeners();
+    try {
+      await write;
+    } on FileSystemException catch (e) {
+      debugPrint('Nafas could not save: $e');
+    }
+  }
 
   /// The language chosen in the settings (or on the intro), else the phone's.
   String get lang => _profile?.lang ?? _pickedLang ?? detectLang(_deviceLangs);

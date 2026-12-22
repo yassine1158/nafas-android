@@ -183,6 +183,25 @@ abstract final class Glyph {
         '15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3 6 14M14 6l1.3-1.3"/></svg>',
   };
 
+  /// The games (move.js G_IC): save your lungs, what's in a cigarette, true or false.
+  static const games = {
+    'crush': '<svg viewBox="0 0 20 20" $_trig><path d="M3 13.5h10.5v2.5H3z"/><path d="M13.5 13.5H17v2.5h-3.5"/><path '
+        'd="M5 10.5c0-2 2-2 2-4s-1.5-2.5-1.5-4M9 10.5c0-2 2-2 2-4"/></svg>',
+    'chem': '<svg viewBox="0 0 20 20" $_trig><path d="M7.5 2.5h5M8.5 2.5v5.2L3.8 15a1.6 1.6 0 0 0 1.4 2.5h9.6a1.6 '
+        '1.6 0 0 0 1.4-2.5l-4.7-7.3V2.5"/><path d="M5.8 12h8.4"/></svg>',
+    'tf': '<svg viewBox="0 0 20 20" $_trig><path d="M3 6.5l2 2 3.5-4M11.5 4.5l5 5M16.5 4.5l-5 5"/><path '
+        'd="M3 13.5h14M3 16.5h9"/></svg>',
+  };
+
+  /// A quiz's streak of right answers (games.js FLAME).
+  static const flame = '<svg viewBox="0 0 20 20"><path fill="currentColor" d="M10.6 1.5c.4 2.6-1 4-2.3 5.4C7 8.3 5.5 '
+      '9.9 5.5 12.4a4.5 4.5 0 0 0 9 0c0-1.7-.7-3-1.5-4-.1 1.2-.7 2.1-1.6 2.4.6-2.9-.1-6.6-.8-9.3z"/></svg>';
+
+  /// A quiz question's time (games.js CLOCK).
+  static const clock = '<svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6.5" fill="none" stroke="currentColor" '
+      'stroke-width="1.8"/><path d="M10 7.5V11l2.2 1.6M8 2.5h4" fill="none" stroke="currentColor" stroke-width="1.8" '
+      'stroke-linecap="round"/></svg>';
+
   /// The games corner's link: a game pad.
   static const gamepad = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
       'stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path '
