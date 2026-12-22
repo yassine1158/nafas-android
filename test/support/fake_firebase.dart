@@ -23,18 +23,61 @@ class _Listen<T> {
   final void Function(T) onData;
   final void Function(Object) onError;
   var active = true;
+
+  /// Heard only copies "from the cache" so far (see [MemoryDb.holdServer]).
+  var held = false;
 }
 
 /// Firestore as one map of path → doc (a JSON copy). Listeners hear about every write, a moment later, as
 /// Firestore's do; [cacheFirst] makes each new listen hear a copy "from the cache" before the server's.
 class MemoryDb implements RawDb {
   final _docs = <String, Map<String, Object?>>{};
-  final _refusedWrites = <String>{}, _refusedReads = <String>{};
+  final _refusedWrites = <String>{}, _refusedReads = <String>{}, _refusedOnce = <String>{}, _cachedGets = <String>{};
   final _docListens = <String, List<_Listen<RawDoc>>>{};
   final _queryListens = <(RawQuery, _Listen<RawList>)>[];
 
   /// Each new listen first gives a copy from the cache (fromCache: true), then the server's.
   bool cacheFirst = false;
+
+  /// As if offline: new listens hear only copies from the cache until [release].
+  bool holdServer = false;
+
+  /// Every write that went through, in order: (path, data or null for a delete).
+  final writes = <(String, Map<String, Object?>?)>[];
+
+  /// The server answers: listens held by [holdServer] hear its copy.
+  void release() {
+    holdServer = false;
+    for (final MapEntry(key: path, value: ls) in _docListens.entries) {
+      for (final l in [...ls]) {
+        if (!l.held) continue;
+        l.held = false;
+        final d = _doc(path);
+        _later(() {
+          if (l.active) l.onData(d);
+        });
+      }
+    }
+    for (final (q, l) in [..._queryListens]) {
+      if (!l.held) continue;
+      l.held = false;
+      final docs = _run(q);
+      _later(() {
+        if (l.active) l.onData(RawList(docs));
+      });
+    }
+  }
+
+  /// How many listens are open.
+  int get listening => _docListens.values.fold(0, (n, l) => n + l.length) + _queryListens.length;
+
+  /// The next write under [pathPrefix] fails as the rules would refuse it.
+  void refuseOnce(String pathPrefix) => _refusedOnce.add(pathPrefix);
+
+  /// Gets under [pathPrefix] answer from an empty cache (no doc, fromCache: true), as offline.
+  void cacheGets(String pathPrefix) => _cachedGets.add(pathPrefix);
+
+  void serverGets() => _cachedGets.clear();
 
   /// Writes under [pathPrefix] fail as the rules would refuse them.
   void refuse(String pathPrefix) => _refusedWrites.add(pathPrefix);
@@ -62,7 +105,8 @@ class MemoryDb implements RawDb {
 
   bool _under(Set<String> prefixes, String path) => prefixes.any(path.startsWith);
 
-  void _write(String path, Map<String, Object?>? v) {
+  void _write(String path, Map<String, Object?>? v, {bool log = false}) {
+    if (log) writes.add((path, _jsonCopy(v)));
     final before = jsonEncode(_docs[path]);
     if (v == null) {
       _docs.remove(path);
@@ -97,7 +141,7 @@ class MemoryDb implements RawDb {
 
   void _tellDoc(String path) {
     for (final l in [...?_docListens[path]]) {
-      final d = _doc(path);
+      final d = _doc(path, fromCache: l.held);
       _later(() {
         if (l.active) l.onData(d);
       });
@@ -109,7 +153,7 @@ class MemoryDb implements RawDb {
       if (q.collection != collection) continue;
       final docs = _run(q);
       _later(() {
-        if (l.active) l.onData(RawList(docs, changes: changes));
+        if (l.active) l.onData(RawList(docs, fromCache: l.held, changes: changes));
       });
     }
   }
@@ -122,34 +166,44 @@ class MemoryDb implements RawDb {
 
   Never _refused() => throw const BackendError('permission-denied');
 
+  void _mayWrite(String path) {
+    if (_under(_refusedWrites, path)) _refused();
+    final once = _refusedOnce.where(path.startsWith).firstOrNull;
+    if (once != null) {
+      _refusedOnce.remove(once);
+      _refused();
+    }
+  }
+
   @override
   Future<RawDoc> get(String path) async {
     if (_under(_refusedReads, path)) _refused();
+    if (_under(_cachedGets, path)) return RawDoc(_idOf(path), null, fromCache: true);
     return _doc(path);
   }
 
   @override
   Future<void> set(String path, Map<String, Object?> v) async {
-    if (_under(_refusedWrites, path)) _refused();
-    _write(path, _jsonCopy(v));
+    _mayWrite(path);
+    _write(path, _jsonCopy(v), log: true);
   }
 
   @override
   Future<void> delete(String path) async {
-    if (_under(_refusedWrites, path)) _refused();
-    _write(path, null);
+    _mayWrite(path);
+    _write(path, null, log: true);
   }
 
   @override
   StreamSubscription<void> listenDoc(String path, void Function(RawDoc) onData, void Function(Object) onError) {
-    final l = _Listen<RawDoc>(onData, onError);
+    final l = _Listen<RawDoc>(onData, onError)..held = holdServer;
     final refused = _under(_refusedReads, path);
     if (!refused) (_docListens[path] ??= []).add(l);
     _later(() {
       if (!l.active) return;
       if (refused) return l.onError(const BackendError('permission-denied'));
-      if (cacheFirst) l.onData(_doc(path, fromCache: true));
-      if (l.active) l.onData(_doc(path));
+      if (cacheFirst || l.held) l.onData(_doc(path, fromCache: true));
+      if (l.active && !l.held) l.onData(_doc(path));
     });
     return _subscription(() {
       l.active = false;
@@ -166,7 +220,7 @@ class MemoryDb implements RawDb {
 
   @override
   StreamSubscription<void> listenQuery(RawQuery q, void Function(RawList) onData, void Function(Object) onError) {
-    final l = _Listen<RawList>(onData, onError);
+    final l = _Listen<RawList>(onData, onError)..held = holdServer;
     final refused = _under(_refusedReads, '${q.collection}/');
     final entry = (q, l);
     if (!refused) _queryListens.add(entry);
@@ -174,8 +228,8 @@ class MemoryDb implements RawDb {
       if (!l.active) return;
       if (refused) return l.onError(const BackendError('permission-denied'));
       final docs = _run(q);
-      if (cacheFirst) l.onData(RawList(docs, fromCache: true, changes: docs.length));
-      if (l.active) l.onData(RawList(_run(q), changes: cacheFirst ? 0 : docs.length));
+      if (cacheFirst || l.held) l.onData(RawList(docs, fromCache: true, changes: docs.length));
+      if (l.active && !l.held) l.onData(RawList(_run(q), changes: cacheFirst ? 0 : docs.length));
     });
     return _subscription(() {
       l.active = false;
@@ -192,6 +246,9 @@ class FakeAuth implements AuthApi {
 
   /// The reset emails asked for: (email, language).
   final resets = <(String, String?)>[];
+
+  /// When set, asking for a reset email fails with this code.
+  String? resetError;
 
   /// Signed in on an earlier visit.
   void signedIn(String uid, {String email = 'me@nafas.test'}) {
@@ -236,6 +293,8 @@ class FakeAuth implements AuthApi {
   @override
   Future<void> sendReset(String email, String? lang) async {
     if (!email.contains('@')) throw const BackendError('auth/invalid-email');
+    final e = resetError;
+    if (e != null) throw BackendError(e);
     resets.add((email, lang));
   }
 
