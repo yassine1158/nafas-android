@@ -1,5 +1,6 @@
 // The Move tab (section[data-view=move], js/features/move.js renderMove, css/move.css): the photo hero
-// with the count of workouts, the four routine cards and the big link to the games.
+// with the count of workouts, the four routine cards and the big link to the games; and the Games page
+// (section[data-view=games]) with a card for each game.
 import 'dart:io';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -12,6 +13,7 @@ import 'package:nafas/data/app_store.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/game.dart';
 import 'package:nafas/ui/move.dart';
 import 'package:nafas/ui/scope.dart';
 import 'package:nafas/ui/shell.dart';
@@ -46,8 +48,8 @@ void main() {
     {'id': 'c1', 'type': 'craving', 'at': now - 2 * hour},
   ];
 
-  /// The app on a 360 x 800 phone, on the Move tab.
-  Future<AppStore> start(WidgetTester t) async {
+  /// The app on a 360 x 800 phone, on the Move tab, with the best scores [games] saved.
+  Future<AppStore> start(WidgetTester t, {String? games}) async {
     t.view.devicePixelRatio = 2;
     t.view.physicalSize = const Size(720, 1600);
     t.view.padding = const FakeViewPadding(top: 56, bottom: 48);
@@ -60,6 +62,7 @@ void main() {
     final (store, photos) = (await t.runAsync(() async {
       final s = await LocalStore.open(dir);
       await s.setItem('nafas.v1', state('started', eventList: events));
+      if (games != null) await s.setItem(AppStore.gamesKey, games);
       return (s, await PhotoStore.open(dir, s));
     }))!;
     await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, clock: () => now));
@@ -150,5 +153,84 @@ void main() {
     expect(find.byType(WorkoutScreen), findsNothing);
     await reveal(t, key('mvCount'), by: -300);
     expect(textOf(t, 'mvCount'), en('move.count', {'n': '3'}));
+  });
+
+  group('Games page', () {
+    /// The Games page, from the Move tab's big link.
+    Future<AppStore> gamesPage(WidgetTester t, {String? saved}) async {
+      final store = await start(t, games: saved);
+      await tapCard(t, 'gamesLink');
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.byType(GamesPage), findsOneWidget);
+      return store;
+    }
+
+    Future<void> open(WidgetTester t, String k) async {
+      await t.scrollUntilVisible(key(k), 300,
+          scrollable: find.descendant(of: find.byType(GamesPage), matching: find.byType(Scrollable)).first);
+      await t.pump();
+      await t.tap(key(k));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    Future<void> close(WidgetTester t, String k) async {
+      await t.tap(key(k));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byType(GameScreen), findsNothing);
+    }
+
+    Finder chipOn(String game) => find.descendant(of: key('game-$game'), matching: key('cvChip'));
+
+    testWidgets('shows the three games, with a best only where there is one', (t) async {
+      await gamesPage(t, saved: '{"crush":12}');
+      expect(find.text(en('move.gamesSub')), findsOneWidget);
+      final tops = [for (final g in games) t.getRect(key('game-$g')).top];
+      expect(games, ['crush', 'chem', 'tf']);
+      expect(tops, orderedEquals([...tops]..sort()), reason: 'one under the other, in order');
+      for (final g in games) {
+        final card = key('game-$g');
+        expect(find.descendant(of: card, matching: find.text(en('g.$g'))), findsOneWidget);
+        expect(find.descendant(of: card, matching: find.text(en('g.$g.d'))), findsOneWidget);
+        expect(find.descendant(of: card, matching: find.text(en('g.play'))), findsOneWidget);
+      }
+      expect(find.descendant(of: chipOn('crush'), matching: find.text(en('g.best', {'n': '12'}))), findsOneWidget);
+      expect(chipOn('chem'), findsNothing);
+      expect(chipOn('tf'), findsNothing);
+    });
+
+    testWidgets('a game card opens its game', (t) async {
+      await gamesPage(t);
+      for (final g in games) {
+        await open(t, 'game-$g');
+        expect(t.widget<GameScreen>(find.byType(GameScreen)).game, g);
+        await close(t, 'gmClose');
+      }
+    });
+
+    testWidgets('a new best shows on its card after the game', (t) async {
+      final store = await gamesPage(t);
+      expect(chipOn('chem'), findsNothing);
+      await open(t, 'game-chem');
+      bool isOption(Widget w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('opt-');
+      final option = find.byWidgetPredicate(isOption);
+      for (var i = 0; i < quizLen; i++) {
+        await t.tap(option.first);
+        await t.pump();
+        await t.ensureVisible(key('gmNext'));
+        await t.pump();
+        await t.tap(key('gmNext'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 300));
+      }
+      await t.ensureVisible(key('gmEndClose'));
+      await t.pump();
+      await close(t, 'gmEndClose');
+      final best = store.bests['chem'];
+      expect(best, isNotNull, reason: 'a finished round always leaves a best');
+      expect(find.descendant(of: chipOn('chem'), matching: find.text(en('g.best', {'n': '$best'}))), findsOneWidget);
+      expect(chipOn('crush'), findsNothing);
+    });
   });
 }

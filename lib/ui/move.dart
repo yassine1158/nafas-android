@@ -1,5 +1,6 @@
 /// The Move tab (section[data-view=move], js/features/move.js renderMove): the photo of a run under the
-/// band with the count of workouts done, the four short routines and the way to the games.
+/// band with the count of workouts done, the four short routines and the way to the games; and the Games
+/// page (section[data-view=games]) with a card for each game.
 library;
 
 import 'dart:math' as math;
@@ -8,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../core/rig.dart';
+import 'game.dart';
+import 'game_art.dart';
 import 'icons.dart';
 import 'rig_painter.dart';
 import 'scope.dart';
@@ -81,6 +84,43 @@ class MovePage extends StatelessWidget {
           big: true,
           onTap: () => scope.nav.go('games'),
         ),
+      ),
+    ]);
+  }
+}
+
+/// The Games page (#gameCards): what the games are for, then a card for each game, with its best score
+/// when there is one; a card opens its game.
+class GamesPage extends StatelessWidget {
+  const GamesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = NafasScope.of(context);
+    final c = NafasColors.of(context);
+    final best = scope.store.bests;
+    return NafasPage(id: 'games', children: [
+      // .body (padding-top: 20px), its parts 14 apart.
+      Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: Text(context.t('move.gamesSub'), style: text(context, 16, color: c.muted)),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: CardGrid(key: const Key('gameCards'), wide: 3, children: [
+          for (final g in games)
+            CoverCard(
+              key: Key('game-$g'),
+              icon: Glyph.games[g]!,
+              chip: switch (best[g]) { final n? => context.t('g.best', {'n': context.fmtInt(n)}), _ => null },
+              art: gameArt(g),
+              title: context.t('g.$g'),
+              text: context.t('g.$g.d'),
+              go: context.t('g.play'),
+              game: true,
+              onTap: () => openGame(context, g),
+            ),
+        ]),
       ),
     ]);
   }

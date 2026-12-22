@@ -147,6 +147,7 @@ Widget buildPage(String id) => switch (id) {
       'reasons' => const ReasonsPage(),
       'photos' => const PhotosPage(),
       'move' => const MovePage(),
+      'games' => const GamesPage(),
       _ => PlaceholderPage(id: id),
     };
 
