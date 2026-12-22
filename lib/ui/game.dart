@@ -280,18 +280,26 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
         ),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [
-      // .qTop
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 10, children: [
-        Text(isolate(context, '${context.fmtInt(q.index + 1)} / ${context.fmtInt(q.deck.length)}'),
-            key: const Key('qNum'), style: ink),
-        if (q.streak >= 2)
-          Row(key: const Key('qStreakRow'), mainAxisSize: MainAxisSize.min, spacing: 5, children: [
-            const Svg(Glyph.flame, size: 17, color: _gold),
-            Text(context.t('g.streak', {'n': context.fmtInt(q.streak)}),
-                key: const Key('qStreak'), style: ink.copyWith(color: _gold)),
+      // .qTop: one line spaced out, as the web's; with a big font what does not fit goes to the next line
+      // whole, rather than squeezed until its words break.
+      Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 4,
+          children: [
+            Text(isolate(context, '${context.fmtInt(q.index + 1)} / ${context.fmtInt(q.deck.length)}'),
+                key: const Key('qNum'), style: ink),
+            if (q.streak >= 2)
+              Row(key: const Key('qStreakRow'), mainAxisSize: MainAxisSize.min, spacing: 5, children: [
+                const Svg(Glyph.flame, size: 17, color: _gold),
+                Flexible(
+                  child: Text(context.t('g.streak', {'n': context.fmtInt(q.streak)}),
+                      key: const Key('qStreak'), style: ink.copyWith(color: _gold)),
+                ),
+              ]),
+            Text(context.t('g.score', {'n': context.fmtInt(q.score)}), key: const Key('qScore'), style: ink),
           ]),
-        Text(context.t('g.score', {'n': context.fmtInt(q.score)}), key: const Key('qScore'), style: ink),
-      ]),
       // .qDots
       ExcludeSemantics(
         child: Row(spacing: 5, children: [
@@ -560,7 +568,9 @@ class _Option extends StatelessWidget {
                           rtlHeight: displayNormalArabic(15))),
                 ),
               ),
-            if (big) name else Expanded(child: name),
+            // True or False is one word: when it and its tick do not fit (a long word, a big font) it shrinks
+            // to fit, whole, rather than break in two.
+            if (big) Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: name)) else Expanded(child: name),
             if (mark == _Mark.right) const Svg(Glyph.check, size: 22, color: _optInk),
           ]),
         ),
@@ -848,7 +858,7 @@ class _CrushStageState extends State<CrushStage> with SingleTickerProviderStateM
   Widget _hudRow(BuildContext context) {
     final (score, level, hearts) = _hud;
     final coral = NafasColors.of(context).coral;
-    Widget pill(Widget child, {double side = 14, double least = 0}) => ClipRRect(
+    Widget pill(Widget child, {double side = 14, double least = 0, bool shrink = false}) => ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(999)),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
@@ -865,7 +875,7 @@ class _CrushStageState extends State<CrushStage> with SingleTickerProviderStateM
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 4,
-                  children: [child]),
+                  children: [if (shrink) Flexible(child: child) else child]),
             ),
           ),
         );
@@ -882,9 +892,18 @@ class _CrushStageState extends State<CrushStage> with SingleTickerProviderStateM
                     .copyWith(fontFeatures: tabular)),
             least: 56,
           ),
-          pill(Text(context.t('g.level', {'n': context.fmtInt(level)}),
-              key: const Key('hLv'),
-              style: display(context, 15, color: layerMint, tracking: 0, height: displayNormal(15)))),
+          // With a big font the level gives way and its words shrink to fit.
+          Flexible(
+            child: pill(
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(context.t('g.level', {'n': context.fmtInt(level)}),
+                    key: const Key('hLv'),
+                    style: display(context, 15, color: layerMint, tracking: 0, height: displayNormal(15))),
+              ),
+              shrink: true,
+            ),
+          ),
           pill(
             Row(key: const Key('hts'), mainAxisSize: MainAxisSize.min, spacing: 4, children: [
               for (var k = 0; k < 3; k++)

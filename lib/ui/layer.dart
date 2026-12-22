@@ -69,6 +69,7 @@ class LayerHead extends StatelessWidget {
             child: BalancedText(title,
                 key: titleKey,
                 textAlign: TextAlign.start,
+                wholeWords: true,
                 style: display(context, (width * .08).clamp(32, 44), weight: FontWeight.w700, color: layerWhite)),
           ),
           Text(sub, key: subKey, style: text(context, 16, color: layerSoft)),

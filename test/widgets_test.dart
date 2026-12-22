@@ -377,6 +377,54 @@ void main() {
     });
   });
 
+  group('EvenRow', () {
+    /// Three columns, the middle one as tall as [middle]'s lines; the row in a 300 wide box.
+    Widget row(ValueNotifier<int> middle) => Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 300,
+              child: EvenRow(children: [
+                const SizedBox(key: Key('a'), height: 40),
+                ValueListenableBuilder<int>(
+                  valueListenable: middle,
+                  builder: (_, lines, _) => Column(key: const Key('b'), children: [
+                    for (var i = 0; i < lines; i++) const SizedBox(height: 30),
+                  ]),
+                ),
+                const SizedBox(key: Key('c'), height: 20),
+              ]),
+            ),
+          ),
+        );
+
+    testWidgets('gives every child the same width and the height of the tallest', (t) async {
+      final middle = ValueNotifier(2);
+      addTearDown(middle.dispose);
+      await t.pumpWidget(row(middle));
+      expect(t.getSize(find.byType(EvenRow)), const Size(300, 60));
+      for (final k in ['a', 'b', 'c']) {
+        expect(t.getSize(find.byKey(Key(k))).height, 60, reason: '$k as tall as the tallest');
+      }
+      expect([for (final k in ['a', 'b', 'c']) t.getRect(find.byKey(Key(k))).left], [0, 100, 200]);
+    });
+
+    testWidgets('measures again when a child grows (a new language, a bigger font)', (t) async {
+      final middle = ValueNotifier(2);
+      addTearDown(middle.dispose);
+      await t.pumpWidget(row(middle));
+      middle.value = 4;
+      await t.pump();
+      expect(t.takeException(), isNull, reason: 'the taller child is not cut');
+      expect(t.getSize(find.byType(EvenRow)).height, 120);
+      expect(t.getSize(find.byKey(const Key('a'))).height, 120, reason: 'the others follow it');
+      middle.value = 1;
+      await t.pump();
+      expect(t.getSize(find.byType(EvenRow)).height, 40, reason: 'and shrinks back');
+    });
+  });
+
   group('BalancedText', () {
     const style = TextStyle(fontFamily: 'Figtree', fontSize: 20);
     final shown = find.descendant(of: find.byType(BalancedText), matching: find.byType(RichText));
@@ -409,6 +457,24 @@ void main() {
       expect(w, hasLength(2), reason: 'as many lines as without balancing');
       expect((w[0] - w[1]).abs(), lessThan(60));
       expect(tester.getCenter(shown).dx, closeTo(400, .5), reason: 'centred in the 800 px screen');
+    });
+
+    testWidgets('wholeWords: a word wider than the box gets a smaller font, to fit, down to 60 %', (tester) async {
+      const word = 'Schulterkreisen';
+      Future<double> font(double width) async {
+        await tester.pumpWidget(_host(SizedBox(
+            width: width,
+            child: const BalancedText('Die $word', style: style, textAlign: TextAlign.start, wholeWords: true))));
+        return tester.renderObject<RenderParagraph>(shown).text.style!.fontSize!;
+      }
+
+      final one = TextPainter(text: const TextSpan(text: word, style: style), textDirection: TextDirection.ltr)
+        ..layout();
+      addTearDown(one.dispose);
+      expect(await font(one.width + 10), 20, reason: 'it fits: the font stays');
+      expect(await font(one.width * .8), closeTo(20 * .8, .5));
+      expect(lineTexts(tester), ['Die', word], reason: 'the word whole on its line');
+      expect(await font(one.width * .3), 12, reason: '60 % at the least');
     });
 
     testWidgets('leaves one line alone, and keeps to its widest', (tester) async {

@@ -752,7 +752,12 @@ List<int> _scoreLines(List<({double end, double next})> breaks, double total, do
 
 class BalancedText extends StatelessWidget {
   const BalancedText(this.data,
-      {super.key, required this.style, this.textAlign = TextAlign.center, this.maxWidth, this.shrinkWrap = false});
+      {super.key,
+      required this.style,
+      this.textAlign = TextAlign.center,
+      this.maxWidth,
+      this.shrinkWrap = false,
+      this.wholeWords = false});
 
   final String data;
   final TextStyle style;
@@ -763,11 +768,16 @@ class BalancedText extends StatelessWidget {
   /// else the whole width.
   final bool shrinkWrap;
 
+  /// No word cut in two: where a word is wider than the box (a long word, a big font), the font gets
+  /// smaller until it fits, down to 60 % of its size, as [FitText]'s does.
+  final bool wholeWords;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         var most = math.min(box.maxWidth, maxWidth ?? double.infinity);
-        if (shrinkWrap) most = math.min(most, _oneLine(context));
-        final shown = most.isFinite && !data.contains('\n') ? _balanced(context, most) : null;
+        final fitted = wholeWords && most.isFinite ? _fitWords(context, most) : style;
+        if (shrinkWrap) most = math.min(most, textWidth(context, data, fitted));
+        final shown = most.isFinite && !data.contains('\n') ? _balanced(context, most, fitted) : null;
         // The box keeps its full width (CSS block); the lines sit where textAlign puts them.
         final AlignmentGeometry at = switch (textAlign) {
           TextAlign.center => Alignment.topCenter,
@@ -783,16 +793,29 @@ class BalancedText extends StatelessWidget {
           child: SizedBox(
             width: most.isFinite ? most : null,
             child: Text(shown ?? data,
-                semanticsLabel: shown == null ? null : data, style: style, textAlign: textAlign),
+                semanticsLabel: shown == null ? null : data, style: fitted, textAlign: textAlign),
           ),
         );
       });
 
-  /// The width of [data] on one line.
-  double _oneLine(BuildContext context) => textWidth(context, data, style);
+  /// [style], its font made smaller where a word of [data] is wider than [width], down to 60 %.
+  TextStyle _fitWords(BuildContext context, double width) {
+    final size = DefaultTextStyle.of(context).style.merge(style).fontSize ?? 14;
+    final words = data.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    var fit = size;
+    // Twice: Android 14 scales a smaller font up by more, so one step in proportion may fall short.
+    for (var i = 0; i < 2; i++) {
+      final look = style.copyWith(fontSize: fit);
+      final widest = words.fold(0.0, (w, word) => math.max(w, textWidth(context, word, look)));
+      if (widest <= width) break;
+      fit = math.max(size * .6, fit * width / widest - .25);
+    }
+    return fit == size ? style : style.copyWith(fontSize: fit);
+  }
 
-  /// [data] with a line break where balancing breaks a line, or null where plain wrapping does the same.
-  String? _balanced(BuildContext context, double width) {
+  /// [data] in [style] with a line break where balancing breaks a line, or null where plain wrapping
+  /// does the same.
+  String? _balanced(BuildContext context, double width, TextStyle style) {
     final scaler = MediaQuery.textScalerOf(context);
     final full = DefaultTextStyle.of(context).style.merge(style);
     final painter = TextPainter(
@@ -1120,6 +1143,9 @@ class _RenderEvenRow extends RenderBox
 
   double _column(double width) => childCount == 0 ? 0 : math.max(0, (width - _gap * (childCount - 1)) / childCount);
 
+  /// How much narrower than its column a child may be (see performLayout): far below a pixel.
+  static const _hair = 1e-6;
+
   @override
   Size computeDryLayout(BoxConstraints constraints) {
     final w = _column(constraints.maxWidth);
@@ -1142,7 +1168,12 @@ class _RenderEvenRow extends RenderBox
     h = constraints.constrainHeight(h);
     var i = 0;
     for (var c = firstChild; c != null; c = childAfter(c), i++) {
-      c.layout(BoxConstraints.tightFor(width: w, height: h));
+      // As wide as the column and as tall as the tallest, but a hair loose in width: laid out tight, a child
+      // would be its own relayout boundary, and when it grew (a new language, a bigger font) it would
+      // re-measure alone and be cut at the old height; loose, its growth reaches the row, which measures
+      // again.
+      c.layout(BoxConstraints(minWidth: math.max(0, w - _hair), maxWidth: w, minHeight: h, maxHeight: h),
+          parentUsesSize: true);
       final x = i * (w + _gap);
       (c.parentData! as _EvenRowData).offset = Offset(_direction == TextDirection.rtl ? full - w - x : x, 0);
     }

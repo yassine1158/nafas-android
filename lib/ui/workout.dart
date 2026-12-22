@@ -217,31 +217,34 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
         : '';
     // --fw: min(100%, min(46vh, 460px) * .8)
     final fw = math.min(inner, math.min(screenHeight * .46, 460) * .8);
+    final shown = ready ? context.t('w.ready') : name;
+    final nameStyle = display(context, (width * .058).clamp(21, 27), color: layerWhite, height: 1.25);
+    final clock = ready ? '$sec' : '${sec ~/ 60}:${(sec % 60).toString().padLeft(2, '0')}';
+    final clockStyle = display(context, (width * .1).clamp(34, 46),
+            weight: FontWeight.w700, color: layerWhite, tracking: 0, height: 1, rtlHeight: 1)
+        .copyWith(fontFeatures: tabular);
+    // The move and its clock side by side as wide as the figure; wider where the move's longest word would
+    // not fit beside the clock (a phone held sideways, where the figure is small; a big font), and one
+    // under the other where even the whole width is too narrow.
+    final widest = shown.split(' ').fold(0.0, (w, word) => math.max(w, textWidth(context, word, nameStyle)));
+    final need = widest + 12 + textWidth(context, clock, clockStyle);
+    final nameText = Semantics(
+      liveRegion: true,
+      child: BalancedText(shown,
+          key: const Key('wkName'), textAlign: TextAlign.start, wholeWords: true, style: nameStyle),
+    );
+    final clockText = ExcludeSemantics(
+      child: Text(clock, key: const Key('wkSec'), textDirection: TextDirection.ltr, style: clockStyle),
+    );
     return Column(spacing: 6, children: [
       _Figure(width: fw, man: _man, bar: _bar),
       Padding(
         padding: const EdgeInsets.only(top: 6),
         child: SizedBox(
-          width: fw,
-          child: Row(spacing: 12, children: [
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: BalancedText(ready ? context.t('w.ready') : name,
-                    key: const Key('wkName'),
-                    textAlign: TextAlign.start,
-                    style: display(context, (width * .058).clamp(21, 27), color: layerWhite, height: 1.25)),
-              ),
-            ),
-            ExcludeSemantics(
-              child: Text(ready ? '$sec' : '${sec ~/ 60}:${(sec % 60).toString().padLeft(2, '0')}',
-                  key: const Key('wkSec'),
-                  textDirection: TextDirection.ltr,
-                  style: display(context, (width * .1).clamp(34, 46),
-                          weight: FontWeight.w700, color: layerWhite, tracking: 0, height: 1, rtlHeight: 1)
-                      .copyWith(fontFeatures: tabular)),
-            ),
-          ]),
+          width: math.min(inner, math.max(fw, need)),
+          child: need > inner
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [nameText, clockText])
+              : Row(spacing: 12, children: [Expanded(child: nameText), clockText]),
         ),
       ),
       if (phase != null)

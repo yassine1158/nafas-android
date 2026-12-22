@@ -23,6 +23,7 @@ import 'package:nafas/ui/workout.dart';
 import '../test_screens/fonts.dart';
 import '../test_screens/temp_dir.dart';
 import '../test_screens/today_states.dart';
+import '../test_screens/words.dart';
 
 late I18n i18n;
 late Formats formats;
@@ -280,6 +281,41 @@ void main() {
     expect(sec.textDirection, TextDirection.ltr);
     expect(Directionality.of(t.element(key('wkName'))), TextDirection.rtl);
   });
+
+  /// The phone's font made [k] times bigger (Android's font size).
+  void bigFont(WidgetTester t, double k) {
+    t.platformDispatcher.textScaleFactorTestValue = k;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  // "Schulterkreisen", the first move: a long word, and Android's Large font is 1.15.
+  for (final k in [1.15, 1.3, 2.0]) {
+    testWidgets("with a big font the move's words stay whole, in German at $k x the font", (t) async {
+      bigFont(t, k);
+      await start(t, lang: 'de');
+      await open(t);
+      await run(t, 3100);
+      expect(t.takeException(), isNull, reason: 'nothing overflows');
+      expectWholeWords(t, key('wkName'));
+    });
+  }
+
+  for (final (lang, k) in [('en', 1.0), ('de', 1.0), ('de', 1.5)]) {
+    testWidgets('held sideways, the move has room beside its clock, $lang at $k x the font', (t) async {
+      bigFont(t, k);
+      await start(t, lang: lang);
+      t.view.physicalSize = const Size(1600, 720);
+      t.view.padding = const FakeViewPadding(top: 48);
+      t.view.viewPadding = const FakeViewPadding(top: 48);
+      await t.pump();
+      await open(t, 'craving');
+      await run(t, 3100);
+      expect(t.takeException(), isNull, reason: 'nothing overflows');
+      final name = t.getRect(key('wkName')), sec = t.getRect(key('wkSec'));
+      expect(name.right <= sec.left + .5 || sec.right <= name.left + .5, isTrue, reason: 'side by side: $name $sec');
+      expectWholeWords(t, key('wkName'));
+    });
+  }
 
   testWidgets('fmtMinutes rounds to whole minutes, at least one', (t) async {
     await start(t);

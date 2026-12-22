@@ -28,6 +28,7 @@ import 'package:nafas/ui/today.dart';
 import '../test_screens/fonts.dart';
 import '../test_screens/temp_dir.dart';
 import '../test_screens/today_states.dart';
+import '../test_screens/words.dart';
 
 late I18n i18n;
 late Formats formats;
@@ -473,6 +474,87 @@ void main() {
       await t.tapAt(origin + const Offset(500, 300));
       await t.pump();
       expect((world.items.length, world.score), (0, 2));
+    });
+  }
+
+  /// The phone's font made [k] times bigger (Android's font size).
+  void bigFont(WidgetTester t, double k) {
+    t.platformDispatcher.textScaleFactorTestValue = k;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  /// [inner] lies inside [outer].
+  bool inside(Rect inner, Rect outer) {
+    final room = outer.inflate(.5);
+    return room.contains(inner.topLeft) && room.contains(inner.bottomRight);
+  }
+
+  for (final (lang, k) in [('pt', 1.0), ('de', 1.3), ('en', 2.0)]) {
+    testWidgets('true or false keeps the answer, whole, and its tick in the button, $lang at $k x the font',
+        (t) async {
+      bigFont(t, k);
+      await start(t, lang: lang);
+      final q = await open(t, 'tf', seed: 2);
+      for (var i = 0; i < quizLen; i++) {
+        // false: the tick lands on True when the fact is true, on False when it is a myth.
+        await tapKey(t, 'opt-false');
+        expect(t.takeException(), isNull, reason: 'question ${i + 1}: nothing overflows');
+        final right = '${truth(q.deck[q.index])}';
+        final tick = find.descendant(of: key('opt-$right'), matching: find.byType(Svg));
+        expect(inside(t.getRect(tick), t.getRect(key('opt-$right'))), isTrue, reason: 'the tick of $right');
+        for (final v in ['true', 'false']) {
+          expectWholeWords(t, key('opt-$v'));
+        }
+        await tapKey(t, 'gmNext');
+        q.next();
+      }
+    });
+  }
+
+  for (final lang in ['de', 'ar']) {
+    testWidgets("a big font: the quiz's top line fits with a streak, its words whole, $lang", (t) async {
+      bigFont(t, 2);
+      await start(t, lang: lang);
+      final q = await open(t, 'chem', seed: 6);
+      for (var i = 0; i < 3; i++) {
+        await tapKey(t, 'opt-${q.deck[q.index]}');
+        await tapKey(t, 'gmNext');
+        q.next();
+      }
+      expect(t.takeException(), isNull, reason: 'nothing overflows');
+      expect(find.byKey(const Key('qStreak')), findsOneWidget);
+      // Across the screen (the layer may have scrolled the line up, out of sight).
+      final width = t.view.physicalSize.width / t.view.devicePixelRatio;
+      for (final k in ['qNum', 'qStreak', 'qScore']) {
+        final r = t.getRect(key(k));
+        expect(r.left >= -.5 && r.right <= width + .5, isTrue, reason: '$k within the width: $r');
+        expectWholeWords(t, key(k));
+      }
+    });
+  }
+
+  for (final lang in ['de', 'ar']) {
+    testWidgets("a big font: the game's title keeps its words whole, $lang", (t) async {
+      bigFont(t, 2);
+      await start(t, lang: lang);
+      await open(t, 'chem', seed: 6);
+      expect(t.takeException(), isNull, reason: 'nothing overflows');
+      expectWholeWords(t, key('gmT'));
+    });
+  }
+
+  for (final lang in ['en', 'ar']) {
+    testWidgets('a big font: the HUD fits the stage, $lang', (t) async {
+      bigFont(t, 2);
+      await start(t, lang: lang);
+      await openCrush(t);
+      await tapKey(t, 'gmPlay');
+      await frames(t, 10);
+      expect(t.takeException(), isNull, reason: 'nothing overflows');
+      final stage = t.getRect(find.byType(CrushStage));
+      for (final k in ['hSc', 'hLv', 'hts']) {
+        expect(inside(t.getRect(key(k)), stage), isTrue, reason: '$k inside the stage');
+      }
     });
   }
 }
