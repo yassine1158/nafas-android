@@ -319,14 +319,15 @@ void main() {
   });
 
   group('FillColumn', () {
-    Future<void> lay(WidgetTester t, {required double min, bool center = false, Widget? last}) => t.pumpWidget(
+    Future<void> lay(WidgetTester t, {required double min, bool center = false, bool grow = false, Widget? last}) =>
+        t.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
             child: Align(
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: 300,
-                child: FillColumn(minHeight: min, gap: 10, centerLast: center, children: [
+                child: FillColumn(minHeight: min, gap: 10, centerLast: center, growLast: grow, children: [
                   const SizedBox(key: Key('a'), height: 40),
                   const SizedBox(key: Key('b'), height: 60),
                   last ?? const SizedBox(key: Key('c'), height: 50),
@@ -348,6 +349,16 @@ void main() {
       await lay(t, min: 400, center: true);
       // 400 - (40 + 60 + 50 + 2 * 10) = 230 to spare, half above the last child (at 120 without).
       expect(rect(t, 'c').top, 120 + 115);
+    });
+
+    testWidgets('or to the last child as its least height when growLast (flex: 1)', (t) async {
+      await lay(t, min: 400, grow: true, last: const SizedBox(key: Key('c')));
+      expect(t.getSize(find.byType(FillColumn)), const Size(300, 400));
+      expect(rect(t, 'c'), const Rect.fromLTWH(0, 120, 300, 280));
+      // The last child may be taller still: the column grows with it.
+      await lay(t, min: 300, grow: true, last: const SizedBox(key: Key('c'), height: 250));
+      expect(rect(t, 'c'), const Rect.fromLTWH(0, 120, 300, 250));
+      expect(t.getSize(find.byType(FillColumn)).height, 370);
     });
 
     testWidgets('grows with what is in it when that is taller', (t) async {

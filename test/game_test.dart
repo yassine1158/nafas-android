@@ -17,8 +17,10 @@ import 'package:nafas/data/app_store.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/crush_world.dart';
 import 'package:nafas/ui/game.dart';
 import 'package:nafas/ui/icons.dart';
+import 'package:nafas/ui/router.dart' show openLayer;
 import 'package:nafas/ui/scope.dart';
 import 'package:nafas/ui/shell.dart';
 import 'package:nafas/ui/today.dart';
@@ -283,6 +285,196 @@ void main() {
     }
     expect(textOf(t, 'qNum'), isolateText('ar', '1 / 10'));
   });
+
+  // "Save your lungs" (crushCover, crushStart, crushHud, crushTap).
+
+  Future<void> openCrush(WidgetTester t, {int seed = 3}) async {
+    openGame(t.element(find.byType(TodayPage)), 'crush', random: math.Random(seed));
+    await t.pump();
+    await t.pump();
+    await t.pump();
+  }
+
+  CrushWorld worldOf(WidgetTester t) => t.widget<CrushStage>(find.byType(CrushStage)).world;
+  List<Color> hearts(WidgetTester t) => [
+        for (final e in find.descendant(of: key('hts'), matching: find.byType(Svg)).evaluate())
+          (e.widget as Svg).color,
+      ];
+  Future<void> frames(WidgetTester t, int n) async {
+    for (var k = 0; k < n; k++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  testWidgets('crush: the intro cover, then play shows the HUD', (t) async {
+    await start(t, games: '{"crush":40}');
+    await openCrush(t);
+    expect(textOf(t, 'gmT').replaceAll('\n', ' '), en('g.crush'));
+    expect(textOf(t, 'gmS'), en('g.crush.d'));
+    expect(textOf(t, 'gmHow'), en('g.crush.how'));
+    expect(textOf(t, 'gmBest'), en('g.best', {'n': '40'}));
+    expect(find.byKey(const Key('hSc')), findsNothing, reason: 'no HUD under the cover');
+    final world = worldOf(t);
+    expect(world.running, isFalse);
+    expect(world.size.width, greaterThan(0), reason: 'the stage gave the world its size');
+
+    await tapKey(t, 'gmPlay');
+    expect(find.byKey(const Key('gmHow')), findsNothing);
+    expect(world.running, isTrue);
+    expect(world.best0, 40);
+    expect(textOf(t, 'hSc'), '0');
+    expect(textOf(t, 'hLv'), en('g.level', {'n': '1'}));
+    expect(hearts(t), List.filled(3, const Color(0xFFFF7262)),
+        reason: 'the coral of a dark page, which the layer is (color-scheme: dark)');
+    await frames(t, 30);
+    expect(world.items, isNotEmpty, reason: 'the first cigarette came after 0.4 s');
+    // The HUD reads left to right in every language: score, level, hearts.
+    expect(t.getCenter(key('hSc')).dx, lessThan(t.getCenter(key('hLv')).dx));
+    expect(t.getCenter(key('hLv')).dx, lessThan(t.getCenter(key('hts')).dx));
+  });
+
+  testWidgets('the intro has no best before a first game, and the HUD is the same in Arabic', (t) async {
+    await start(t, lang: 'ar');
+    await openCrush(t);
+    expect(find.byKey(const Key('gmBest')), findsNothing);
+    await tapKey(t, 'gmPlay');
+    expect(t.getCenter(key('hSc')).dx, lessThan(t.getCenter(key('hLv')).dx));
+    expect(t.getCenter(key('hLv')).dx, lessThan(t.getCenter(key('hts')).dx));
+  });
+
+  testWidgets('the game over cover shows the score, a record, the level and the best', (t) async {
+    final store = await start(t, games: '{"crush":3,"tf":4}');
+    await openCrush(t);
+    await tapKey(t, 'gmPlay');
+    final world = worldOf(t)..spawnIn = 99;
+    final stage = t.getTopLeft(find.byType(CrushStage));
+    // Two real crushes, then the rest of a good game.
+    for (final x in [80.0, 200.0]) {
+      world.items.add(CrushItem(kind: 'cig', x: x, y: 150, v: 0, length: 70));
+      await t.tapAt(stage + Offset(x, 150));
+      await t.pump();
+    }
+    expect(world.score, 2);
+    expect(textOf(t, 'hSc'), '2');
+    expect(haptics, ['HapticFeedbackType.lightImpact', 'HapticFeedbackType.lightImpact']);
+    world
+      ..score = 31
+      ..crushed = 46
+      ..level = 3;
+    haptics.clear();
+    for (final x in [60.0, 160.0, 260.0]) {
+      world.items.add(CrushItem(kind: 'cig', x: x, y: world.floor, v: 0, length: 70));
+    }
+    await frames(t, 3);
+    expect(world.running, isFalse);
+    expect(haptics, List.filled(4, 'HapticFeedbackType.heavyImpact'), reason: 'three hurts, then the end');
+    expect(textOf(t, 'gmBig'), '31');
+    // .gmBig's `font: … !important` sets font-variant-numeric back to normal: its digits are proportional.
+    final big = t.widget<Text>(find.descendant(of: find.byKey(const Key('gmBig')), matching: find.byType(Text)));
+    expect(big.style!.fontFeatures ?? const [], isNot(contains(const FontFeature.tabularFigures())));
+    expect(textOf(t, 'gmRec'), en('g.record'));
+    expect(textOf(t, 'gmOver'), en('g.over'));
+    expect(textOf(t, 'gmEndText'), en('g.crush.end', {'n': '46'}));
+    expect(textOf(t, 'gmBest'), '${en('g.reached', {'n': '3'})}\n${en('g.best', {'n': '31'})}');
+    expect(find.byKey(const Key('hSc')), findsNothing);
+    expect(store.bests, {'crush': 31, 'tf': 4});
+    expect(jsonDecode(saved.getItem(AppStore.gamesKey)!), {'crush': 31, 'tf': 4});
+
+    await tapKey(t, 'gmAgain');
+    expect((world.running, world.score, world.hearts, world.best0), (true, 0, 3, 31));
+    expect(textOf(t, 'hSc'), '0');
+  });
+
+  testWidgets('no record when the best stands', (t) async {
+    await start(t, games: '{"crush":50}');
+    await openCrush(t);
+    await tapKey(t, 'gmPlay');
+    final world = worldOf(t)
+      ..spawnIn = 99
+      ..score = 12
+      ..hearts = 1;
+    world.items.add(CrushItem(kind: 'cig', x: 100, y: world.floor, v: 0, length: 70));
+    await frames(t, 3);
+    expect(textOf(t, 'gmBig'), '12');
+    expect(find.byKey(const Key('gmRec')), findsNothing);
+    expect(textOf(t, 'gmBest'), '${en('g.reached', {'n': '1'})}\n${en('g.best', {'n': '50'})}');
+  });
+
+  testWidgets('the world stands still while the app is away', (t) async {
+    await start(t);
+    await openCrush(t);
+    await tapKey(t, 'gmPlay');
+    final world = worldOf(t);
+    await frames(t, 60);
+    final at = world.elapsed;
+    expect(at, greaterThan(.5));
+    await leave(t);
+    await t.pump(const Duration(seconds: 20));
+    await comeBack(t);
+    await t.pump(const Duration(milliseconds: 16));
+    expect(world.elapsed, closeTo(at, .017));
+    expect(world.hearts, 3);
+  });
+
+  testWidgets('Back closes the game and stops the world', (t) async {
+    await start(t);
+    await openCrush(t);
+    await tapKey(t, 'gmPlay');
+    final world = worldOf(t);
+    await frames(t, 10);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byType(GameScreen), findsNothing);
+    expect(world.running, isFalse);
+    expect(t.binding.transientCallbackCount, 0, reason: 'no frames asked for any more');
+    expect(saved.getItem(AppStore.gamesKey), isNull, reason: 'a game left half way keeps no score');
+  });
+
+  for (final lang in ['en', 'ar']) {
+    testWidgets('taps reach the item under the finger after a resize, $lang', (t) async {
+      await start(t, lang: lang);
+      t.view.physicalSize = const Size(1400, 1600);
+      await t.pump();
+      final world = CrushWorld(random: math.Random(5))
+        ..start(best: 0)
+        ..spawnIn = 99;
+      final box = ValueNotifier(const Size(360, 600));
+      addTearDown(box.dispose);
+      openLayer<void>(
+        t.element(find.byType(TodayPage)),
+        ValueListenableBuilder(
+          valueListenable: box,
+          builder: (context, size, _) => Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox.fromSize(size: size, child: CrushStage(world: world)),
+          ),
+        ),
+      );
+      await t.pump();
+      await t.pump();
+      expect(Directionality.of(t.element(find.byType(CrushStage))),
+          lang == 'ar' ? TextDirection.rtl : TextDirection.ltr);
+      expect(world.size, const Size(360, 600));
+      final origin = t.getTopLeft(find.byType(CrushStage));
+
+      world.items.add(CrushItem(kind: 'cig', x: 100, y: 200, v: 0, length: 70));
+      await t.tapAt(origin + const Offset(260, 200));
+      await t.pump();
+      expect(world.items, hasLength(1), reason: 'the stage is never mirrored');
+      await t.tapAt(origin + const Offset(100, 200));
+      await t.pump();
+      expect((world.items.length, world.score), (0, 1));
+
+      box.value = const Size(600, 400);
+      await t.pump();
+      expect(world.size, const Size(600, 400));
+      world.items.add(CrushItem(kind: 'cig', x: 500, y: 300, v: 0, length: 70));
+      await t.tapAt(origin + const Offset(500, 300));
+      await t.pump();
+      expect((world.items.length, world.score), (0, 2));
+    });
+  }
 }
 
 /// What isolate() makes of [s] in [lang] (base.js iso): numbers kept left to right in Arabic.

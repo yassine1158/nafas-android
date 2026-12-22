@@ -39,6 +39,9 @@ enum LayerRoom {
 
   /// After everything: the parts stay under the head.
   end,
+
+  /// To the last part, which grows into it (the game's stage, flex: 1).
+  fillLast,
 }
 
 /// .sosTop: the layer's title and the line under it, the × at the end.
@@ -134,6 +137,7 @@ class LayerFrame extends StatelessWidget {
                             minHeight: box.maxHeight - top - bottom,
                             gap: 14,
                             centerLast: room == LayerRoom.aroundLast,
+                            growLast: room == LayerRoom.fillLast,
                             children: parts,
                           ),
                   ),

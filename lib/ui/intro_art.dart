@@ -119,9 +119,14 @@ final _glass = svgPath('M21 8c0 22 19 30 19 42S21 72 21 92M59 8c0 22-19 30-19 42
 final _sandTop = svgPath('M28 24h24c-3 9-12 13-12 22 0-9-9-13-12-22z');
 final _sandBottom = svgPath('M25 88h30c-2-7-9-12-15-13-6 1-13 6-15 13z');
 final _caps = svgPath('M14 8h52M14 92h52');
-/// The two lobes of the lungs (viewBox 200 x 190), shared with Health's lungs.
-final lungLobes = svgPath('M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z'
-    'M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z');
+/// The left and right lobes of the lungs (viewBox 200 x 190), as SVG path data.
+const lobePaths = [
+  'M92 64C88 50 80 44 70 46 44 52 22 88 18 128 15 158 30 178 56 177 78 176 92 162 93 138Z',
+  'M108 64C112 50 120 44 130 46 156 52 178 88 182 128 185 158 170 178 144 177 122 176 108 162 107 138Z',
+];
+
+/// The two lobes of the lungs in one path, shared with Health's lungs and the game's.
+final lungLobes = svgPath(lobePaths.join());
 /// The windpipe and the main bronchi, drawn over the lobes.
 final lungAirway = svgPath('M100 6V58M100 56C96 66 86 76 70 86M100 56C104 66 114 76 130 86');
 

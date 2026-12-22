@@ -1373,21 +1373,31 @@ class CloseRing extends StatelessWidget {
 /// when [centerLast] (margin: auto 0). Each child is laid out once, as wide as the column, so it may hold
 /// a LayoutBuilder (which IntrinsicHeight cannot measure).
 class FillColumn extends MultiChildRenderObjectWidget {
-  const FillColumn(
-      {super.key, required this.minHeight, this.gap = 0, this.centerLast = false, required super.children});
+  const FillColumn({
+    super.key,
+    required this.minHeight,
+    this.gap = 0,
+    this.centerLast = false,
+    this.growLast = false,
+    required super.children,
+  });
 
   final double minHeight;
   final double gap;
   final bool centerLast;
 
+  /// The last child takes the room left as its least height (flex: 1), instead of moving down into it.
+  final bool growLast;
+
   @override
-  RenderObject createRenderObject(BuildContext context) => RenderFillColumn(minHeight, gap, centerLast);
+  RenderObject createRenderObject(BuildContext context) => RenderFillColumn(minHeight, gap, centerLast, growLast);
 
   @override
   void updateRenderObject(BuildContext context, RenderFillColumn renderObject) => renderObject
     ..minHeight = minHeight
     ..gap = gap
-    ..centerLast = centerLast;
+    ..centerLast = centerLast
+    ..growLast = growLast;
 }
 
 class _FillColumnData extends ContainerBoxParentData<RenderBox> {}
@@ -1397,7 +1407,7 @@ class RenderFillColumn extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FillColumnData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FillColumnData> {
-  RenderFillColumn(this._minHeight, this._gap, this._centerLast);
+  RenderFillColumn(this._minHeight, this._gap, this._centerLast, [this._growLast = false]);
 
   double _minHeight;
   set minHeight(double v) {
@@ -1417,6 +1427,13 @@ class RenderFillColumn extends RenderBox
   set centerLast(bool v) {
     if (v == _centerLast) return;
     _centerLast = v;
+    markNeedsLayout();
+  }
+
+  bool _growLast;
+  set growLast(bool v) {
+    if (v == _growLast) return;
+    _growLast = v;
     markNeedsLayout();
   }
 
@@ -1447,15 +1464,21 @@ class RenderFillColumn extends RenderBox
   void performLayout() {
     final width = constraints.maxWidth;
     final each = BoxConstraints.tightFor(width: width);
+    final last = lastChild;
     var used = _gaps;
     for (final c in getChildrenAsList()) {
+      if (_growLast && identical(c, last)) continue;
       c.layout(each, parentUsesSize: true);
       used += c.size.height;
     }
+    if (_growLast && last != null) {
+      last.layout(BoxConstraints(minWidth: width, maxWidth: width, minHeight: math.max(0.0, _minHeight - used)),
+          parentUsesSize: true);
+      used += last.size.height;
+    }
     final height = constraints.constrainHeight(math.max(_minHeight, used));
-    final spare = math.max(0.0, height - used);
+    final spare = _growLast ? 0.0 : math.max(0.0, height - used);
     var y = 0.0;
-    final last = lastChild;
     for (final c in getChildrenAsList()) {
       if (identical(c, last)) y += _centerLast ? spare / 2 : spare;
       (c.parentData! as _FillColumnData).offset = Offset(0, y);
