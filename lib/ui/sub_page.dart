@@ -106,7 +106,10 @@ class _NafasPageState extends State<NafasPage> {
       children: [
         if (!sub && !comBar) const _Header(),
         ?widget.hero,
-        for (final c in widget.children) Padding(padding: g, child: c),
+        // A keyed child keeps its state when the list changes around it (a post being replied to as new
+        // ones come in on top).
+        for (final c in widget.children)
+          c is Bleed ? c : Padding(key: c.key is LocalKey ? ValueKey<Key>(c.key!) : null, padding: g, child: c),
       ],
     );
     return KeyedSubtree(
@@ -121,6 +124,17 @@ class _NafasPageState extends State<NafasPage> {
               : list,
     );
   }
+}
+
+/// A child of [NafasPage] as wide as the page, which keeps to the margins itself: a post, whose picture
+/// runs to the phone's edges (css/community.css .pM under 600 px).
+class Bleed extends StatelessWidget {
+  const Bleed({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// The logo (.brand): the ring and the name.

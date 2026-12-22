@@ -35,7 +35,14 @@ class Shell extends StatelessWidget {
         // a window) is a route above this one and closes first.
         canPop: nav.atToday,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) nav.back();
+          if (didPop) return;
+          // An open post menu closes first (nav.js closeLayer).
+          final com = NafasScope.read(context).community;
+          if (com.menu != null) {
+            com.menu = null;
+          } else {
+            nav.back();
+          }
         },
         child: AnnotatedRegion(
           value: pageBars(dark),

@@ -211,6 +211,39 @@ abstract final class Glyph {
       'stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path '
       'd="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>';
 
+  // The community's icons (js/community/data.js), drawn as base.js ic() draws: 1.7 px round lines on 20 px.
+  static const _ic = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" '
+      'stroke-linecap="round" stroke-linejoin="round">';
+  static const _heartPath = 'M10 17C5 13.4 2.5 10.8 2.5 7.6c0-2.2 1.7-4 3.8-4 1.5 0 2.9.8 3.7 2.2.8-1.4 2.2-2.2 '
+      '3.7-2.2 2.1 0 3.8 1.8 3.8 4 0 3.2-2.5 5.8-7.5 9.4z';
+
+  /// A cheer to give (HEART_O), and given (HEART_F).
+  static const heartLine = '$_ic<path d="$_heartPath"/></svg>';
+  static const heartFull = '<svg viewBox="0 0 20 20"><path fill="currentColor" d="$_heartPath"/></svg>';
+
+  /// Report (FLAG_I).
+  static const flag = '$_ic<path d="M4.5 17.5V3.5M4.5 4h10l-2 3.5 2 3.5h-10"/></svg>';
+
+  /// Comment (CMT_I).
+  static const comment = '$_ic<path d="M17 9.6c0 3.6-3.1 6.4-7 6.4-1 0-1.9-.2-2.8-.5L3 17l1.2-3.4C3.4 12.5 3 11.1 3 '
+      '9.6 3 6 6.1 3.2 10 3.2s7 2.8 7 6.4z"/></svg>';
+
+  /// Share, and a message (SHARE_I).
+  static const share = '$_ic<path d="M17.5 2.5 8.7 11.3M17.5 2.5l-5.4 15-3.4-6.2-6.2-3.4z"/></svg>';
+
+  /// Save (SAVE_O), and saved (SAVE_F).
+  static const saveLine = '$_ic<path d="M5 2.8h10v14.4l-5-4-5 4z"/></svg>';
+  static const saveFull = '<svg viewBox="0 0 20 20"><path d="M5 2.8h10v14.4l-5-4-5 4z" fill="currentColor" '
+      'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+
+  /// More (MORE_I): three dots.
+  static const more = '<svg viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.7" fill="currentColor"/><circle cx="10" '
+      'cy="10" r="1.7" fill="currentColor"/><circle cx="16" cy="10" r="1.7" fill="currentColor"/></svg>';
+
+  /// A person: their profile.
+  static const person = '$_ic<circle cx="10" cy="7" r="3.2"/><path d="M4 17c.7-3.2 3.2-4.8 6-4.8s5.3 1.6 6 4.8"/>'
+      '</svg>';
+
   static const tabs = {'home': home, 'health': health, 'community': community, 'move': move, 'me': me};
 }
 

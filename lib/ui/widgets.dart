@@ -1094,7 +1094,13 @@ class PanelHeading extends StatelessWidget {
 /// The web app's .seg as the account card has it: pill buttons sharing a rounded box's width, the chosen
 /// one teal (aria-pressed). Each is keyed `<keyPrefix>-<id>`.
 class Seg extends StatelessWidget {
-  const Seg({super.key, required this.keyPrefix, required this.items, required this.value, required this.onChanged});
+  const Seg(
+      {super.key,
+      required this.keyPrefix,
+      required this.items,
+      required this.value,
+      required this.onChanged,
+      this.stretch = true});
 
   final String keyPrefix;
 
@@ -1103,37 +1109,62 @@ class Seg extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
 
+  /// The buttons share the whole width (.acc .seg); else each is as wide as its word, from the start, and
+  /// what does not fit scrolls sideways (.seg: inline-flex, overflow-x: auto).
+  final bool stretch;
+
+  static const _round = BorderRadius.all(Radius.circular(999));
+
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    const round = BorderRadius.all(Radius.circular(999));
-    return Container(
-      // padding: 4px, inside the 1 px border (a Container adds the border's width).
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: c.card, border: Border.all(color: c.line), borderRadius: round),
-      child: Row(spacing: 4, children: [
-        for (final (id, label) in items)
-          Expanded(
-            child: Pressable(
-              key: Key('$keyPrefix-$id'),
-              toggled: id == value,
-              radius: round,
-              onTap: () => onChanged(id),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: id == value ? c.teal : null, borderRadius: round),
-                // white-space: nowrap; a word wider than the button runs past its end, as in CSS.
-                child: Text(label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.visible,
-                    style: text(context, 16, weight: FontWeight.w600, color: id == value ? c.onTeal : c.muted)),
-              ),
+    final buttons = [
+      for (final (id, label) in items)
+        Pressable(
+          key: Key('$keyPrefix-$id'),
+          toggled: id == value,
+          radius: _round,
+          onTap: () => onChanged(id),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: id == value ? c.teal : null, borderRadius: _round),
+            // white-space: nowrap; a word wider than the button runs past its end, as in CSS.
+            child: Text(label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: text(context, 16, weight: FontWeight.w600, color: id == value ? c.onTeal : c.muted)),
+          ),
+        ),
+    ];
+    final box = BoxDecoration(color: c.card, border: Border.all(color: c.line), borderRadius: _round);
+    if (stretch) {
+      return Container(
+        // padding: 4px, inside the 1 px border (a Container adds the border's width).
+        padding: const EdgeInsets.all(4),
+        decoration: box,
+        child: Row(spacing: 4, children: [for (final b in buttons) Expanded(child: b)]),
+      );
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DecoratedBox(
+        decoration: box,
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          // What scrolls is cut at the inside of the border (overflow clips to the padding box).
+          child: ClipRRect(
+            borderRadius: _round,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.all(4),
+              child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: buttons),
             ),
           ),
-      ]),
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 /// The community's feed page (index.html section community, js/community/feed.js renderFeed): what it
 /// says while it is off or loading, the account card until you are signed in, the rules and a nickname
-/// box until you join, a note when nothing can be written, and a word when there are no posts.
+/// box until you join, a note when nothing can be written; then the filter and the posts, or a word when
+/// there are none. And a post's own page (renderPostPage).
 library;
 
 import 'dart:async';
@@ -8,15 +9,16 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../community/community.dart';
-import '../../core/community.dart' show Lim, cleanStr;
+import '../../core/community.dart' show FeedItem, Lim, cleanStr;
 import '../scope.dart';
 import '../sub_page.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'account.dart';
+import 'post_card.dart';
 
-class CommunityPage extends StatelessWidget {
-  const CommunityPage({super.key});
+class FeedPage extends StatelessWidget {
+  const FeedPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,7 @@ class CommunityPage extends StatelessWidget {
     final wait = st == ComState.off || st == ComState.signin || (ready && !com.slow)
         ? ''
         : context.t(com.slow || st == ComState.error ? 'com.slow' : 'com.loading');
+    final posts = ready ? com.shown().take(60).toList() : const <FeedItem>[];
     return NafasPage(id: 'community', maxWidth: 620, children: [
       // .ig: 14 px under the bar.
       const SizedBox(height: 14),
@@ -38,9 +41,53 @@ class CommunityPage extends StatelessWidget {
       if (st == ComState.signin) const AccountCard(),
       if (ready && !com.ro && !com.joined) const JoinPanel(),
       if (ready && com.ro) ComNote(key: const Key('cmRO'), words: context.t('com.readOnly')),
-      if (ready && com.shown().isEmpty)
+      if (ready)
+        Seg(
+          key: const Key('cmFilter'),
+          keyPrefix: 'f',
+          stretch: false,
+          items: [
+            ('all', context.t('com.all')),
+            ('follow', context.t('c.following')),
+            ('dr', context.t('com.doctors')),
+            ('saved', context.t('c.saved')),
+          ],
+          value: com.filter,
+          onChanged: (v) => com.filter = v,
+        ),
+      if (ready && com.filter == 'dr')
+        Text(context.t('dr.note'), key: const Key('cmDrNote'), style: text(context, 14, color: c.muted)),
+      // .feed: 6 px between posts. Each keeps its state (a reply being typed) as others come and go.
+      for (final (i, p) in posts.indexed)
+        Bleed(
+          key: ValueKey('feed-${p.key}'),
+          child: Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 6), child: PostCard(post: p)),
+        ),
+      if (ready && posts.isEmpty)
         Text(context.t(com.filter == 'follow' ? 'c.noFollowPosts' : 'com.empty'),
             key: const Key('cmEmpty'), style: text(context, 16, color: c.muted)),
+    ]);
+  }
+}
+
+/// A post on its own page (#poBox): all its comments and the reply box; what to do while the community
+/// can't show it, or that it is gone.
+class PostPage extends StatelessWidget {
+  const PostPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final com = context.com;
+    final ready = com.st == ComState.ready, p = ready ? com.items[com.viewPost] : null;
+    return NafasPage(id: 'post', maxWidth: 620, children: [
+      const SizedBox(height: 14),
+      if (!ready)
+        Text(context.t(com.waitKey), key: const Key('poWait'), style: text(context, 16, color: c.muted))
+      else if (p == null)
+        Text(context.t('c.gone'), key: const Key('poGone'), style: text(context, 16, color: c.muted))
+      else
+        Bleed(key: ValueKey('post-page-${p.key}'), child: PostCard(post: p, full: true)),
     ]);
   }
 }

@@ -1,5 +1,6 @@
-// Screenshots of the community's frame in the web screenshots' states (shots20.py): the account card, the
-// rules and nickname box, and a feed with no posts, to compare with them side by side.
+// Screenshots of the community in the web screenshots' states, to compare with them side by side: its frame
+// (shots20.py: the account card, the rules and nickname box, a feed with no posts) and its posts (shots21.py:
+// tools/mock.js's feed down the page, the doctors' filter, a menu, a reply box, a post's page).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,9 +11,11 @@ import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/router.dart';
 import 'package:nafas/ui/scope.dart';
 import 'package:nafas/ui/shell.dart';
 
+import '../test/support/com_app.dart';
 import '../test/support/community_seed.dart';
 import '../test/support/fake_firebase.dart';
 import 'fonts.dart';
@@ -87,4 +90,59 @@ void main() {
       });
     }
   }
+
+  group('posts', () {
+    setUpAll(loadCommunityTests);
+
+    /// The feed of tools/mock.js in [lang], scrolled to [y] (shots21.py), after [then].
+    Future<void> shot(WidgetTester t, String name, String lang,
+        {bool dark = false, List<double> ys = const [0], void Function(BuildContext shell)? then}) async {
+      if (dark) t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      t.platformDispatcher.localesTestValue = [_locales[lang]!];
+      addTearDown(() {
+        t.platformDispatcher.clearPlatformBrightnessTestValue();
+        t.platformDispatcher.clearLocalesTestValue();
+      });
+      await openCommunity(t, lang: lang);
+      await comGo(t, 'community');
+      then?.call(t.element(find.byType(Shell)));
+      await comFlush(t);
+      for (final y in ys) {
+        // From the top at the web's size: snap leaves the phone at another size, and a list keeps the places it
+        // laid its posts out at for the posts it still holds.
+        t.view.physicalSize = const Size(720, 1600);
+        await t.pump();
+        final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        t.state<ScrollableState>(list).position.jumpTo(0);
+        await t.pump();
+        t.state<ScrollableState>(list).position.jumpTo(y);
+        await t.pump();
+        await snap(t, '$name-${y.toInt()}-$lang${dark ? '-dark' : ''}');
+      }
+    }
+
+    const down = <double>[0, 560, 1120, 1680, 2240];
+    for (final lang in ['aeb', 'ar', 'en', 'fr', 'de', 'tr']) {
+      testWidgets('feed $lang', (t) => shot(t, 'feed', lang, ys: down));
+    }
+    testWidgets('feed en dark', (t) => shot(t, 'feed', 'en', dark: true, ys: down));
+    testWidgets('feed, doctors', (t) => shot(t, 'feed-dr', 'en', then: (_) => _com(t).filter = 'dr'));
+    for (final lang in ['en', 'ar']) {
+      testWidgets('feed, a menu $lang', (t) => shot(t, 'feed-menu', lang, then: (_) => _com(t).menu = 'u2:p1'));
+      testWidgets('a post page $lang',
+          (t) => shot(t, 'post-page', lang, ys: const [0.0, 560], then: (shell) => openPost(shell, 'u2:p2')));
+    }
+    testWidgets('feed, a reply box', (t) => shot(t, 'feed-reply', 'en', ys: const [560.0], then: (_) => _com(t).reply = 'u2:p1'));
+  });
 }
+
+const _locales = {
+  'aeb': Locale('ar', 'TN'),
+  'ar': Locale('ar', 'TN'),
+  'en': Locale('en', 'GB'),
+  'fr': Locale('fr', 'FR'),
+  'de': Locale('de', 'DE'),
+  'tr': Locale('tr', 'TR'),
+};
+
+Community _com(WidgetTester t) => NafasScope.read(t.element(find.byType(Shell))).community;
