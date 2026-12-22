@@ -288,6 +288,54 @@ void main() {
     expect(tester.getSize(find.text('Between 1 and 200')).height, closeTo(14 * 1.55, .5));
   });
 
+  group('FillColumn', () {
+    Future<void> lay(WidgetTester t, {required double min, bool center = false, Widget? last}) => t.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: FillColumn(minHeight: min, gap: 10, centerLast: center, children: [
+                  const SizedBox(key: Key('a'), height: 40),
+                  const SizedBox(key: Key('b'), height: 60),
+                  last ?? const SizedBox(key: Key('c'), height: 50),
+                ]),
+              ),
+            ),
+          ),
+        );
+    Rect rect(WidgetTester t, String k) => t.getRect(find.byKey(Key(k)));
+
+    testWidgets('puts the room to spare before the last child (margin-top: auto)', (t) async {
+      await lay(t, min: 400);
+      expect(t.getSize(find.byType(FillColumn)), const Size(300, 400));
+      expect([rect(t, 'a').top, rect(t, 'b').top, rect(t, 'c').top], [0, 50, 350]);
+      expect(rect(t, 'c').width, 300, reason: 'as wide as the column');
+    });
+
+    testWidgets('or around it when centerLast (margin: auto 0)', (t) async {
+      await lay(t, min: 400, center: true);
+      // 400 - (40 + 60 + 50 + 2 * 10) = 230 to spare, half above the last child (at 120 without).
+      expect(rect(t, 'c').top, 120 + 115);
+    });
+
+    testWidgets('grows with what is in it when that is taller', (t) async {
+      await lay(t, min: 100);
+      expect(t.getSize(find.byType(FillColumn)).height, 170);
+      expect(rect(t, 'c').top, 120);
+    });
+
+    testWidgets('may hold a LayoutBuilder, as a BalancedText', (t) async {
+      await lay(t,
+          min: 400,
+          center: true,
+          last: const BalancedText('Workout done!', key: Key('c'), style: TextStyle(fontSize: 20)));
+      expect(t.takeException(), isNull);
+      expect(rect(t, 'c').top, greaterThan(110));
+    });
+  });
+
   group('BalancedText', () {
     const style = TextStyle(fontFamily: 'Figtree', fontSize: 20);
     final shown = find.descendant(of: find.byType(BalancedText), matching: find.byType(RichText));

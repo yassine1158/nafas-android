@@ -210,7 +210,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
               Text(context.t('sos.sub'), key: const Key('sosSub'), style: text(context, 16, color: _soft)),
             ]),
           ),
-          _CloseButton(key: const Key('sosClose'), label: context.t('sos.close'), onTap: () => Navigator.pop(context)),
+          CloseRing(key: const Key('sosClose'), label: context.t('sos.close'), onTap: () => Navigator.pop(context)),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -294,30 +294,6 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
       ),
     );
   }
-}
-
-/// .close: a 44 px ring with an ×.
-class _CloseButton extends StatelessWidget {
-  const _CloseButton({super.key, required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-        onTap: onTap,
-        radius: const BorderRadius.all(Radius.circular(22)),
-        child: Semantics(
-          label: label,
-          child: Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _line)),
-            child: const Svg(Glyph.close, size: 18, color: _ink),
-          ),
-        ),
-      );
 }
 
 /// .breath: the ball that grows and shrinks with the breath, inside the ring of time left, with the

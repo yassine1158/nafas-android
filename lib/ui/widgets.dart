@@ -308,8 +308,9 @@ class _HoldableState extends State<Holdable> with SingleTickerProviderStateMixin
 
 /// The web app's button kinds: .btn, .btn.ghost and .btn.danger; on the blue band (the intro, the
 /// celebration, the craving layer) mint with dark words, or a white outline; and coral, as the reset
-/// question's Yes (#confirmYes).
-enum ButtonKind { primary, ghost, danger, mint, onBand, coral }
+/// question's Yes (#confirmYes); [layer] is the outline of the dark layers (a workout, a game: .ovl
+/// .btn.ghost).
+enum ButtonKind { primary, ghost, danger, mint, onBand, coral, layer }
 
 /// The web app's .btn: at least 48 high, round corners, 600 weight. Put it in an Expanded for
 /// .btn.wide.
@@ -353,6 +354,7 @@ class NButton extends StatelessWidget {
       ButtonKind.mint => (c.mint, const Color(0xFF06204A), c.mint),
       ButtonKind.onBand => (null, const Color(0xFFFFFFFF), const Color(0x3DFFFFFF)),
       ButtonKind.coral => (c.coral, c.onCoral, c.coral),
+      ButtonKind.layer => (null, const Color(0xFFEEF3FF), const Color(0xFF2C4590)),
     };
     // .btn's teal shadow; ghost and danger have none (an inline colour leaves the coral one its shadow).
     final shadow = kind == ButtonKind.primary || kind == ButtonKind.mint || kind == ButtonKind.coral;
@@ -1314,4 +1316,145 @@ class RenderStickyBottom extends RenderProxyBox {
     transform.translateByDouble(0, -_lift, 0, 1);
     super.applyPaintTransform(child, transform);
   }
+}
+
+/// The × of the full-screen layers (.close): a 44 px ring with the close glyph. [label] is what screen
+/// readers say.
+class CloseRing extends StatelessWidget {
+  const CloseRing({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.line = const Color(0xFF2C4590),
+    this.color = const Color(0xFFEEF3FF),
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  /// The ring's colour.
+  final Color line;
+
+  /// The ×'s colour.
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onTap: onTap,
+        radius: const BorderRadius.all(Radius.circular(22)),
+        child: Semantics(
+          label: label,
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: line)),
+            child: Svg(Glyph.close, size: 18, color: color),
+          ),
+        ),
+      );
+}
+
+/// [children] one under the other, [gap] apart, the whole at least [minHeight] high (a CSS flex column
+/// with min-height): the room to spare goes before the last child (its margin-top: auto), or around it
+/// when [centerLast] (margin: auto 0). Each child is laid out once, as wide as the column, so it may hold
+/// a LayoutBuilder (which IntrinsicHeight cannot measure).
+class FillColumn extends MultiChildRenderObjectWidget {
+  const FillColumn(
+      {super.key, required this.minHeight, this.gap = 0, this.centerLast = false, required super.children});
+
+  final double minHeight;
+  final double gap;
+  final bool centerLast;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderFillColumn(minHeight, gap, centerLast);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderFillColumn renderObject) => renderObject
+    ..minHeight = minHeight
+    ..gap = gap
+    ..centerLast = centerLast;
+}
+
+class _FillColumnData extends ContainerBoxParentData<RenderBox> {}
+
+/// The render object of a [FillColumn].
+class RenderFillColumn extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FillColumnData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FillColumnData> {
+  RenderFillColumn(this._minHeight, this._gap, this._centerLast);
+
+  double _minHeight;
+  set minHeight(double v) {
+    if (v == _minHeight) return;
+    _minHeight = v;
+    markNeedsLayout();
+  }
+
+  double _gap;
+  set gap(double v) {
+    if (v == _gap) return;
+    _gap = v;
+    markNeedsLayout();
+  }
+
+  bool _centerLast;
+  set centerLast(bool v) {
+    if (v == _centerLast) return;
+    _centerLast = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FillColumnData) child.parentData = _FillColumnData();
+  }
+
+  double get _gaps => childCount < 2 ? 0 : _gap * (childCount - 1);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      math.max(_minHeight, getChildrenAsList().fold(_gaps, (h, c) => h + c.getMinIntrinsicHeight(width)));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      math.max(_minHeight, getChildrenAsList().fold(_gaps, (h, c) => h + c.getMaxIntrinsicHeight(width)));
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      getChildrenAsList().fold(0, (w, c) => math.max(w, c.getMinIntrinsicWidth(double.infinity)));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      getChildrenAsList().fold(0, (w, c) => math.max(w, c.getMaxIntrinsicWidth(double.infinity)));
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final each = BoxConstraints.tightFor(width: width);
+    var used = _gaps;
+    for (final c in getChildrenAsList()) {
+      c.layout(each, parentUsesSize: true);
+      used += c.size.height;
+    }
+    final height = constraints.constrainHeight(math.max(_minHeight, used));
+    final spare = math.max(0.0, height - used);
+    var y = 0.0;
+    final last = lastChild;
+    for (final c in getChildrenAsList()) {
+      if (identical(c, last)) y += _centerLast ? spare / 2 : spare;
+      (c.parentData! as _FillColumnData).offset = Offset(0, y);
+      y += c.size.height + _gap;
+    }
+    size = Size(width, height);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 }
