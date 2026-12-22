@@ -37,6 +37,9 @@ class AppStore extends ChangeNotifier {
   /// Oldest first, as added. Change them through addEvent and removeEvent.
   List<Event> get events => UnmodifiableListView(_events);
 
+  /// How many workouts were done (move.js moves).
+  int get workouts => _events.where((e) => e.type == 'move').length;
+
   /// The language chosen in the settings (or on the intro), else the phone's.
   String get lang => _profile?.lang ?? _pickedLang ?? detectLang(_deviceLangs);
 

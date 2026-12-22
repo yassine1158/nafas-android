@@ -255,9 +255,9 @@ void main() {
     nav.go('badges');
     await t.pumpAndSettle();
     expect(find.text(i18n.t('en', 'prog.badges')), findsOneWidget);
-    await t.tap(tab('move'));
+    await t.tap(tab('community'));
     await t.pumpAndSettle();
-    expect(find.descendant(of: page('move'), matching: find.text(i18n.t('en', 'nav.move'))), findsOneWidget);
+    expect(find.descendant(of: page('community'), matching: find.text(i18n.t('en', 'nav.community'))), findsOneWidget);
   });
 
   testWidgets('Arabic runs right to left', (t) async {

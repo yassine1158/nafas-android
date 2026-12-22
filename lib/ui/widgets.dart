@@ -847,13 +847,23 @@ double textWidth(BuildContext context, String data, TextStyle style) {
 /// The web app's .linkCard: a card that opens another page, with its icon on a soft square, a title, a
 /// line under it and an arrow at the end.
 class LinkCard extends StatelessWidget {
-  const LinkCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const LinkCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.big = false,
+  });
 
   /// A [Glyph] source.
   final String icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+
+  /// .linkCard.big: a bigger coral icon on a coral tint (the games corner).
+  final bool big;
 
   @override
   Widget build(BuildContext context) {
@@ -872,11 +882,14 @@ class LinkCard extends StatelessWidget {
           child: Row(spacing: 14, children: [
             Container(
               key: const Key('linkIcon'),
-              width: 40,
-              height: 40,
+              width: big ? 54 : 40,
+              height: big ? 54 : 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: c.soft, borderRadius: const BorderRadius.all(Radius.circular(12))),
-              child: Svg(icon, size: 22, color: c.teal),
+              decoration: BoxDecoration(
+                color: big ? c.coral.withValues(alpha: .14) : c.soft,
+                borderRadius: BorderRadius.all(Radius.circular(big ? 16 : 12)),
+              ),
+              child: Svg(icon, size: big ? 28 : 22, color: big ? c.coral : c.teal),
             ),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 2, children: [

@@ -12,6 +12,7 @@ import 'health.dart';
 import 'me.dart';
 import 'photos.dart';
 import 'money.dart';
+import 'move.dart';
 import 'progress.dart';
 import 'scope.dart';
 import 'sub_page.dart';
@@ -145,6 +146,7 @@ Widget buildPage(String id) => switch (id) {
       'prefs' => const PrefsPage(),
       'reasons' => const ReasonsPage(),
       'photos' => const PhotosPage(),
+      'move' => const MovePage(),
       _ => PlaceholderPage(id: id),
     };
 

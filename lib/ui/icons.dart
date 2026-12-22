@@ -171,6 +171,23 @@ abstract final class Glyph {
         '8.3l-1.6 1.6"/></svg>',
   };
 
+  /// The workout routines (move.js R_IC).
+  static const routines = {
+    'craving': '<svg viewBox="0 0 20 20" $_trig><path d="M11 2 4.5 11H9l-1 7 6.5-9H10z"/></svg>',
+    'lungs': '<svg viewBox="0 0 20 20" $_trig><path d="M10 2.5v5M10 7.5c-1 1-2.2 1.6-3 1.6M10 7.5c1 1 2.2 1.6 3 '
+        '1.6"/><path d="M8.3 5.5C6 4.8 3 7.6 3 12.2c0 2.6 1.2 4.3 3.2 4.3 1.7 0 2.5-1.3 2.5-3.3M11.7 5.5C14 4.8 17 7.6 '
+        '17 12.2c0 2.6-1.2 4.3-3.2 4.3-1.7 0-2.5-1.3-2.5-3.3"/></svg>',
+    'anywhere': '<svg viewBox="0 0 20 20" $_trig><rect x="3" y="4" width="14" height="9" rx="1.6"/><path '
+        'd="M7 17h6M10 13v4"/></svg>',
+    'morning': '<svg viewBox="0 0 20 20" $_trig><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 '
+        '15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3 6 14M14 6l1.3-1.3"/></svg>',
+  };
+
+  /// The games corner's link: a game pad.
+  static const gamepad = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+      'stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path '
+      'd="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>';
+
   static const tabs = {'home': home, 'health': health, 'community': community, 'move': move, 'me': me};
 }
 

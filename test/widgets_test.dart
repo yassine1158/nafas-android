@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nafas/ui/icons.dart';
 import 'package:nafas/ui/pickers.dart';
 import 'package:nafas/ui/theme.dart';
 import 'package:nafas/ui/toast.dart';
@@ -196,6 +197,35 @@ void main() {
     testWidgets('uses the dark card colour at night', (tester) async {
       await tester.pumpWidget(_host(const Panel(children: [Text('x')]), b: Brightness.dark));
       expect(_box(tester, find.byType(Panel)).color, NafasColors.dark.card);
+    });
+  });
+
+  group('LinkCard', () {
+    (Size, BoxDecoration, Svg) icon(WidgetTester tester) {
+      final box = find.byKey(const Key('linkIcon'));
+      return (
+        tester.getSize(box),
+        tester.widget<Container>(box).decoration! as BoxDecoration,
+        tester.widget<Svg>(find.descendant(of: box, matching: find.byType(Svg))),
+      );
+    }
+
+    Widget card({bool big = false}) => SizedBox(
+        width: 320,
+        child: LinkCard(icon: Glyph.gamepad, title: 'Games', subtitle: 'Play', onTap: () {}, big: big));
+
+    testWidgets('has a 40 px teal icon on the soft colour', (tester) async {
+      await tester.pumpWidget(_host(card()));
+      final (size, box, svg) = icon(tester);
+      expect((size, box.color, box.borderRadius, svg.size, svg.color),
+          (const Size(40, 40), light.soft, BorderRadius.circular(12), 22.0, light.teal));
+    });
+
+    testWidgets('a big one has a 54 px coral icon on a coral tint (.linkCard.big)', (tester) async {
+      await tester.pumpWidget(_host(card(big: true)));
+      final (size, box, svg) = icon(tester);
+      expect((size, box.color, box.borderRadius, svg.size, svg.color),
+          (const Size(54, 54), light.coral.withValues(alpha: .14), BorderRadius.circular(16), 28.0, light.coral));
     });
   });
 

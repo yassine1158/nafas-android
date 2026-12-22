@@ -142,7 +142,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     final store = NafasScope.read(context).store;
     store.record('move', kind: widget.routine);
     HapticFeedback.heavyImpact();
-    setState(() => _done = store.events.where((e) => e.type == 'move').length);
+    setState(() => _done = store.workouts);
   }
 
   void _pause() {
