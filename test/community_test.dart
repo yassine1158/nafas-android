@@ -12,6 +12,7 @@ import 'package:nafas/core/community.dart';
 import 'package:nafas/core/model.dart';
 import 'package:nafas/data/local_store.dart';
 
+import 'support/community_seed.dart';
 import 'support/fake_firebase.dart';
 
 const _t0 = 1766400000000, _oneHour = 3600000, _oneDay = 86400000;
@@ -21,84 +22,8 @@ var _clockNow = _t0;
 const _quitProfile = Profile(
     quitAt: _t0 - 3 * _oneDay - 5 * _oneHour, perDay: 15, perPack: 20, packPrice: 9.5, currency: 'TND', updatedAt: _t0);
 
-Map<String, Object?> _u2() => {
-      'nick': 'Sami',
-      'last': _t0 - _oneHour,
-      'bio': 'Day by day. Running again!',
-      'since': _t0 - 40 * _oneDay,
-      'posts': [
-        {
-          'id': 'p1',
-          'at': _t0 - 2 * _oneHour,
-          'text': 'Day 12 without smoking. The mornings are the hardest, but coffee tastes better now.',
-          'mood': 'proud',
-          'day': 12,
-        },
-        {'id': 'p2', 'at': _t0 - 30 * _oneHour, 'text': 'Any tips for the evening cravings?', 'mood': 'question'},
-      ],
-      'replies': [
-        {'id': 'r1', 'to': 'me1:m1', 'at': _t0 - _oneHour, 'text': 'Bravo, keep going!'},
-      ],
-      'hearts': ['me1:m1', 'u3:d1'],
-      'stories': [
-        {'id': 's1', 'at': _t0 - 3 * _oneHour, 'text': 'First run in 5 years 🏃', 'bg': 2},
-      ],
-      'follow': [
-        {'u': 'me1', 'at': _t0 - 5 * _oneHour},
-      ],
-    };
-
-Map<String, Object?> _u3() => {
-      'nick': 'drleila',
-      'last': _t0 - 3 * _oneHour,
-      'bio': 'Pulmonologist',
-      'posts': [
-        {
-          'id': 'd1',
-          'at': _t0 - 5 * _oneHour,
-          'text': 'Nicotine cravings peak in the first 3 days and fade after 2 to 4 weeks. Drink water and move.',
-          'mood': 'tip',
-        },
-      ],
-      'replies': [
-        {'id': 'r2', 'to': 'u2:p2', 'at': _t0 - 20 * _oneHour, 'text': 'Try a short walk after dinner.'},
-        {'id': 'r3', 'to': 'u2:p2', 'at': _t0 - 19 * _oneHour, 'text': 'And brush your teeth early.'},
-        {'id': 'r4', 'to': 'u2:p2', 'at': _t0 - 18 * _oneHour, 'text': 'Chewing gum helps too.'},
-      ],
-      'hearts': ['u2:p1'],
-      'stories': <Object?>[],
-      'follow': <Object?>[],
-    };
-
-Map<String, Object?> _me1() => {
-      'nick': 'Yassine',
-      'last': _t0 - 4 * _oneHour,
-      'bio': '',
-      'posts': [
-        {'id': 'm1', 'at': _t0 - 4 * _oneHour, 'text': 'Starting today. Wish me luck!'},
-      ],
-      'replies': <Object?>[],
-      'hearts': ['u2:p1'],
-      'stories': <Object?>[],
-      'follow': [
-        {'u': 'u2', 'at': _t0 - 6 * _oneHour},
-      ],
-    };
-
-Map<String, Object?> _mod({List<String> hidden = const [], List<String> banned = const []}) => {
-      'hidden': hidden,
-      'banned': banned,
-      'doctors': {
-        'u3': {'name': 'Dr Leila', 'spec': 'Pulmonology'},
-      },
-    };
-
 /// tools/mock.js's seed, at [_t0].
-MemoryDb _seedMock([MemoryDb? into]) => (into ?? MemoryDb())
-  ..put('feed/u2', _u2())
-  ..put('feed/u3', _u3())
-  ..put('feed/me1', _me1())
-  ..put('mod/state', _mod());
+MemoryDb _seed([MemoryDb? into]) => seedMock(_t0, into);
 
 /// One phone: its storage, its account, and what the app said (toasts: the key, then the values as JSON).
 class _Phone {
@@ -120,7 +45,7 @@ Future<_Phone> _phone({
   bool noBackend = false,
   bool brokenBackend = false,
 }) async {
-  final d = db ?? _seedMock();
+  final d = db ?? _seed();
   final store = await LocalStore.open(Directory.systemTemp.createTempSync('nafas_com_'));
   for (final MapEntry(:key, :value) in stored.entries) {
     await store.setItem(key, value);
@@ -233,7 +158,7 @@ void main() {
 
   testWidgets('slow after 10 s without the server', (t) async {
     final store = (await t.runAsync(() => LocalStore.open(Directory.systemTemp.createTempSync('nafas_com_'))))!;
-    final db = _seedMock()..holdServer = true;
+    final db = _seed()..holdServer = true;
     final c = Community(
       connect: () async => fakeBackend(store, db: db, uid: 'me1', clock: () => _clockNow),
       store: store,
@@ -281,7 +206,7 @@ void main() {
     expect(c.shown().map((x) => x.key), ['u2:p2']);
 
     // the owner hides a post and bans someone
-    p.db.put('mod/state', _mod(hidden: ['u2:p1'], banned: ['u3']));
+    p.db.put('mod/state', mockMod(hidden: ['u2:p1'], banned: ['u3']));
     await _settle();
     c.filter = 'all';
     expect(c.feed.map((x) => x.key), ['me1:m1', 'u2:p2']);
@@ -289,7 +214,7 @@ void main() {
     expect(c.people.keys.toSet(), {'u2', 'me1'});
 
     // my own doc counts when the newest 120 leave it out
-    final db = _seedMock();
+    final db = _seed();
     for (var i = 0; i < 120; i++) {
       db.put('feed/x$i', {'nick': 'X$i', 'last': _t0 - 60000});
     }
@@ -299,7 +224,7 @@ void main() {
   });
 
   test('writes wait for the server copy and go one at a time', () async {
-    final p = await _phone(db: _seedMock()..holdServer = true);
+    final p = await _phone(db: _seed()..holdServer = true);
     await p.c.start();
     await _settle();
     expect((p.c.st, p.c.mineReady, p.c.joined), (ComState.ready, false, true));
@@ -461,7 +386,7 @@ void main() {
   });
 
   test('a picture that does not go up says so', () async {
-    final db = _seedMock();
+    final db = _seed();
     final store = await LocalStore.open(Directory.systemTemp.createTempSync('nafas_com_'));
     final said = <String>[];
     final c = Community(
@@ -475,13 +400,13 @@ void main() {
     expect(c.hasBlobs, isFalse);
     expect(await c.share(story: false, text: 'x', jpeg: Uint8List(4)), isFalse);
     expect((said.last, c.posting), ('c.photoErr', false));
-    expect(db.raw('feed/me1')!['posts'], _me1()['posts']);
+    expect(db.raw('feed/me1')!['posts'], mockYassine(_t0)['posts']);
     expect(await c.saveProfile(nick: 'Y', bio: '', avatar: Uint8List(4), showDays: false), isFalse);
     expect(said.last, 'c.photoErr');
   });
 
   test('report keeps the last 50 keys', () async {
-    final db = _seedMock()..put('reports/me1', {'keys': [for (var i = 0; i < 50; i++) 'u9:x$i'], 'at': 1});
+    final db = _seed()..put('reports/me1', {'keys': [for (var i = 0; i < 50; i++) 'u9:x$i'], 'at': 1});
     final p = await _ready(db: db);
     expect(await p.c.report('u2:p1'), isTrue);
     expect(p.db.raw('reports/me1'), {
@@ -537,7 +462,7 @@ void main() {
   });
 
   test('two people write to each other', () async {
-    final db = _seedMock();
+    final db = _seed();
     final a = await _ready(db: db), b = await _ready(db: db, uid: 'u2');
     await _settle();
     for (final (uid, p) in [('me1', a), ('u2', b)]) {
@@ -579,13 +504,13 @@ void main() {
     expect(await a.c.sendDm('u3', 'Hello doctor'), isFalse);
     expect(a.said.last, 'c.noKey {"name":"Dr Leila"}');
 
-    db.put('mod/state', _mod(banned: ['u2']));
+    db.put('mod/state', mockMod(banned: ['u2']));
     await _settle();
     expect(a.c.convos(), isEmpty);
   });
 
   test('a message key is never replaced from a cache copy', () async {
-    final db = _seedMock();
+    final db = _seed();
     final p = await _phone(db: db);
     final kp = p256Generate();
     final vault = unb64(p.store.getItem('nafas.vault.me1')!);
@@ -600,14 +525,14 @@ void main() {
     expect(p.said.last, 'com.loading');
 
     db.serverGets();
-    db.put('feed/u2', {..._u2(), 'bio': 'online again'}); // a copy from the server
+    db.put('feed/u2', {...mockSami(_t0), 'bio': 'online again'}); // a copy from the server
     await _settle();
     expect(db.raw('data/users/me1/dmkey'), before);
     expect(db.raw('dm/me1')!['pub'], _pubOf(kp));
   });
 
   test('a broken message reads as c.cantRead', () async {
-    final db = _seedMock();
+    final db = _seed();
     final p = await _ready(db: db);
     final mine = (db.raw('dm/me1')!['pub']! as Map).cast<String, Object?>();
     final u2 = p256Generate(), k = p256Shared(u2.priv, mine)!, iv = randomBytes(12);
@@ -660,7 +585,7 @@ void main() {
 
     _clockNow += 60000;
     p.db.put('feed/u3', {
-      ..._u3(),
+      ...mockLeila(_t0),
       'last': _clockNow,
       'hearts': ['u2:p1', 'me1:m1'],
       'follow': [
@@ -673,9 +598,9 @@ void main() {
   });
 
   test('stories: mine first, doctors, unseen, newest', () async {
-    final db = _seedMock()
+    final db = _seed()
       ..put('feed/u3', {
-        ..._u3(),
+        ...mockLeila(_t0),
         'stories': [
           {'id': 't1', 'at': _t0 - 4 * _oneHour, 'text': 'Drink water', 'bg': 1},
         ],
@@ -688,7 +613,7 @@ void main() {
         ],
       })
       ..put('feed/me1', {
-        ..._me1(),
+        ...mockYassine(_t0),
         'stories': [
           {'id': 'ms', 'at': _t0 - 2 * _oneHour, 'text': 'Me', 'bg': 4},
         ],
@@ -703,7 +628,7 @@ void main() {
   });
 
   test('moderation: approve, reject, hide, ban, revoke', () async {
-    final db = _seedMock()
+    final db = _seed()
       ..put('apply/u4', {'name': 'Dr Sam', 'spec': 'GP', 'country': 'Tunisia', 'reg': 'TN-1', 'at': _t0 - _oneDay})
       ..put('apply/u5', {'name': 'Dr Nour', 'spec': 'Dentist', 'country': 'Tunisia', 'reg': 'TN-2', 'at': 1})
       ..put('apply/u6', {'name': 'No number', 'reg': ''})
@@ -775,7 +700,7 @@ void main() {
   });
 
   test('signing out forgets the account', () async {
-    final db = _seedMock();
+    final db = _seed();
     final p = await _ready(db: db);
     db.put('dm/u2', {'pub': _pubOf(p256Generate()), 'out': <Object?>[]});
     await _settle();
@@ -804,8 +729,8 @@ void main() {
     var heard = 0;
     p.c.addListener(() => heard++);
     db
-      ..put('feed/u2', {..._u2(), 'bio': 'changed'})
-      ..put('feed/me1', {..._me1(), 'bio': 'changed'})
+      ..put('feed/u2', {...mockSami(_t0), 'bio': 'changed'})
+      ..put('feed/me1', {...mockYassine(_t0), 'bio': 'changed'})
       ..put('dm/u2', {'pub': _pubOf(p256Generate()), 'out': <Object?>[]});
     await _settle();
     expect(heard, 0);

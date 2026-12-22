@@ -36,7 +36,8 @@ bool _jsSpace(int c) =>
     c == 0x3000 ||
     c == 0xfeff;
 
-String _jsTrim(String s) {
+/// [s] without JavaScript's whitespace at its ends (String.prototype.trim).
+String jsTrim(String s) {
   var a = 0, b = s.length;
   while (a < b && _jsSpace(s.codeUnitAt(a))) {
     a++;
@@ -51,7 +52,7 @@ String _jsTrim(String s) {
 /// (core.js str); anything else is ''.
 String cleanStr(Object? v, int n) {
   if (v is! String) return '';
-  final s = _jsTrim(v.replaceAll(_cuts, ''));
+  final s = jsTrim(v.replaceAll(_cuts, ''));
   return s.length > n ? s.substring(0, n) : s;
 }
 

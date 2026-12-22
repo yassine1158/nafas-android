@@ -1038,15 +1038,25 @@ class FocusRing extends StatelessWidget {
 
 /// The web app's .f: a label over its input (read together by screen readers), the error under it.
 /// While the input has [focus], it shows the focus ring. A [note] (p.note) goes between the label and
-/// the input.
+/// the input, a hint [after] it (span.note, keyed [afterKey]).
 class NField extends StatelessWidget {
-  const NField({super.key, required this.label, required this.child, this.error, this.focus, this.note});
+  const NField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.error,
+    this.focus,
+    this.note,
+    this.after,
+    this.afterKey,
+  });
 
   final String label;
   final Widget child;
   final String? error;
   final FocusNode? focus;
-  final String? note;
+  final String? note, after;
+  final Key? afterKey;
 
   @override
   Widget build(BuildContext context) {
@@ -1058,11 +1068,73 @@ class NField extends StatelessWidget {
           Text(label, style: text(context, 14, weight: FontWeight.w600, color: c.ink)),
           if (note case final note?) Text(note, style: text(context, 14, color: c.muted)),
           f == null ? child : FocusRing(focus: f, child: child),
+          if (after case final after?) Text(after, key: afterKey, style: text(context, 14, color: c.muted)),
         ]),
       ),
       if (error != null)
         Semantics(liveRegion: true, child: Text(error!, style: text(context, 14, color: c.coral))),
     ]);
+  }
+}
+
+/// A panel's title (h2): balanced lines, read as a heading.
+class PanelHeading extends StatelessWidget {
+  const PanelHeading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: BalancedText(text,
+            textAlign: TextAlign.start, style: display(context, 19, color: NafasColors.of(context).ink)),
+      );
+}
+
+/// The web app's .seg as the account card has it: pill buttons sharing a rounded box's width, the chosen
+/// one teal (aria-pressed). Each is keyed `<keyPrefix>-<id>`.
+class Seg extends StatelessWidget {
+  const Seg({super.key, required this.keyPrefix, required this.items, required this.value, required this.onChanged});
+
+  final String keyPrefix;
+
+  /// Each button's id and words.
+  final List<(String, String)> items;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    const round = BorderRadius.all(Radius.circular(999));
+    return Container(
+      // padding: 4px, inside the 1 px border (a Container adds the border's width).
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: c.card, border: Border.all(color: c.line), borderRadius: round),
+      child: Row(spacing: 4, children: [
+        for (final (id, label) in items)
+          Expanded(
+            child: Pressable(
+              key: Key('$keyPrefix-$id'),
+              toggled: id == value,
+              radius: round,
+              onTap: () => onChanged(id),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 40),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: id == value ? c.teal : null, borderRadius: round),
+                // white-space: nowrap; a word wider than the button runs past its end, as in CSS.
+                child: Text(label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: text(context, 16, weight: FontWeight.w600, color: id == value ? c.onTeal : c.muted)),
+              ),
+            ),
+          ),
+      ]),
+    );
   }
 }
 

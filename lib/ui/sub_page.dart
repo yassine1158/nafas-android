@@ -1,6 +1,6 @@
 /// A page of the app as the web app laid it out: a tab's page starts with the blue header and its
-/// band; a sub-page has the blue bar with the arrow and its name. Both keep clear of the system bars,
-/// the phone's cut-outs and the bottom bar.
+/// band; a sub-page has the blue bar with the arrow and its name; the community's own pages have its bar.
+/// All keep clear of the system bars, the phone's cut-outs and the bottom bar.
 library;
 
 import 'dart:math' as math;
@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'community/com_bar.dart';
 import 'icons.dart';
 import 'router.dart';
 import 'scope.dart';
@@ -34,23 +35,34 @@ SystemUiOverlayStyle pageBars(bool dark) => bandBars.copyWith(
     );
 
 /// The page's side margins (the web app's .wrap): 5% of the width and at least 16 px, clear of the
-/// phone's cut-outs, and the content at most 1120 px wide.
-EdgeInsets gutters(BuildContext context) {
+/// phone's cut-outs, and the content at most 1120 px wide; the community's column (.ig) is at most [max]
+/// = 620 px wide, its margins included.
+EdgeInsets gutters(BuildContext context, {double? max}) {
   final w = MediaQuery.sizeOf(context).width;
   final pad = MediaQuery.paddingOf(context);
   final g = math.max(16.0, w * .05);
-  final centre = math.max(0.0, (w - 1120) / 2);
+  final centre = math.max(0.0, max == null ? (w - 1120) / 2 : (w - max) / 2);
   return EdgeInsets.only(left: centre + math.max(g, pad.left), right: centre + math.max(g, pad.right));
 }
 
 /// A page: [hero] under the header (a tab's page), then [children] inside the side margins.
 /// It remembers how far it was scrolled when you leave it (see NavModel).
 class NafasPage extends StatefulWidget {
-  const NafasPage({super.key, required this.id, this.hero, required this.children});
+  const NafasPage(
+      {super.key, required this.id, this.hero, required this.children, this.title, this.titleExtra, this.maxWidth});
 
   final String id;
   final Widget? hero;
   final List<Widget> children;
+
+  /// A sub-page's title in place of its name: a person's name.
+  final String? title;
+
+  /// What a sub-page's bar shows after the title: a chat's picture (#subX).
+  final Widget? titleExtra;
+
+  /// The content's widest, its margins included (the community's column: 620), else 1120 without them.
+  final double? maxWidth;
 
   @override
   State<NafasPage> createState() => _NafasPageState();
@@ -79,23 +91,34 @@ class _NafasPageState extends State<NafasPage> {
   @override
   Widget build(BuildContext context) {
     final info = pages[widget.id];
-    final sub = info?.parent != null;
+    final sub = info?.parent != null, comBar = info?.bar ?? false;
     // Room under the content: the bottom bar's (Scaffold.extendBody gives its height) and 47 more,
     // as the web app's 110 px + the safe area; with the keyboard open there is no bar, then 16.
     final bar = MediaQuery.paddingOf(context).bottom;
-    final g = gutters(context);
+    final g = gutters(context, max: widget.maxWidth);
     final list = ListView(
       controller: _scroll,
-      padding: EdgeInsets.only(bottom: bar > 0 ? bar + 47 : 16),
+      // Under the community's bar, which the page scrolls under.
+      padding: EdgeInsets.only(
+        top: comBar ? MediaQuery.paddingOf(context).top + comBarHeight : 0,
+        bottom: bar > 0 ? bar + 47 : 16,
+      ),
       children: [
-        if (!sub) const _Header(),
+        if (!sub && !comBar) const _Header(),
         ?widget.hero,
         for (final c in widget.children) Padding(padding: g, child: c),
       ],
     );
     return KeyedSubtree(
       key: ValueKey('page-${widget.id}'),
-      child: sub ? Column(children: [_SubBar(title: context.t(info!.title)), Expanded(child: list)]) : list,
+      child: sub
+          ? Column(children: [
+              _SubBar(title: widget.title ?? context.t(info!.title), extra: widget.titleExtra),
+              Expanded(child: list),
+            ])
+          : comBar
+              ? Stack(children: [list, PositionedDirectional(top: 0, start: 0, end: 0, child: ComBar(page: widget.id))])
+              : list,
     );
   }
 }
@@ -153,11 +176,13 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// A sub-page's bar: the arrow back to where you came from, and the page's name. It stays on top.
+/// A sub-page's bar: the arrow back to where you came from, the page's name and maybe [extra]. It stays on
+/// top.
 class _SubBar extends StatelessWidget {
-  const _SubBar({required this.title});
+  const _SubBar({required this.title, this.extra});
 
   final String title;
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +221,7 @@ class _SubBar extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
+                    key: const Key('subT'),
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
@@ -203,6 +229,10 @@ class _SubBar extends StatelessWidget {
                   ),
                 ),
               ),
+              if (extra case final extra?) ...[
+                const SizedBox(width: 8),
+                KeyedSubtree(key: const Key('subX'), child: extra),
+              ],
             ]),
           ),
         ),

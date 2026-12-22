@@ -3,8 +3,10 @@
 // way. For each language: grouping and decimal marks and when grouping starts, the text around a
 // percent, the patterns of its dates; for each currency: the text before and after the number, and
 // how many decimals it has.
+// For the community: how long ago something was (js/community/data.js ago: Intl.RelativeTimeFormat,
+// short, "now" to "6 days ago", then the day and month).
 // It also writes test/fixtures/format_vectors.json, what the web app wrote for sample numbers and
-// times, for test/formats_test.dart. Run with the same time zone as the Dart tests:
+// times, for test/formats_test.dart and test/community_frame_test.dart. Run with the same time zone as the Dart tests:
 //   TZ=Europe/Paris node tools/gen_formats.cjs
 'use strict';
 const fs = require('fs');
@@ -41,7 +43,27 @@ const pct = (locale, f) => new Intl.NumberFormat(locale, { style: 'percent', max
 const DATES = {
   dt: { dateStyle: 'medium', timeStyle: 'short' }, d: { dateStyle: 'medium' },
   wd: { weekday: 'short' }, mo: { month: 'short' }, hm: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+  dm: { day: 'numeric', month: 'short' },
 };
+
+// js/community/data.js ago, with the time now given.
+function ago(locale, at, now) {
+  const s = Math.max(0, (now - at) / 1000);
+  try {
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+    if (s < 60) return rtf.format(0, 'second');
+    if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
+    if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
+    if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
+  } catch (e) { /* no relative format here */ }
+  return new Date(at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+}
+// Times before a fixed now: each step of ago, both sides of each limit, a time to come, part of a ms,
+// and one too far back for a date.
+const AGO_NOW = new Date(2026, 11, 19, 15, 30, 20).getTime();
+const S = 1000, MIN = 60 * S, HR = 60 * MIN, DY = 24 * HR;
+const AGO_BACK = [0, 999, 59 * S + 999, MIN, MIN + S, 5 * MIN, 59 * MIN + 59 * S, HR, 3 * HR, 23 * HR + 59 * MIN,
+  DY, 2 * DY - 1, 2 * DY, 3 * DY, 6 * DY + 23 * HR, 7 * DY, 30 * DY, 400 * DY, -5 * MIN, 90 * S + 0.5];
 
 // The pattern of a date format, in the letters of ICU patterns: d dd M MM MMM EEE y H HH h hh mm a,
 // and text in single quotes. Read from 3 March 2027, 09:07, where every field shows whether it is
@@ -123,8 +145,8 @@ for (const [y, mo, d, h, mi] of [[2026, 11, 19, 15, 50], [2027, 0, 15, 0, 0], [2
 }
 for (let d = 14; d <= 20; d++) SAMPLE_TIMES.push(new Date(2026, 11, d, d - 6, 30).getTime());
 
-const out = { langs: {}, frac: {}, fmt: {}, unknown: {}, dates: {} };
-const vectors = { tz: process.env.TZ, node: process.version, numbers: {}, dates: {} };
+const out = { langs: {}, frac: {}, fmt: {}, unknown: {}, dates: {}, rel: {} };
+const vectors = { tz: process.env.TZ, node: process.version, numbers: {}, dates: {}, ago: {} };
 const INTS = [0, 0.97, 7, 62.5, 999, 1000, 1234, 12345, 123456, 1234567.8, -3];
 const ONES = [0, 0.05, 0.09, 0.96, 3.1, 3.15, 9.99, 1234.5, 12345.67, 1234567.89];
 const PCTS = [0, 0.004, 0.005, 0.0149, 0.125, 0.455, 0.5, 0.995, 0.999, 1, 0.07, 0.285];
@@ -177,6 +199,11 @@ for (const lang of LANGS) {
       if (render(fmt, ms) !== intl.format(ms)) throw new Error(`${lang} ${k}: ${JSON.stringify(render(fmt, ms))} is not ${JSON.stringify(intl.format(ms))} (${JSON.stringify(fmt)})`);
     }
   }
+  // How long ago: "now", then each count of minutes, hours and days that ago writes.
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+  const counts = (n, unit) => Array.from({ length: n }, (_, i) => rtf.format(-(i + 1), unit));
+  out.rel[lang] = { now: rtf.format(0, 'second'), min: counts(59, 'minute'), hr: counts(23, 'hour'), day: counts(6, 'day') };
+  vectors.ago[lang] = [...AGO_BACK.map(b => AGO_NOW - b), -1e300].map(at => [at, AGO_NOW, ago(locale, at, AGO_NOW)]);
   vectors.numbers[lang] = {
     fmtInt: INTS.map(n => [n, fmtInt(locale, n)]),
     fmt1: ONES.map(n => [n, fmt1(locale, n)]),

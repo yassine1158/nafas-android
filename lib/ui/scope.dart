@@ -1,9 +1,10 @@
-/// What every page reads: the app's state, its words, how it writes money, numbers and dates, face photos
-/// and the page list.
+/// What every page reads: the app's state, its words, how it writes money, numbers and dates, face photos,
+/// the page list and the community.
 library;
 
 import 'package:flutter/widgets.dart';
 
+import '../community/community.dart';
 import '../core/formats.dart';
 import '../data/app_store.dart';
 import '../data/photo_store.dart';
@@ -20,6 +21,8 @@ class NafasScope extends InheritedNotifier<AppStore> {
     required this.formats,
     required this.photos,
     required this.nav,
+    required this.community,
+    required this.askNick,
     required super.child,
   }) : super(notifier: store);
 
@@ -29,10 +32,29 @@ class NafasScope extends InheritedNotifier<AppStore> {
   final PhotoStore photos;
   final NavModel nav;
 
+  /// The community (on Firebase, or off); [ComScope] redraws what reads it as it changes.
+  final Community community;
+
+  /// Bumped when someone must choose a nickname before doing what they tried: the join box, if it shows,
+  /// takes the focus.
+  final ValueNotifier<int> askNick;
+
   static NafasScope of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<NafasScope>()!;
 
   /// The scope for a callback, or for a widget that has no need to rebuild when the state changes.
   static NafasScope read(BuildContext context) => context.getInheritedWidgetOfExactType<NafasScope>()!;
+}
+
+/// Rebuilds the widgets that read it whenever the community changes.
+class ComScope extends InheritedNotifier<Community> {
+  const ComScope({super.key, required Community community, required super.child}) : super(notifier: community);
+
+  static Community of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ComScope>()!.notifier!;
+}
+
+extension NafasCommunity on BuildContext {
+  /// The community; the widget redraws when it changes.
+  Community get com => ComScope.of(this);
 }
 
 extension NafasWords on BuildContext {

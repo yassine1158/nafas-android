@@ -8,6 +8,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'community/feed.dart';
+import 'community/people.dart';
 import 'health.dart';
 import 'me.dart';
 import 'photos.dart';
@@ -19,7 +21,7 @@ import 'sub_page.dart';
 import 'today.dart';
 
 class PageInfo {
-  const PageInfo({required this.tab, this.parent, required this.title});
+  const PageInfo({required this.tab, this.parent, required this.title, this.bar = false});
 
   /// The tab that lights up in the bottom bar.
   final String tab;
@@ -29,6 +31,9 @@ class PageInfo {
 
   /// The translation key of the page's name.
   final String title;
+
+  /// The community bar on top in place of the header (the community's own pages).
+  final bool bar;
 }
 
 /// The bottom bar, in order.
@@ -40,7 +45,7 @@ const pages = <String, PageInfo>{
   'money': PageInfo(tab: 'home', parent: 'home', title: 'pg.money'),
   'health': PageInfo(tab: 'health', title: 'nav.health'),
   'symptoms': PageInfo(tab: 'health', parent: 'health', title: 'sym.title'),
-  'community': PageInfo(tab: 'community', title: 'nav.community'),
+  'community': PageInfo(tab: 'community', title: 'nav.community', bar: true),
   'move': PageInfo(tab: 'move', title: 'nav.move'),
   'games': PageInfo(tab: 'move', parent: 'move', title: 'move.games'),
   'me': PageInfo(tab: 'me', title: 'nav.me'),
@@ -51,11 +56,40 @@ const pages = <String, PageInfo>{
   'photos': PageInfo(tab: 'me', parent: 'me', title: 'photo.section'),
   'prefs': PageInfo(tab: 'me', parent: 'me', title: 'me.settings'),
   'reasons': PageInfo(tab: 'me', parent: 'me', title: 'pf.reasons'),
-  // The community's pages that Me links to; they come with the community.
-  'user': PageInfo(tab: 'community', title: 'c.myProfile'),
-  'inbox': PageInfo(tab: 'community', title: 'c.messages'),
+  // The community's (js/community): its own pages under its bar, and sub-pages. A person's profile and a chat
+  // show the person's name.
+  'post': PageInfo(tab: 'community', parent: 'community', title: 'c.postT'),
+  'explore': PageInfo(tab: 'community', title: 'c.explore', bar: true),
+  'create': PageInfo(tab: 'community', title: 'c.newPost', bar: true),
+  'activity': PageInfo(tab: 'community', title: 'c.activity', bar: true),
+  'inbox': PageInfo(tab: 'community', title: 'c.messages', bar: true),
+  'chat': PageInfo(tab: 'community', parent: 'inbox', title: 'c.messages'),
+  'user': PageInfo(tab: 'community', title: 'c.myProfile', bar: true),
+  'person': PageInfo(tab: 'community', parent: 'community', title: 'c.viewProfile'),
   'doctors': PageInfo(tab: 'me', parent: 'me', title: 'dr.ask'),
+  'mod': PageInfo(tab: 'me', parent: 'me', title: 'mod.title'),
 };
+
+/// Opens [uid]'s profile: mine is one of the community's own pages, another's a sub-page (profile.js).
+void openUser(BuildContext context, String uid) {
+  final s = NafasScope.read(context);
+  s.community.setView(user: uid);
+  s.nav.go(uid == s.community.me ? 'user' : 'person');
+}
+
+/// Opens the post [key] (`<uid>:<id>`) on its own page.
+void openPost(BuildContext context, String key) {
+  final s = NafasScope.read(context);
+  s.community.setView(post: key);
+  s.nav.go('post');
+}
+
+/// Opens the messages with [uid].
+void openChat(BuildContext context, String uid) {
+  final s = NafasScope.read(context);
+  s.community.setView(chat: uid);
+  s.nav.go('chat');
+}
 
 /// The visited pages (nav.js's navS): [stack] starts with Today and ends with the page on screen.
 class NavModel extends ChangeNotifier {
@@ -148,10 +182,11 @@ Widget buildPage(String id) => switch (id) {
       'photos' => const PhotosPage(),
       'move' => const MovePage(),
       'games' => const GamesPage(),
+      'community' => const CommunityPage(),
       _ => PlaceholderPage(id: id),
     };
 
-/// A page still to come: its name and nothing else.
+/// A page still to come: its name and nothing else (a person's for a profile or a chat).
 class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({super.key, required this.id});
 
@@ -160,9 +195,18 @@ class PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = pages[id]!;
+    final com = context.com;
+    final who = switch (id) {
+      'person' => com.viewUser,
+      'chat' => com.viewChat,
+      _ => null,
+    };
     return NafasPage(
       id: id,
-      hero: info.parent == null ? BandHero(title: context.t(info.title)) : null,
+      title: who == null ? null : com.nameOf(who),
+      titleExtra:
+          id == 'chat' && who != null ? ComAvatar(uid: who, name: com.nameOf(who), size: 34, fontSize: 14) : null,
+      hero: info.parent == null && !info.bar ? BandHero(title: context.t(info.title)) : null,
       children: const [],
     );
   }

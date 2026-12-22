@@ -7,6 +7,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../community/community.dart';
+import 'community/com_bar.dart';
 import 'icons.dart';
 import 'router.dart';
 import 'scope.dart';
@@ -199,12 +201,16 @@ class _TabState extends State<_Tab> {
                     child: Container(
                       width: narrow ? 46 : 56,
                       height: 30,
-                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: widget.on ? c.soft : null,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Svg(Glyph.tabs[widget.id]!, size: 22, color: colour),
+                      child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+                        Center(child: Svg(Glyph.tabs[widget.id]!, size: 22, color: colour)),
+                        // Something new in the community: a heart, a follow, a reply or a message (#navDot).
+                        if (widget.id == 'community' && _news(context.com))
+                          PositionedDirectional(top: 0, end: 8, child: RedDot(key: const Key('navDot'), edge: c.bg)),
+                      ]),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -224,6 +230,8 @@ class _TabState extends State<_Tab> {
     );
   }
 }
+
+bool _news(Community com) => com.actUnseen() > 0 || com.dmUnread() > 0;
 
 /// A tab's name, centred, on two lines if it must, but never cut inside a word: a word too wide for
 /// the tab gets smaller until it fits (the web app let it run over the tab's edges).

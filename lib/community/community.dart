@@ -162,6 +162,14 @@ class Community extends ChangeNotifier {
   /// What a reply box holds while the feed redraws.
   String replyText = '';
 
+  /// The person, post or chat to open next; what shows it redraws.
+  void setView({String? user, String? post, String? chat}) {
+    if (user != null) viewUser = user;
+    if (post != null) viewPost = post;
+    if (chat != null) viewChat = chat;
+    _notify();
+  }
+
   String _filter = 'all';
   String? _reply, _menu;
 

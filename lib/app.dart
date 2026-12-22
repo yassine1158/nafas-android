@@ -1,11 +1,14 @@
 /// The Nafas app: its colours by day and night, its language's direction, and its pages. On the first
-/// start of a phone that had the old app, the old app's data moves before anything shows.
+/// start of a phone that had the old app, the old app's data moves before anything shows; then the
+/// community starts.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'community/community.dart';
 import 'core/core.dart' show detectLang;
 import 'core/formats.dart';
 import 'data/app_store.dart';
@@ -33,6 +36,7 @@ class NafasApp extends StatefulWidget {
     this.legacy,
     this.clock,
     this.pageBuilder = buildPage,
+    this.community,
   });
 
   final LocalStore store;
@@ -49,6 +53,9 @@ class NafasApp extends StatefulWidget {
   /// Builds each page (tests give their own).
   final Widget Function(String id) pageBuilder;
 
+  /// The community, on Firebase; without one it is off (com.offApp).
+  final Community? community;
+
   @override
   State<NafasApp> createState() => _NafasAppState();
 }
@@ -62,6 +69,14 @@ class _NafasAppState extends State<NafasApp> {
   /// The person pressed Try again: they wait for this read.
   var _retried = false;
   final _nav = NavModel();
+
+  /// Bumped when someone must choose a nickname first: the join box takes the focus.
+  final _askNick = ValueNotifier(0);
+
+  late final Community _com = widget.community ??
+      Community(connect: () async => null, store: widget.store, clock: widget.clock ?? _ms);
+
+  static int _ms() => DateTime.now().millisecondsSinceEpoch;
 
   /// Made once the old data has moved, from what is saved then.
   AppStore? _app;
@@ -113,14 +128,30 @@ class _NafasAppState extends State<NafasApp> {
   void dispose() {
     _app?.dispose();
     _nav.dispose();
+    _askNick.dispose();
+    if (widget.community == null) _com.dispose();
     super.dispose();
   }
 
-  /// The app's state, made once the old data has moved.
+  /// The app's state, made once the old data has moved; the community starts after its first frame.
   AppStore? _state() {
     if (_move != _Move.over) return null;
-    return _app ??= AppStore(widget.store, deviceLangs: _deviceLangs, clock: widget.clock)
+    if (_app case final app?) return app;
+    final app = _app = AppStore(widget.store, deviceLangs: _deviceLangs, clock: widget.clock)
       ..addListener(_langChanged);
+    _com
+      ..attach(profile: () => app.profile, lang: () => app.lang)
+      ..onJoinFirst = () {
+        _nav.go('community');
+        // As the web app: a moment after the page changed, if the box shows.
+        Timer(const Duration(milliseconds: 80), () {
+          if (mounted) _askNick.value++;
+        });
+      };
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_com.start());
+    });
+    return app;
   }
 
   Widget _beforeStart() {
@@ -163,16 +194,54 @@ class _NafasAppState extends State<NafasApp> {
               formats: widget.formats,
               photos: widget.photos,
               nav: _nav,
-              child: Builder(
-                builder: (context) => Directionality(
-                  textDirection: I18n.dir(NafasScope.of(context).store.lang),
-                  child: ToastHost(child: child!),
+              community: _com,
+              askNick: _askNick,
+              child: ComScope(
+                community: _com,
+                child: Builder(
+                  builder: (context) => Directionality(
+                    textDirection: I18n.dir(NafasScope.of(context).store.lang),
+                    child: ToastHost(child: _ComWords(child: child!)),
+                  ),
                 ),
               ),
             ),
       home: app == null ? _beforeStart() : _Start(pageBuilder: widget.pageBuilder),
     );
   }
+}
+
+/// Lets the community speak: what it says shows as a toast, in the app's language.
+class _ComWords extends StatefulWidget {
+  const _ComWords({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ComWords> createState() => _ComWordsState();
+}
+
+class _ComWordsState extends State<_ComWords> {
+  late final Community _com = NafasScope.read(context).community;
+
+  @override
+  void initState() {
+    super.initState();
+    _com.say = (key, [vars]) {
+      if (!mounted) return;
+      final s = NafasScope.read(context);
+      showToast(context, s.i18n.t(s.store.lang, key, vars));
+    };
+  }
+
+  @override
+  void dispose() {
+    _com.say = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The pages once onboarding is done, else the intro.

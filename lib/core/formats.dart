@@ -5,6 +5,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
@@ -48,7 +49,8 @@ class Formats {
         _dates = {
           for (final l in (j['dates'] as Map).entries)
             l.key as String: {for (final d in (l.value as Map).entries) d.key as String: _DatePattern(d.value as Map)}
-        };
+        },
+        _rel = {for (final e in (j['rel'] as Map? ?? const {}).entries) e.key as String: _Rel(e.value as Map)};
 
   static const asset = 'assets/i18n/formats.json';
 
@@ -66,6 +68,7 @@ class Formats {
   final Map<String, Map<String, _Around>> _fmt;
   final Map<String, _Around> _unknown;
   final Map<String, Map<String, _DatePattern>> _dates;
+  final Map<String, _Rel> _rel;
 
   _Marks _marksOf(String lang) => _marks[lang] ?? _marks['en']!;
 
@@ -97,6 +100,24 @@ class Formats {
   /// The local hour and minute of [ms] on a 24-hour clock (the browser's 2-digit hour and minute, h23),
   /// such as "08:00".
   String hourMinute(int ms, String lang) => _dateIn(lang, 'hm').format(DateTime.fromMillisecondsSinceEpoch(ms));
+
+  /// The local day and month of [ms] (the browser's day: numeric, month: short), such as "12 Dec".
+  String dayMonth(int ms, String lang) => _dateIn(lang, 'dm').format(DateTime.fromMillisecondsSinceEpoch(ms));
+
+  /// How long before [now] [at] was (js/community/data.js ago): "now", "5 min ago", "3 hr ago", "yesterday",
+  /// "3 days ago" (the browser's relative times, short), and from a week on the day and month. A time to come
+  /// is "now". [at] may hold part of a ms, as a doc's time may.
+  String ago(num at, int now, String lang) {
+    final r = _rel[lang] ?? _rel['en']!;
+    final s = math.max(0, (now - at) / 1000);
+    if (s < 60) return r.now;
+    if (s < 3600) return r.min[s ~/ 60 - 1];
+    if (s < 86400) return r.hr[s ~/ 3600 - 1];
+    if (s < 7 * 86400) return r.day[s ~/ 86400 - 1];
+    // As new Date(at): the whole ms toward zero, and no date out of its range.
+    if (at.abs() > 8.64e15) return 'Invalid Date';
+    return dayMonth(at.truncate(), lang);
+  }
 
   _DatePattern _dateIn(String lang, String kind) => (_dates[lang] ?? _dates['en']!)[kind]!;
 
@@ -189,6 +210,19 @@ String _plusOne(String d) {
   if (i < 0) return '1${String.fromCharCodes(c)}';
   c[i]++;
   return String.fromCharCodes(c);
+}
+
+/// The browser's relative times in a language: "now", then 1 to 59 minutes ago, 1 to 23 hours ago and 1 to
+/// 6 days ago.
+class _Rel {
+  _Rel(Map<dynamic, dynamic> j)
+      : now = j['now'] as String,
+        min = [for (final s in j['min'] as List) s as String],
+        hr = [for (final s in j['hr'] as List) s as String],
+        day = [for (final s in j['day'] as List) s as String];
+
+  final String now;
+  final List<String> min, hr, day;
 }
 
 /// A date pattern of the browser (tools/gen_formats.cjs): ICU letters (d dd M MM MMM EEE y H HH h hh mm a)

@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'community/blob_image.dart';
+import 'community/community.dart';
+import 'community/firebase.dart';
 import 'core/formats.dart';
 import 'data/local_store.dart';
 import 'data/migration.dart';
@@ -18,7 +21,12 @@ Future<void> main() async {
   final dir = await getApplicationSupportDirectory();
   final (store, i18n, formats) = await (LocalStore.open(dir), I18n.load(), Formats.load()).wait;
   final photos = await PhotoStore.open(dir, store);
+  // The community's pictures are kept with the app's cache: the phone may clear them, they come again.
+  BlobImage.dir = await getApplicationCacheDirectory();
   // The old app only ever ran on Android: there is something to move only there.
   final legacy = Platform.isAndroid && await prepareMigration(store, dir) ? LegacyReader() : null;
-  runApp(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: legacy));
+  final community =
+      Community(connect: () => startFirebase(store), store: store, clock: () => DateTime.now().millisecondsSinceEpoch);
+  runApp(NafasApp(
+      store: store, photos: photos, i18n: i18n, formats: formats, legacy: legacy, community: community));
 }
