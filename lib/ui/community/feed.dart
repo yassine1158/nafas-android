@@ -1,7 +1,7 @@
 /// The community's feed page (index.html section community, js/community/feed.js renderFeed): what it
 /// says while it is off or loading, the account card until you are signed in, the rules and a nickname
-/// box until you join, a note when nothing can be written; then the filter and the posts, or a word when
-/// there are none. And a post's own page (renderPostPage).
+/// box until you join, a note when nothing can be written; then the stories, the filter and the posts, or a
+/// word when there are none. And a post's own page (renderPostPage).
 library;
 
 import 'dart:async';
@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'account.dart';
 import 'post_card.dart';
+import 'stories.dart';
 
 class FeedPage extends StatelessWidget {
   const FeedPage({super.key});
@@ -41,6 +42,7 @@ class FeedPage extends StatelessWidget {
       if (st == ComState.signin) const AccountCard(),
       if (ready && !com.ro && !com.joined) const JoinPanel(),
       if (ready && com.ro) ComNote(key: const Key('cmRO'), words: context.t('com.readOnly')),
+      if (ready) const Bleed(key: ValueKey('stories'), child: StoriesRow()),
       if (ready)
         Seg(
           key: const Key('cmFilter'),

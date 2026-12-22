@@ -1,6 +1,8 @@
 // Screenshots of the community in the web screenshots' states, to compare with them side by side: its frame
-// (shots20.py: the account card, the rules and nickname box, a feed with no posts) and its posts (shots21.py:
-// tools/mock.js's feed down the page, the doctors' filter, a menu, a reply box, a post's page).
+// (shots20.py: the account card, the rules and nickname box, a feed with no posts), its posts (shots21.py:
+// tools/mock.js's feed down the page, the doctors' filter, a menu, a reply box, a post's page) and its stories
+// (shots22.py: the row, mine and Dr Leila's too, a story on screen held at its start).
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/community/stories.dart';
 import 'package:nafas/ui/router.dart';
 import 'package:nafas/ui/scope.dart';
 import 'package:nafas/ui/shell.dart';
@@ -96,14 +99,17 @@ void main() {
 
     /// The feed of tools/mock.js in [lang], scrolled to [y] (shots21.py), after [then].
     Future<void> shot(WidgetTester t, String name, String lang,
-        {bool dark = false, List<double> ys = const [0], void Function(BuildContext shell)? then}) async {
+        {bool dark = false,
+        List<double> ys = const [0],
+        MemoryDb? db,
+        void Function(BuildContext shell)? then}) async {
       if (dark) t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       t.platformDispatcher.localesTestValue = [_locales[lang]!];
       addTearDown(() {
         t.platformDispatcher.clearPlatformBrightnessTestValue();
         t.platformDispatcher.clearLocalesTestValue();
       });
-      await openCommunity(t, lang: lang);
+      await openCommunity(t, lang: lang, db: db);
       await comGo(t, 'community');
       then?.call(t.element(find.byType(Shell)));
       await comFlush(t);
@@ -134,6 +140,44 @@ void main() {
     }
     testWidgets('feed, a reply box',
         (t) => shot(t, 'feed-reply', 'en', ys: const [560.0], then: (_) => _com(t).reply = 'u2:p1'));
+
+    // My story, and Dr Leila's (shots22.py MOCK_MINE).
+    MemoryDb mine() => seedMock(now)
+      ..put('feed/me1', {
+        ...mockYassine(now),
+        'stories': [
+          {'id': 'y1', 'at': now - 2 * hour, 'text': 'One week!', 'bg': 4},
+        ],
+      })
+      ..put('feed/u3', {
+        ...mockLeila(now),
+        'stories': [
+          {'id': 'l1', 'at': now - 5 * hour, 'text': 'Drink water', 'bg': 0},
+        ],
+      });
+    for (final lang in ['en', 'ar']) {
+      testWidgets('the stories row $lang', (t) => shot(t, 'story-row', lang));
+    }
+    testWidgets('the stories row en dark', (t) => shot(t, 'story-row', 'en', dark: true));
+    testWidgets('the stories row, mine and a doctor\'s', (t) => shot(t, 'story-row-mine', 'en', db: mine()));
+
+    /// [uid]'s story on screen, held at its start (the web shot pauses it at once).
+    Future<void> story(WidgetTester t, String name, String lang, String uid, {MemoryDb? db}) async {
+      t.platformDispatcher.localesTestValue = [_locales[lang]!];
+      addTearDown(t.platformDispatcher.clearLocalesTestValue);
+      await openCommunity(t, lang: lang, db: db);
+      await comGo(t, 'community');
+      unawaited(openStory(t.element(find.byType(Shell)), uid));
+      await comFlush(t);
+      final hold = await t.startGesture(t.getCenter(find.byKey(const Key('stTap'))));
+      await snap(t, '$name-0-$lang');
+      await hold.up();
+    }
+
+    for (final lang in ['en', 'ar']) {
+      testWidgets('a story $lang', (t) => story(t, 'story-text', lang, 'u2'));
+    }
+    testWidgets('my story', (t) => story(t, 'story-mine', 'en', 'me1', db: mine()));
   });
 }
 

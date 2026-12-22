@@ -140,8 +140,9 @@ void main() {
     expect(t.widget<StoryRing>(find.descendant(of: post, matching: find.byType(StoryRing))).unseen, isTrue);
     final who = t.widget<Text>(comKey('who-u2:p1')).style!;
     expect((who.fontSize, who.fontWeight, who.height), (15, FontWeight.w700, 1.3));
-    expect(t.getRect(comKey('pM-u2:p1')), const Rect.fromLTWH(0, 199, 360, 450));
-    expect(t.getRect(comKey('ring-u2:p1')), const Rect.fromLTWH(18, 147, 44, 44));
+    // Under the stories row: 106.6 px high on the web (305.6 and 253.6), 107 here (its names' line is 16 px).
+    expect(t.getRect(comKey('pM-u2:p1')), const Rect.fromLTWH(0, 306, 360, 450));
+    expect(t.getRect(comKey('ring-u2:p1')), const Rect.fromLTWH(18, 254, 44, 44));
     final media = t.widget<DecoratedBox>(comKey('pM-u2:p1')).decoration as BoxDecoration;
     expect(media.gradient, postBackground(c.items['u2:p1']!));
     final words = t.widget<BalancedText>(comKey('pText-u2:p1'));
@@ -157,7 +158,7 @@ void main() {
     // The mood, at the media's bottom start.
     expect(_plain(t, 'mt-u2:p1'), 'Proud');
     final mood = t.getRect(comKey('mood-u2:p1'));
-    expect((mood.left, mood.bottom), (14, 199 + 450 - 14));
+    expect((mood.left, mood.bottom), (14, 306 + 450 - 14));
     expect(t.widget<BalancedText>(comKey('pText-me1:m1')).style.fontSize, closeTo(25.2, 1e-9));
 
     // A hard day: the warm colour and its word.
@@ -460,7 +461,7 @@ void main() {
     final f = await _feed(t);
     // Not stretched: each as wide as its word.
     final filter = t.getRect(comKey('cmFilter'));
-    expect((filter.left, filter.top), (18, 97));
+    expect((filter.left, filter.top), (18, 204), reason: 'under the stories row (203.6 on the web)');
     expect(t.getSize(comKey('f-all')).width, lessThan(60));
     expect((_pressed(t, 'f-all'), _pressed(t, 'f-follow')), (true, false));
     expect(_posts(t), ['u2:p1', 'me1:m1', 'u3:d1', 'u2:p2']);

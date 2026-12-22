@@ -20,6 +20,7 @@ import '../sub_page.dart' show gutters;
 import '../theme.dart';
 import '../widgets.dart';
 import 'people.dart';
+import 'stories.dart';
 
 /// The colours text posts and stories sit on (data.js PG).
 const postGradients = [
@@ -325,7 +326,7 @@ class _PostCardState extends State<PostCard> {
                       // text-shadow: 0 2px 16px rgba(0,0,0,.18), as CSS blurs it.
                       shadows: doctor
                           ? null
-                          : const [Shadow(color: Color(0x2E000000), offset: Offset(0, 2), blurRadius: _textBlur)],
+                          : const [postTextShadow],
                     ),
                   ),
                 ),
@@ -424,6 +425,9 @@ class _PostCardState extends State<PostCard> {
 /// CSS blurs a text shadow of 16 px as a sigma of 8; Flutter's blurRadius gives 0.57735 r + 0.5.
 const _textBlur = (16 / 2 - .5) / .57735;
 
+/// The shadow under a text post's or a story's words (text-shadow: 0 2px 16px rgba(0,0,0,.18)).
+const postTextShadow = Shadow(color: Color(0x2E000000), offset: Offset(0, 2), blurRadius: _textBlur);
+
 /// The small words on a post's picture (.mt, .drT): 600 13px in the display font, line-height normal.
 TextStyle _label(BuildContext context, Color colour) => display(context, 13,
     color: colour, tracking: 0, height: displayNormal(13), rtlHeight: displayNormalArabic(13));
@@ -450,14 +454,23 @@ class _Header extends StatelessWidget {
     // .pH .rg: 44 px with a 2 px ring, and 2 px of the page's colour inside it; 40 px without a story.
     final picture = ComAvatar(uid: p.uid, name: name, size: stories.isEmpty ? 40 : 36, fontSize: 16);
     return Row(spacing: 10, children: [
-      SizedBox(
-        key: Key('ring-$key'),
-        width: 44,
-        height: 44,
-        child: stories.isEmpty
-            ? Center(child: picture)
-            : StoryRing(width: 2, unseen: stories.any((s) => !com.seen(s.key)), child: picture),
-      ),
+      if (stories.isEmpty)
+        SizedBox(key: Key('ring-$key'), width: 44, height: 44, child: Center(child: picture))
+      else
+        // .stOpen: the ring opens their stories.
+        Pressable(
+          key: Key('ring-$key'),
+          onTap: () => openStory(context, p.uid),
+          radius: const BorderRadius.all(Radius.circular(22)),
+          child: Semantics(
+            label: name,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: StoryRing(width: 2, unseen: stories.any((s) => !com.seen(s.key)), child: picture),
+            ),
+          ),
+        ),
       Expanded(
         child: Pressable(
           onTap: () => openUser(context, p.uid),
