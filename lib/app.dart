@@ -2,8 +2,11 @@
 /// start of a phone that had the old app, the old app's data moves before anything shows.
 library;
 
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'core/core.dart' show detectLang;
 import 'core/formats.dart';
 import 'data/app_store.dart';
 import 'data/local_store.dart';
@@ -18,6 +21,7 @@ import 'ui/sub_page.dart';
 import 'ui/theme.dart';
 import 'ui/toast.dart';
 import 'ui/welcome.dart';
+import 'ui/widgets.dart' show ButtonKind, NButton;
 
 class NafasApp extends StatefulWidget {
   const NafasApp({
@@ -49,8 +53,14 @@ class NafasApp extends StatefulWidget {
   State<NafasApp> createState() => _NafasAppState();
 }
 
+/// Where the old data's move is: reading, failed (the person chooses what next) or over.
+enum _Move { reading, failed, over }
+
 class _NafasAppState extends State<NafasApp> {
-  late bool _moving = widget.legacy != null;
+  late _Move _move = widget.legacy == null ? _Move.over : _Move.reading;
+
+  /// The person pressed Try again: they wait for this read.
+  var _retried = false;
   final _nav = NavModel();
 
   /// Made once the old data has moved, from what is saved then.
@@ -64,16 +74,39 @@ class _NafasAppState extends State<NafasApp> {
     if (l != _lang) setState(() => _lang = l);
   }
 
+  List<String> get _deviceLangs =>
+      [for (final l in WidgetsBinding.instance.platformDispatcher.locales) l.toLanguageTag()];
+
   @override
   void initState() {
     super.initState();
     I18n.useLatinDigits();
-    final legacy = widget.legacy;
-    if (legacy == null) return;
-    migrateOnce(widget.store, widget.photos, read: legacy.read).then((s) {
+    if (widget.legacy != null) _read();
+  }
+
+  void _read() {
+    migrateOnce(widget.store, widget.photos, read: widget.legacy!.read, clock: widget.clock).then((s) {
       debugPrint('Nafas data move: ${s.name}');
-      if (mounted) setState(() => _moving = false);
+      if (mounted) setState(() => _move = s == MigrationStatus.failed ? _Move.failed : _Move.over);
     });
+  }
+
+  void _retry() {
+    setState(() {
+      _move = _Move.reading;
+      _retried = true;
+    });
+    _read();
+  }
+
+  Future<void> _startWithout() async {
+    try {
+      await skipMigration(widget.store, clock: widget.clock);
+    } on FileSystemException catch (e) {
+      // Not saved: the next start asks again.
+      debugPrint('Nafas could not save: $e');
+    }
+    if (mounted) setState(() => _move = _Move.over);
   }
 
   @override
@@ -85,12 +118,29 @@ class _NafasAppState extends State<NafasApp> {
 
   /// The app's state, made once the old data has moved.
   AppStore? _state() {
-    if (_moving) return null;
-    return _app ??= AppStore(
-      widget.store,
-      deviceLangs: [for (final l in WidgetsBinding.instance.platformDispatcher.locales) l.toLanguageTag()],
-      clock: widget.clock,
-    )..addListener(_langChanged);
+    if (_move != _Move.over) return null;
+    return _app ??= AppStore(widget.store, deviceLangs: _deviceLangs, clock: widget.clock)
+      ..addListener(_langChanged);
+  }
+
+  Widget _beforeStart() {
+    final view = widget.legacy!.view();
+    if (_move == _Move.reading) {
+      return _Moving(
+        view: view,
+        child: _retried
+            ? const Center(key: Key('updBusy'), child: CircularProgressIndicator(color: Color(0xFFF2F6FF)))
+            : null,
+      );
+    }
+    final lang = detectLang(_deviceLangs);
+    return _Moving(
+      view: view,
+      child: Directionality(
+        textDirection: I18n.dir(lang),
+        child: _MoveFailed(t: (k) => widget.i18n.t(lang, k), onRetry: _retry, onStartWithout: _startWithout),
+      ),
+    );
   }
 
   @override
@@ -120,7 +170,7 @@ class _NafasAppState extends State<NafasApp> {
                 ),
               ),
             ),
-      home: app == null ? _Moving(view: widget.legacy!.view()) : _Start(pageBuilder: widget.pageBuilder),
+      home: app == null ? _beforeStart() : _Start(pageBuilder: widget.pageBuilder),
     );
   }
 }
@@ -137,11 +187,13 @@ class _Start extends StatelessWidget {
       : const Welcome();
 }
 
-/// While the old data moves: the launch screen's colour, over the WebView that reads it.
+/// While the old data moves: the launch screen's colour, over the WebView that reads it, and [child] over
+/// that.
 class _Moving extends StatelessWidget {
-  const _Moving({required this.view});
+  const _Moving({required this.view, this.child});
 
   final Widget view;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +203,55 @@ class _Moving extends StatelessWidget {
       child: Stack(children: [
         Positioned(left: 0, top: 0, child: view),
         Positioned.fill(child: ColoredBox(color: dark ? const Color(0xFF0F2A7A) : const Color(0xFF1846D1))),
+        if (child case final child?) Positioned.fill(child: child),
       ]),
+    );
+  }
+}
+
+/// After a failed move: the person's progress is still on the phone, and nothing has been saved yet
+/// that it would have to fit with. They try again, or start without it (it stays on the phone).
+class _MoveFailed extends StatelessWidget {
+  const _MoveFailed({required this.t, required this.onRetry, required this.onStartWithout});
+
+  final String Function(String key) t;
+  final VoidCallback onRetry, onStartWithout;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final pad = MediaQuery.paddingOf(context);
+    // Material gives the words their text style.
+    return Material(
+      type: MaterialType.transparency,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(24, pad.top + 24, 24, pad.bottom + 24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height - pad.vertical - 48),
+          child: Column(
+            key: const Key('moveFailed'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(t('upd.title'), key: const Key('updTitle'), style: display(context, 26, color: c.bInk)),
+              ),
+              const SizedBox(height: 12),
+              Text(t('upd.text'), key: const Key('updText'), style: text(context, 17, color: c.bMuted)),
+              const SizedBox(height: 28),
+              NButton(key: const Key('updRetry'), label: t('upd.retry'), kind: ButtonKind.mint, onPressed: onRetry),
+              const SizedBox(height: 12),
+              NButton(
+                key: const Key('updSkip'),
+                label: t('upd.skip'),
+                kind: ButtonKind.onBand,
+                onPressed: onStartWithout,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

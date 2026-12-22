@@ -26,11 +26,13 @@ const oldAppBase = 'https://appassets.androidplatform.net/assets/www/';
 /// Set once the move is done (or found nothing to move); never removed, not even by a reset,
 /// or the old data would come back.
 const migratedKey = 'nafas.migrated';
-const _triesKey = 'nafas.migrateTries';
-const _maxTries = 3;
+
+/// Set when, after a failed move, the person chose to start without the old data: it is not read again
+/// (it stays in the WebView, so a later version could still read it).
+const skippedKey = 'nafas.migrateSkipped';
 
 /// The new app's own keys: never taken from the old storage.
-const _ownKeys = {migratedKey, _triesKey, PhotoStore.key};
+const _ownKeys = {migratedKey, skippedKey, PhotoStore.key};
 
 class LegacyPhoto {
   const LegacyPhoto({required this.id, required this.at, required this.type, required this.bytes});
@@ -142,36 +144,47 @@ Future<MigrationResult> importLegacy(LegacyExport x, LocalStore store, PhotoStor
   return MigrationResult(keys: keys, photos: added, fresh: x.local.isEmpty && x.photos.isEmpty);
 }
 
-enum MigrationStatus { alreadyDone, moved, fresh, failed, gaveUp }
+enum MigrationStatus { alreadyDone, moved, fresh, failed, skipped }
 
-int _tries(LocalStore store) => int.tryParse(store.getItem(_triesKey) ?? '') ?? 0;
+int _now(int Function()? clock) => clock?.call() ?? DateTime.now().millisecondsSinceEpoch;
 
-/// Whether this start should try the move (not done yet, fewer than three failed tries).
-bool needsMigration(LocalStore store) => store.getItem(migratedKey) == null && _tries(store) < _maxTries;
+/// Whether the old data still has to be moved (not done, and the person did not start without it).
+bool needsMigration(LocalStore store) => store.getItem(migratedKey) == null && store.getItem(skippedKey) == null;
 
-/// Moves the old app's data once. Marked done only when it worked; a failure is tried again at the
-/// next start, three times at most (a slow failure would hold up every start).
+/// The old app was a WebView: its storage is in app_webview/, next to the app's files/ ([supportDir]).
+/// Without that folder the old app never ran on this phone.
+Future<bool> hasOldAppData(Directory supportDir) => Directory('${supportDir.parent.path}/app_webview').exists();
+
+/// Before the first start's read: true when there is old data to read. On a phone where the old app never
+/// ran, the move is done at once (nothing to move, and no WebView is started).
+Future<bool> prepareMigration(LocalStore store, Directory supportDir, {int Function()? clock}) async {
+  if (!needsMigration(store)) return false;
+  if (await hasOldAppData(supportDir)) return true;
+  await store.setItem(migratedKey, jsonEncode({'at': _now(clock), 'keys': 0, 'photos': 0}));
+  return false;
+}
+
+/// After a failed move, the person starts without the old data: it is not read again.
+Future<void> skipMigration(LocalStore store, {int Function()? clock}) =>
+    store.setItem(skippedKey, jsonEncode({'at': _now(clock)}));
+
+/// Moves the old app's data. Marked done only when it worked: after a failure the person is asked to try
+/// again or to start without it (until then nothing is saved that the old data would have to fit with),
+/// and a start that ends there tries again.
 Future<MigrationStatus> migrateOnce(LocalStore store, PhotoStore photos,
     {required Future<LegacyExport?> Function() read, int Function()? clock}) async {
   if (store.getItem(migratedKey) != null) return MigrationStatus.alreadyDone;
-  final tries = _tries(store);
-  if (tries >= _maxTries) return MigrationStatus.gaveUp;
+  if (store.getItem(skippedKey) != null) return MigrationStatus.skipped;
   try {
     final x = await read();
     if (x != null) {
       final r = await importLegacy(x, store, photos);
-      final at = clock?.call() ?? DateTime.now().millisecondsSinceEpoch;
-      await store.setItem(migratedKey, jsonEncode({'at': at, 'keys': r.keys, 'photos': r.photos}));
+      await store.setItem(migratedKey, jsonEncode({'at': _now(clock), 'keys': r.keys, 'photos': r.photos}));
       return r.fresh ? MigrationStatus.fresh : MigrationStatus.moved;
     }
   } catch (e) {
-    // Whatever went wrong, the app starts; the old data is still where it was.
+    // Whatever went wrong, the old data is still where it was.
     debugPrint('Nafas could not move the old data: $e');
-  }
-  try {
-    await store.setItem(_triesKey, '${tries + 1}');
-  } on FileSystemException catch (e) {
-    debugPrint('Nafas could not save: $e');
   }
   return MigrationStatus.failed;
 }
@@ -192,28 +205,34 @@ abstract class LegacySource {
 }
 
 /// Reads it in a WebView at the old app's address. The WebView is shown (1×1, covered by the
-/// launch colour) while it reads: a WebView outside the widget tree is not promised to run.
+/// launch colour) while it reads: a WebView outside the widget tree is not promised to run. Each read
+/// has its own WebView, so a late message from a read that timed out never mixes into the next one.
 class LegacyReader implements LegacySource {
   LegacyReader({this.timeout = const Duration(seconds: 20), AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
   final Duration timeout;
   final AssetBundle _bundle;
-  late final WebViewController _web = WebViewController();
+  WebViewController? _web;
+  var _reads = 0;
+
+  WebViewController get _current => _web ??= WebViewController();
 
   @override
-  Widget view() => SizedBox(width: 1, height: 1, child: WebViewWidget(controller: _web));
+  Widget view() => SizedBox(width: 1, height: 1, child: WebViewWidget(key: ObjectKey(_current), controller: _current));
 
   @override
   Future<LegacyExport?> read() async {
+    if (_reads++ > 0) _web = WebViewController();
+    final web = _current;
     final c = ExportCollector();
     final over = Completer<void>();
     try {
       final js = await _bundle.loadString('assets/migrate/export.js');
-      await _web.setJavaScriptMode(JavaScriptMode.unrestricted);
-      await _web.addJavaScriptChannel('NafasExport', onMessageReceived: (m) {
+      await web.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await web.addJavaScriptChannel('NafasExport', onMessageReceived: (m) {
         if (c.add(m.message) && !over.isCompleted) over.complete();
       });
-      await _web.loadHtmlString(exportPage(js), baseUrl: oldAppBase);
+      await web.loadHtmlString(exportPage(js), baseUrl: oldAppBase);
       await over.future.timeout(timeout);
     } catch (e) {
       debugPrint("Nafas could not read the old app's data: $e");

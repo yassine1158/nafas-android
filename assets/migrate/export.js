@@ -54,7 +54,13 @@
       // The ones the old app showed: a picture and a time.
       for (const x of await allPhotos(db)) {
         if (!x || typeof x.id !== 'string' || !Number.isFinite(x.at) || !(x.blob instanceof Blob) || !x.blob.size) continue;
-        send({ t: 'photo', id: x.id, at: x.at, type: x.blob.type || '', b64: await base64(x.blob) });
+        let b64;
+        try {
+          b64 = await base64(x.blob);
+        } catch (e) {
+          continue; // its file is gone (the old app was stopped while saving it): the rest still moves
+        }
+        send({ t: 'photo', id: x.id, at: x.at, type: x.blob.type || '', b64 });
         n++;
       }
     } finally {

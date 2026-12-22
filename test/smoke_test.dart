@@ -12,18 +12,21 @@ import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
 import '../test_screens/temp_dir.dart';
 
-/// Stands in for the WebView: answers when told to.
+/// Stands in for the WebView: each read answers when told to.
 class FakeSource implements LegacySource {
-  final answer = Completer<LegacyExport?>();
-  var reads = 0;
+  final _answers = <Completer<LegacyExport?>>[];
+  int get reads => _answers.length;
+
+  /// Answers the last read.
+  void reply(LegacyExport? x) => _answers.last.complete(x);
 
   @override
   Widget view() => const SizedBox(key: Key('legacy'), width: 1, height: 1);
 
   @override
   Future<LegacyExport?> read() {
-    reads++;
-    return answer.future;
+    _answers.add(Completer<LegacyExport?>());
+    return _answers.last.future;
   }
 }
 
@@ -62,8 +65,9 @@ void main() {
     final src = FakeSource();
     await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: src));
     expect(find.byKey(const Key('legacy')), findsOneWidget);
+    expect(find.byKey(const Key('updBusy')), findsNothing);
     expect(find.text('Nafas'), findsNothing);
-    src.answer.complete(const LegacyExport(local: {'nafas.games': '{"quiz":1}'}, photos: []));
+    src.reply(const LegacyExport(local: {'nafas.games': '{"quiz":1}'}, photos: []));
     await settle(t, find.text('Nafas'));
     expect(find.text('Nafas'), findsOneWidget);
     expect(find.byKey(const Key('legacy')), findsNothing);
@@ -72,14 +76,65 @@ void main() {
     expect(src.reads, 1);
   });
 
-  testWidgets('when the old data cannot be read the app still starts, and tries again next time', (t) async {
+  Finder text(String s) => find.byWidgetPredicate((w) => w is Text && (w.data == s || w.semanticsLabel == s));
+
+  testWidgets("when the old data cannot be read, the person is told it is still on the phone; Try again reads it "
+      'again', (t) async {
     final (store, photos) = await open(t);
     final src = FakeSource();
     await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: src));
-    src.answer.complete(null);
+    src.reply(null);
+    await settle(t, find.byKey(const Key('updRetry')));
+    for (final k in ['upd.title', 'upd.text', 'upd.retry', 'upd.skip']) {
+      expect(text(i18n.t('en', k)), findsOneWidget, reason: k);
+    }
+    final title = find.ancestor(of: text(i18n.t('en', 'upd.title')), matching: find.byType(Semantics)).first;
+    expect(t.widget<Semantics>(title).properties.header, isTrue);
+    // The WebView stays, warm for the next read; the app has not started.
+    expect(find.byKey(const Key('legacy')), findsOneWidget);
+    expect(find.text('Nafas'), findsNothing);
+    expect(store.getItem(migratedKey), isNull);
+
+    await t.tap(find.byKey(const Key('updRetry')));
+    await t.pump();
+    expect(src.reads, 2);
+    expect(find.byKey(const Key('updRetry')), findsNothing);
+    expect(find.byKey(const Key('legacy')), findsOneWidget);
+    // This time the person is waiting: it shows that something is going on.
+    expect(find.byKey(const Key('updBusy')), findsOneWidget);
+    src.reply(const LegacyExport(local: {'nafas.games': '{"quiz":1}'}, photos: []));
     await settle(t, find.text('Nafas'));
     expect(find.text('Nafas'), findsOneWidget);
+    expect(store.getItem('nafas.games'), '{"quiz":1}');
+    expect(store.getItem(migratedKey), isNotNull);
+  });
+
+  testWidgets('Start without it: the app starts as new and the old data is not read again', (t) async {
+    final (store, photos) = await open(t);
+    final src = FakeSource();
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: src));
+    src.reply(null);
+    await settle(t, find.byKey(const Key('updSkip')));
+    await t.tap(find.byKey(const Key('updSkip')));
+    await settle(t, find.text('Nafas'));
+    expect(find.text('Nafas'), findsOneWidget);
+    expect(find.byKey(const Key('legacy')), findsNothing);
+    expect(store.getItem(skippedKey), isNotNull);
     expect(store.getItem(migratedKey), isNull);
-    expect(needsMigration(store), isTrue);
+    expect(needsMigration(store), isFalse);
+    expect(src.reads, 1);
+  });
+
+  testWidgets("the screen speaks the phone's language, right to left in Arabic", (t) async {
+    t.platformDispatcher.localesTestValue = const [Locale('ar')];
+    addTearDown(t.platformDispatcher.clearLocalesTestValue);
+    final (store, photos) = await open(t);
+    final src = FakeSource();
+    await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: src));
+    src.reply(null);
+    await settle(t, find.byKey(const Key('updRetry')));
+    expect(text(i18n.t('ar', 'upd.title')), findsOneWidget);
+    expect(text(i18n.t('ar', 'upd.retry')), findsOneWidget);
+    expect(Directionality.of(t.element(find.byKey(const Key('updRetry')))), TextDirection.rtl);
   });
 }

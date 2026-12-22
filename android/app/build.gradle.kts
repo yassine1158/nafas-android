@@ -12,6 +12,12 @@ val preview = System.getenv("NAFAS_PREVIEW") == "1"
 // over the old one, the WebView version included. Never change or delete that key.
 val nafasKey = rootProject.file("../signing/nafas.keystore")
 
+// Native code only for the ABIs Flutter builds its own code for (`flutter build apk --target-platform ...`; the
+// APKs people install are ARM only, see tools/check_apk.sh). A plugin's library for one more ABI would make a
+// device of that ABI pick it, then find no Flutter there.
+val flutterAbis = mapOf("android-arm" to "armeabi-v7a", "android-arm64" to "arm64-v8a", "android-x64" to "x86_64")
+val targetAbis = (findProperty("target-platform") as String?)?.split(",")?.mapNotNull(flutterAbis::get).orEmpty()
+
 android {
     namespace = "com.nafas.app"
     compileSdk = flutter.compileSdkVersion
@@ -41,6 +47,14 @@ android {
         resValues = true
     }
 
+    // Native code goes in the APK compressed: about half the download (the APK is installed from a link),
+    // and Android unpacks it once at install. tools/check_apk.sh checks it.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     defaultConfig {
         applicationId = "com.nafas.app"
         minSdk = 26
@@ -49,6 +63,12 @@ android {
         versionName = flutter.versionName
         if (preview) applicationIdSuffix = ".preview"
         resValue("string", "app_name", if (preview) "Nafas Flutter" else "Nafas")
+        if (targetAbis.isNotEmpty()) {
+            ndk {
+                abiFilters.clear()
+                abiFilters += targetAbis
+            }
+        }
     }
 
     buildTypes {

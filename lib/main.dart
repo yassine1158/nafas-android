@@ -19,6 +19,6 @@ Future<void> main() async {
   final (store, i18n, formats) = await (LocalStore.open(dir), I18n.load(), Formats.load()).wait;
   final photos = await PhotoStore.open(dir, store);
   // The old app only ever ran on Android: there is something to move only there.
-  final legacy = Platform.isAndroid && needsMigration(store) ? LegacyReader() : null;
+  final legacy = Platform.isAndroid && await prepareMigration(store, dir) ? LegacyReader() : null;
   runApp(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, legacy: legacy));
 }

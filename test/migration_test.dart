@@ -95,7 +95,8 @@ void main() {
     expect(needsMigration(store), isFalse);
   });
 
-  test('a move that fails is not marked done and is tried again at the next start, three times at most', () async {
+  test('a move that fails is not marked done and is tried again at every start, until it works or the person '
+      'starts without the old data', () async {
     var reads = 0;
     Future<LegacyExport?> fail() async {
       reads++;
@@ -103,13 +104,55 @@ void main() {
     }
 
     expect(needsMigration(store), isTrue);
-    expect(await migrateOnce(store, photos, read: fail), MigrationStatus.failed);
-    expect(store.getItem(migratedKey), isNull);
+    for (var i = 0; i < 4; i++) {
+      expect(await migrateOnce(store, photos, read: fail), MigrationStatus.failed);
+    }
     expect(await migrateOnce(store, photos, read: () async => throw StateError('no WebView')), MigrationStatus.failed);
-    expect(await migrateOnce(store, photos, read: fail), MigrationStatus.failed);
+    expect(store.getItem(migratedKey), isNull);
+    expect(needsMigration(store), isTrue);
+    expect(reads, 4);
+
+    await skipMigration(store, clock: () => 1768030200000);
     expect(needsMigration(store), isFalse);
-    expect(await migrateOnce(store, photos, read: fail), MigrationStatus.gaveUp);
-    expect(reads, 2);
+    expect(jsonDecode(store.getItem(skippedKey)!), {'at': 1768030200000});
+    expect(await migrateOnce(store, photos, read: fail), MigrationStatus.skipped);
+    expect(reads, 4);
+    // Not marked moved: a later version can still read the old data.
+    expect(store.getItem(migratedKey), isNull);
+  });
+
+  test("the new app's own keys are never taken from the old storage", () async {
+    final x = LegacyExport(local: {skippedKey: '{"at":1}', migratedKey: '{"at":1}', 'nafas.games': '{}'}, photos: []);
+    await importLegacy(x, store, photos);
+    expect(store.getItem(skippedKey), isNull);
+    expect(store.getItem(migratedKey), isNull);
+    expect(store.getItem('nafas.games'), '{}');
+  });
+
+  group('before the first read', () {
+    late Directory support;
+    setUp(() => support = Directory('${dir.path}/files')..createSync());
+
+    test("a phone where the old app never ran (no WebView folder next to the app's files): done at once, "
+        'nothing to read', () async {
+      expect(await prepareMigration(store, support, clock: () => 1768030200000), isFalse);
+      expect(jsonDecode(store.getItem(migratedKey)!), {'at': 1768030200000, 'keys': 0, 'photos': 0});
+      expect(needsMigration(store), isFalse);
+    });
+
+    test('a phone where the old app ran (its WebView folder app_webview is there): to be read', () async {
+      Directory('${dir.path}/app_webview/Default').createSync(recursive: true);
+      expect(await prepareMigration(store, support), isTrue);
+      expect(store.getItem(migratedKey), isNull);
+      expect(needsMigration(store), isTrue);
+    });
+
+    test('after a move, or once the person started without it: nothing to read', () async {
+      Directory('${dir.path}/app_webview').createSync();
+      await skipMigration(store);
+      expect(await prepareMigration(store, support), isFalse);
+      expect(store.getItem(migratedKey), isNull);
+    });
   });
 
   test('a good move after a failed one is marked done', () async {

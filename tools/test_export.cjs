@@ -2,8 +2,9 @@
    app's origin, in a page that holds only the script, with NafasExport.postMessage as the channel.
    The old app itself saves the data first (its own store.set and photoDB.put), so the test reads
    exactly what a phone holds. Checks what is sent, that nothing is changed, that a phone without
-   the old app gets an empty export (and no new database), and that a broken photo database gives
-   an error. Writes test/fixtures/legacy_export.json for test/migration_test.dart.
+   the old app gets an empty export (and no new database), that a photo whose file is gone is left
+   out while the rest moves, and that a broken photo database gives an error. Writes
+   test/fixtures/legacy_export.json for test/migration_test.dart.
    Usage: node tools/test_export.cjs            Needs Playwright (require('playwright')). */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -128,6 +129,47 @@ async function test(name, fn) {
     expect(!dbs.some(d => d.name === 'nafas-photos'), 'the export created the photo database');
     fixture.fresh = out;
     await fresh.close();
+  });
+
+  await test('a photo whose file is gone (the old app was stopped while saving it) is left out; the rest moves', async () => {
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nafas-export-'));
+    try {
+      let pctx = await chromium.launchPersistentContext(dir);
+      let page = await pctx.newPage();
+      await page.goto(`${origin}/index.html`);
+      await page.waitForTimeout(1200);
+      const v1 = await page.evaluate(async () => {
+        store.set({ profile: null, events: [{ id: 'e1', type: 'craving', at: Date.UTC(2026, 0, 10) }] });
+        const blob = n => new Blob([new Uint8Array(n).fill(7)], { type: 'image/jpeg' });
+        await photoDB.put({ id: 'p1', at: 1, blob: blob(1111) });
+        await photoDB.put({ id: 'p2', at: 2, blob: blob(2222) });
+        await photoDB.put({ id: 'p3', at: 3, blob: blob(3333) });
+        return localStorage.getItem('nafas.v1');
+      });
+      await pctx.close();
+      const files = [];
+      const walk = d => {
+        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+          const f = path.join(d, e.name);
+          if (e.isDirectory()) walk(f); else files.push(f);
+        }
+      };
+      walk(path.join(dir, 'Default', 'IndexedDB'));
+      const gone = files.filter(f => /\.indexeddb\.blob/.test(f) && fs.statSync(f).size === 2222);
+      expect(gone.length === 1, 'no file for the second photo among ' + files.length);
+      fs.unlinkSync(gone[0]);
+      pctx = await chromium.launchPersistentContext(dir);
+      await pctx.addInitScript(CHANNEL);
+      const { msgs } = await runExport(pctx, origin);
+      const done = msgs[msgs.length - 1], photos = msgs.filter(m => m.t === 'photo');
+      expect(done.t === 'done', 'ended with ' + JSON.stringify(done).slice(0, 200));
+      expect(done.local['nafas.v1'] === v1, 'nafas.v1 differs');
+      expect(done.photos === 2 && photos.map(p => p.id).join() === 'p1,p3', 'photos: ' + photos.map(p => p.id));
+      expect(photos.every(p => Buffer.from(p.b64, 'base64').length === (p.id === 'p1' ? 1111 : 3333)), 'photo bytes differ');
+      await pctx.close();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   await test('a photo database that cannot be read gives an error, not an empty export', async () => {

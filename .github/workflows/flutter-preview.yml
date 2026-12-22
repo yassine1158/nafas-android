@@ -1,0 +1,57 @@
+# Builds a preview of the Flutter app on every push to the flutter branch, after its tests, and
+# publishes it as a pre-release (never the latest release: the phones keep updating from main).
+# The preview installs next to the real app (com.nafas.app.preview, named "Nafas Flutter"), so
+# trying it never touches the real app's data.
+name: Flutter preview
+
+on:
+  push:
+    branches: [flutter]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Tests
+        run: tools/test.sh
+
+      - name: Build the preview APK
+        env:
+          NAFAS_PREVIEW: '1'
+        run: flutter build apk --release --target-platform android-arm,android-arm64
+
+      - name: Check it and name it NafasFlutterPreview.apk
+        run: |
+          tools/check_apk.sh build/app/outputs/flutter-apk/app-release.apk com.nafas.app.preview "Nafas Flutter"
+          cp build/app/outputs/flutter-apk/app-release.apk NafasFlutterPreview.apk
+
+      - name: Publish it as a pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: flutter-preview-${{ github.run_number }}
+          name: Nafas Flutter preview ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          body: >-
+            A preview of the new Nafas, built with Flutter. It installs next to Nafas as "Nafas
+            Flutter" and does not touch Nafas's data. Download NafasFlutterPreview.apk on your
+            Android phone and open it to install.
+          files: NafasFlutterPreview.apk
+          prerelease: true
+          make_latest: false
