@@ -1,7 +1,7 @@
 // The community's feed and a post's page (js/community/feed.js, css/community.css .feed … .bigHeart): how a
 // post looks, cheering, its menu, comments and replies, the filters, read-only, and a post that is gone,
 // on in-memory Firebase with the people of tools/mock.js.
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,11 +19,23 @@ import 'support/com_app.dart';
 import 'support/community_seed.dart';
 import 'support/fake_firebase.dart';
 
-/// What the Text with key [k] says, its inline pictures left out.
-/// What the Text keyed [k] says, without its pictures and its word joiners (U+2060, which show nothing).
+/// What the Text keyed [k] says, as read out: without its pictures, nor the marks that space its words.
 String _plain(WidgetTester t, String k) =>
-    (t.widget<Text>(comKey(k)).textSpan?.toPlainText(includePlaceholders: false) ?? t.widget<Text>(comKey(k)).data!)
-        .replaceAll('\u2060', '');
+    t.widget<Text>(comKey(k)).textSpan?.toPlainText(includePlaceholders: false) ?? t.widget<Text>(comKey(k)).data!;
+
+/// Where the comment keyed [k] draws its time (its last words), on the screen.
+Rect _timeBox(WidgetTester t, String k) {
+  final p = t.renderObject<RenderParagraph>(find.descendant(of: comKey(k), matching: find.byType(RichText)));
+  final all = p.text.toPlainText(includeSemanticsLabels: false);
+  var when = '';
+  p.text.visitChildren((s) {
+    if (s is TextSpan && s.text != null) when = s.text!;
+    return true;
+  });
+  final boxes = p.getBoxesForSelection(TextSelection(baseOffset: all.length - when.length, extentOffset: all.length));
+  return MatrixUtils.transformRect(
+      p.getTransformTo(null), boxes.map((b) => b.toRect()).reduce((a, b) => a.expandToInclude(b)));
+}
 
 /// Whether [f] holds a widget that says [s].
 Finder _says(Finder f, String s) => find.descendant(of: f, matching: find.text(s, findRichText: true));
@@ -48,8 +60,8 @@ Future<void> _centre(WidgetTester t, String k) async {
 }
 
 /// The app on the community's feed, on a phone tall enough for every post to be on screen.
-Future<ComApp> _feed(WidgetTester t, {MemoryDb? db, bool animations = false}) async {
-  final f = await openCommunity(t, db: db, animations: animations);
+Future<ComApp> _feed(WidgetTester t, {MemoryDb? db, bool animations = false, String lang = 'en'}) async {
+  final f = await openCommunity(t, db: db, animations: animations, lang: lang);
   t.view.physicalSize = const Size(720, 16000);
   await comGo(t, 'community');
   return f;
@@ -98,10 +110,11 @@ void main() {
     final c = f.c!;
 
     // PG by the post's key, the warm one on a hard day (data.js bgOf).
-    expect(postBackground(c.items['u2:p1']!), const CssLinearGradient(140, colors: [Color(0xFF0F9B8E), Color(0xFF5FD3A6)]));
-    expect(postBackground(c.items['me1:m1']!), const CssLinearGradient(140, colors: [Color(0xFFFF6A5C), Color(0xFFFFB347)]));
-    expect(postBackground(c.items['u3:d1']!), const CssLinearGradient(140, colors: [Color(0xFFE8325F), Color(0xFFFF9A6B)]));
-    expect(postBackground(c.items['u2:p3']!), const CssLinearGradient(140, colors: [Color(0xFFC2185B), Color(0xFFFF7262)]));
+    CssLinearGradient pg(int from, int to) => CssLinearGradient(140, colors: [Color(from), Color(to)]);
+    expect(postBackground(c.items['u2:p1']!), pg(0xFF0F9B8E, 0xFF5FD3A6));
+    expect(postBackground(c.items['me1:m1']!), pg(0xFFFF6A5C, 0xFFFFB347));
+    expect(postBackground(c.items['u3:d1']!), pg(0xFFE8325F, 0xFFFF9A6B));
+    expect(postBackground(c.items['u2:p3']!), pg(0xFFC2185B, 0xFFFF7262));
     // fsOf: by the number of characters, clamped to the screen's width.
     expect([for (final n in [49, 50, 119, 120, 259, 260]) postFontSize('x' * n, 360)], [
       closeTo(25.2, 1e-9),
@@ -139,7 +152,8 @@ void main() {
       const Color(0xFFFFFFFF),
     ));
     // text-shadow: 0 2px 16px rgba(0,0,0,.18): a sigma of 8, as CSS blurs it.
-    expect(words.style.shadows, [const Shadow(color: Color(0x2E000000), offset: Offset(0, 2), blurRadius: 7.5 / .57735)]);
+    expect(words.style.shadows,
+        [const Shadow(color: Color(0x2E000000), offset: Offset(0, 2), blurRadius: 7.5 / .57735)]);
     // The mood, at the media's bottom start.
     expect(_plain(t, 'mt-u2:p1'), 'Proud');
     final mood = t.getRect(comKey('mood-u2:p1'));
@@ -176,7 +190,8 @@ void main() {
     final label = t.getRect(comKey('drT-u3:d1'));
     final box = t.getRect(comKey('pM-u3:d1'));
     expect((label.left, label.top - box.top), (14, 14));
-    final badge = t.widget<VerifiedBadge>(find.descendant(of: comKey('drT-u3:d1'), matching: find.byType(VerifiedBadge)));
+    final badge =
+        t.widget<VerifiedBadge>(find.descendant(of: comKey('drT-u3:d1'), matching: find.byType(VerifiedBadge)));
     expect((badge.size, badge.color), (18, const Color(0xFF1846D1)));
     expect(_plain(t, 'mt-u3:d1'), 'Tip');
 
@@ -275,7 +290,8 @@ void main() {
     final r = t.getRect(menu);
     expect((r.top - t.getRect(comKey('ring-u2:p1')).top, r.right, r.width), (48, 342, 210));
     await _tap(t, 'pmShare');
-    expect(copied, 'Day 12 without smoking. The mornings are the hardest, but coffee tastes better now.\n— Sami · Nafas');
+    expect(copied,
+        'Day 12 without smoking. The mornings are the hardest, but coffee tastes better now.\n— Sami · Nafas');
     expectAll([(find.text('Copied'), findsOneWidget), (menu, findsNothing)]);
 
     await _tap(t, 'menu-u2:p1');
@@ -300,7 +316,8 @@ void main() {
 
     // Mine: delete (and its picture), share; not report, not my profile.
     await _tap(t, 'menu-me1:m2');
-    expectAll([(comKey('pmReport'), findsNothing), (comKey('pmUser'), findsNothing), (comKey('pmShare'), findsOneWidget)]);
+    expectAll(
+        [(comKey('pmReport'), findsNothing), (comKey('pmUser'), findsNothing), (comKey('pmShare'), findsOneWidget)]);
     await _tap(t, 'pmDel');
     expect([for (final p in _mine(f)['posts']! as List) (p as Map)['id']], ['m1']);
     expect(f.blobs.files.containsKey('u/me1/pic1'), isFalse);
@@ -335,13 +352,11 @@ void main() {
     ]);
     expect(t.getTopLeft(comKey('cmt-u3:r4')).dy, lessThan(t.getTopLeft(comKey('cmt-me1:q1')).dy));
     // The name, the badge for a doctor, the words, how long ago; a flag for another's, a bin for mine.
-    expect(_plain(t, 'cmtT-u3:r4'), 'Dr Leila Chewing gum helps too.');
+    expect(_plain(t, 'cmtT-u3:r4'), 'Dr Leila Chewing gum helps too. 18 hr ago');
     expect(find.descendant(of: comKey('cmtT-u3:r4'), matching: find.byType(VerifiedBadge)), findsOneWidget);
-    expect(_says(comKey('cmt-u3:r4'), '18 hr ago'), findsOneWidget);
     // The time keeps to the last word, as on the web (nothing between them there to break at): "too." goes down
     // with it, the time after it (web: x 52.2), not alone at the start of the next line.
-    final ago = t.getRect(find.descendant(of: comKey('cmtT-u3:r4'), matching: find.text('18 hr ago')));
-    final words = t.getRect(comKey('cmtT-u3:r4'));
+    final ago = _timeBox(t, 'cmtT-u3:r4'), words = t.getRect(comKey('cmtT-u3:r4'));
     _all([(ago.left, moreOrLessEquals(52.2, epsilon: 2)), (ago.top - words.top, greaterThan(20))]);
     expect((_sem(t, 'cmtX-u3:r4').label, _sem(t, 'cmtX-me1:q1').label), ('Report', 'Delete'));
     // Comments on a post with two or fewer: all, no "view all".
@@ -359,6 +374,32 @@ void main() {
     _all([(_mine(f)['replies'], isEmpty), (comKey('cmt-me1:q1'), findsNothing)]);
     await _tap(t, 'cmtX-u3:r2');
     expect(f.db.raw('reports/me1'), {'keys': ['u3:r2'], 'at': now});
+  });
+
+  testWidgets("a comment's time: 8 px after its last word, whichever way each of them reads", (t) async {
+    await _feed(t, lang: 'ar');
+    // Sami's and Dr Leila's words read left to right, their times right to left. The web's times: x 231.7 on the
+    // first line, then 101.2 and 92.2 on the second.
+    for (final (k, left, line) in [('cmtT-u2:r1', 231.7, 0), ('cmtT-u3:r3', 101.2, 1), ('cmtT-u3:r4', 92.2, 1)]) {
+      final box = _timeBox(t, k), words = t.getRect(comKey(k));
+      _all([(box.left, moreOrLessEquals(left, epsilon: 2)), ((box.top - words.top) ~/ 21.75, line)]);
+    }
+  });
+
+  testWidgets('the reply box reads the way its words do; empty, the way the page does', (t) async {
+    // As the web's dir="auto", but for the empty box, which the web reads left to right and so puts the Arabic
+    // hint at the far side.
+    await _feed(t, lang: 'ar');
+    await _tap(t, 'reply-u2:p1');
+    final box = find.descendant(of: comKey('rpF-u2:p1'), matching: find.byType(EditableText));
+    TextDirection dir() => t.state<EditableTextState>(box).renderEditable.textDirection;
+    expect(dir(), TextDirection.rtl);
+    await t.enterText(box, 'Bravo Sami');
+    await t.pump();
+    expect(dir(), TextDirection.ltr);
+    await t.enterText(box, '12 برافو');
+    await t.pump();
+    expect(dir(), TextDirection.rtl);
   });
 
   testWidgets('a reply: cleaned to 300, 5 s apart, the typed text kept while the feed redraws', (t) async {
@@ -462,7 +503,8 @@ void main() {
     }
     expect(comKey('cmtX-u3:r4'), findsNothing, reason: 'no reporting');
     await _tap(t, 'menu-u2:p1');
-    expectAll([(comKey('pmReport'), findsNothing), (comKey('pmShare'), findsOneWidget), (comKey('pmUser'), findsOneWidget)]);
+    expectAll(
+        [(comKey('pmReport'), findsNothing), (comKey('pmShare'), findsOneWidget), (comKey('pmUser'), findsOneWidget)]);
   });
 
   testWidgets('a post that is gone: c.gone', (t) async {

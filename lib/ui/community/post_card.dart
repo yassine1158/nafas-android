@@ -153,6 +153,7 @@ class _PostCardState extends State<PostCard> {
     final many = !widget.full && p.replies.length > 2;
     final liked = com.mine?.hearts.contains(key) ?? false, saved = com.isSaved(key);
     final small = text(context, 15, color: c.muted);
+    final capDir = autoDir(context, '${_nameOf(p)}${p.text}');
 
     Widget line(Widget child) => Padding(padding: side, child: child);
 
@@ -174,7 +175,8 @@ class _PostCardState extends State<PostCard> {
           ),
         ));
 
-    Widget action(String k, String label, String icon, VoidCallback? onTap, {bool? toggled, Color? colour}) => Pressable(
+    Widget action(String k, String label, String icon, VoidCallback? onTap, {bool? toggled, Color? colour}) =>
+        Pressable(
           key: Key(k),
           onTap: onTap,
           toggled: toggled,
@@ -217,11 +219,11 @@ class _PostCardState extends State<PostCard> {
         line(Text.rich(
           TextSpan(children: [
             TextSpan(text: _nameOf(p), style: const TextStyle(fontWeight: FontWeight.w700)),
-            const WidgetSpan(child: SizedBox(width: 4)),
+            _gap(4, capDir),
             TextSpan(text: p.text),
           ]),
           key: Key('cap-$key'),
-          textDirection: autoDir(context, '${_nameOf(p)}${p.text}'),
+          textDirection: capDir,
           style: text(context, 15, color: c.ink, height: 1.45),
         )),
       if (many)
@@ -341,7 +343,9 @@ class _PostCardState extends State<PostCard> {
             ?mood,
           ]);
     return Padding(
-      padding: narrow ? EdgeInsets.only(left: g.left - bleed, right: g.right - bleed) : EdgeInsets.only(left: g.left, right: g.right),
+      padding: narrow
+          ? EdgeInsets.only(left: g.left - bleed, right: g.right - bleed)
+          : EdgeInsets.only(left: g.left, right: g.right),
       child: GestureDetector(
         onDoubleTapDown: (d) => _tapAt = d.globalPosition,
         onDoubleTap: _doubleTap,
@@ -373,27 +377,32 @@ class _PostCardState extends State<PostCard> {
           Expanded(
             child: Semantics(
               label: context.t('com.reply'),
-              child: TextField(
-                controller: _reply,
-                focusNode: _focus,
-                inputFormatters: const [Utf16Limit(Lim.reply)],
-                textInputAction: TextInputAction.send,
-                // The feed keeps what is typed while it draws anew; a post's page keeps it in its box.
-                onChanged: widget.full ? null : (v) => com.replyText = v,
-                onSubmitted: (_) => _send(),
-                // Sending keeps the keyboard: in the feed the box closes, on a post's page it stays for more.
-                onEditingComplete: () {},
-                decoration: InputDecoration(
-                  hintText: context.t('com.replyPh'),
-                  hintStyle: text(context, 16, color: c.muted, height: 1.2),
-                  border: InputBorder.none,
-                  isDense: true,
-                  // padding: 0 4px; min-height: 44px.
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                  constraints: const BoxConstraints(minHeight: 44),
-                  counterText: '',
+              // dir="auto": the way the words read; empty, the page's way (the web's reads left to right).
+              child: ValueListenableBuilder(
+                valueListenable: _reply,
+                builder: (context, value, _) => TextField(
+                  controller: _reply,
+                  textDirection: value.text.isEmpty ? null : autoDir(context, value.text),
+                  focusNode: _focus,
+                  inputFormatters: const [Utf16Limit(Lim.reply)],
+                  textInputAction: TextInputAction.send,
+                  // The feed keeps what is typed while it draws anew; a post's page keeps it in its box.
+                  onChanged: widget.full ? null : (v) => com.replyText = v,
+                  onSubmitted: (_) => _send(),
+                  // Sending keeps the keyboard: in the feed the box closes, on a post's page it stays for more.
+                  onEditingComplete: () {},
+                  decoration: InputDecoration(
+                    hintText: context.t('com.replyPh'),
+                    hintStyle: text(context, 16, color: c.muted, height: 1.2),
+                    border: InputBorder.none,
+                    isDense: true,
+                    // padding: 0 4px; min-height: 44px.
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    constraints: const BoxConstraints(minHeight: 44),
+                    counterText: '',
+                  ),
+                  style: nInputText(context),
                 ),
-                style: nInputText(context),
               ),
             ),
           ),
@@ -495,6 +504,19 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// [width] px of space that a line never breaks at, before or after it, like the web's margins on a word, in a
+/// line that reads [dir]: a mark of that direction (U+200E or U+200F, which shows nothing) spaced out, so that the
+/// space keeps to the words before it whichever way what follows reads, then a word joiner (U+2060). Read as
+/// [read]. A WidgetSpan would do for the space, but a line may always break before one.
+InlineSpan _gap(double width, TextDirection dir, {String read = ''}) => TextSpan(children: [
+      TextSpan(
+        text: dir == TextDirection.rtl ? '\u200F' : '\u200E',
+        style: TextStyle(letterSpacing: width),
+        semanticsLabel: read,
+      ),
+      const TextSpan(text: '\u2060', semanticsLabel: ''),
+    ]);
+
 /// A doctor's badge after a name (.vf): 4 px after it, its bottom 2 px under the line's baseline
 /// (vertical-align: -2px), without making the line taller.
 class _Badge extends StatelessWidget {
@@ -522,7 +544,7 @@ class _Comment extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
     final com = context.com;
-    final r = reply, name = _nameOf(r);
+    final r = reply, name = _nameOf(r), when = ago(context, r.at), dir = autoDir(context, '$name${r.text}');
     final (String, String, VoidCallback)? act = r.uid == com.me
         ? (context.t('prog.delete'), Glyph.bin, () => com.deleteReply(r.id))
         : canW
@@ -531,26 +553,24 @@ class _Comment extends StatelessWidget {
     return Row(key: Key('cmt-${r.key}'), crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
       Expanded(
         child: Text.rich(
-          // Word joiners keep the name with its 4 px and the last word with the time, as on the web, where
-          // nothing stands between them to break at.
           TextSpan(children: [
-            TextSpan(text: '$name\u2060', style: const TextStyle(fontWeight: FontWeight.w700)),
-            const WidgetSpan(child: SizedBox(width: 4)),
+            TextSpan(text: name, style: const TextStyle(fontWeight: FontWeight.w700)),
+            _gap(4, dir),
             if (r.doctor != null)
               const WidgetSpan(
                   alignment: PlaceholderAlignment.aboveBaseline, baseline: TextBaseline.alphabetic, child: _Badge()),
-            TextSpan(text: ' ${r.text}\u2060'),
-            WidgetSpan(
-              alignment: PlaceholderAlignment.baseline,
-              baseline: TextBaseline.alphabetic,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 8),
-                child: Text(ago(context, r.at), style: text(context, 13, color: c.muted, height: 1.45)),
-              ),
+            TextSpan(text: ' ${r.text}'),
+            // The time: 8 px after the last word and on its line, never broken (white-space: nowrap), as on the
+            // web; read as words of its own.
+            _gap(8, dir, read: ' '),
+            TextSpan(
+              text: when.replaceAll(' ', '\u00A0'),
+              semanticsLabel: when,
+              style: text(context, 13, color: c.muted, height: 1.45),
             ),
           ]),
           key: Key('cmtT-${r.key}'),
-          textDirection: autoDir(context, '$name${r.text}'),
+          textDirection: dir,
           style: text(context, 15, color: c.ink, height: 1.45),
         ),
       ),

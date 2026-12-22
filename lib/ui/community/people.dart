@@ -88,7 +88,8 @@ class StoryRing extends StatelessWidget {
     colors: [Color(0xFFFFD84D), Color(0xFFFF8A3D), Color(0xFFE8325F), Color(0xFFFF8A3D), Color(0xFFFFD84D)],
     transform: _turn,
   );
-  static const _blue = SweepGradient(colors: [Color(0xFF9FE4FF), Color(0xFF1846D1), Color(0xFF9FE4FF)], transform: _turn);
+  static const _blue =
+      SweepGradient(colors: [Color(0xFF9FE4FF), Color(0xFF1846D1), Color(0xFF9FE4FF)], transform: _turn);
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +119,8 @@ class VerifiedBadge extends StatelessWidget {
   final Color color;
 
   static const _svg = '<svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5l2.2 1.6 2.7-.2.9 2.6 2.3 '
-      '1.5-.8 2.6.8 2.6-2.3 1.5-.9 2.6-2.7-.2L10 18.5l-2.2-1.6-2.7.2-.9-2.6-2.3-1.5.8-2.6-.8-2.6 2.3-1.5.9-2.6 2.7.2z"/>'
+      '1.5-.8 2.6.8 2.6-2.3 1.5-.9 2.6-2.7-.2L10 18.5l-2.2-1.6-2.7.2-.9-2.6-2.3-1.5.8-2.6-.8-2.6 2.3-1.5.9-2.6 '
+      '2.7.2z"/>'
       '<path d="M6.5 10.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" '
       'stroke-linejoin="round"/></svg>';
 

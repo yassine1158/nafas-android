@@ -132,7 +132,8 @@ void main() {
       testWidgets('a post page $lang',
           (t) => shot(t, 'post-page', lang, ys: const [0.0, 560], then: (shell) => openPost(shell, 'u2:p2')));
     }
-    testWidgets('feed, a reply box', (t) => shot(t, 'feed-reply', 'en', ys: const [560.0], then: (_) => _com(t).reply = 'u2:p1'));
+    testWidgets('feed, a reply box',
+        (t) => shot(t, 'feed-reply', 'en', ys: const [560.0], then: (_) => _com(t).reply = 'u2:p1'));
   });
 }
 
