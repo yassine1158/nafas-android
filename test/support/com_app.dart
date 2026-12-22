@@ -58,7 +58,7 @@ class ComApp {
 }
 
 /// The app with the community on [db] (tools/mock.js's people at [now]), [uid] signed in from an earlier
-/// visit, in [lang]. [animations] off is the phone's "remove animations".
+/// visit, in [lang]. [animations] off is the phone's "remove animations"; an empty [bucket] is no Storage.
 Future<ComApp> openCommunity(
   WidgetTester t, {
   MemoryDb? db,
@@ -68,6 +68,7 @@ Future<ComApp> openCommunity(
   String lang = 'en',
   bool animations = false,
   Map<String, String> stored = const {},
+  String bucket = 'nafas-test.firebasestorage.app',
 }) async {
   comNow = now;
   t.view.devicePixelRatio = 2;
@@ -92,7 +93,7 @@ Future<ComApp> openCommunity(
   }))!;
   Community? c;
   if (backend) {
-    final b = fakeBackend(store, db: d, auth: a, blobs: blobs, uid: uid, clock: () => now);
+    final b = fakeBackend(store, db: d, auth: a, blobs: blobs, uid: uid, bucket: bucket, clock: () => now);
     c = Community(connect: () async => b, store: store, clock: () => comNow);
     addTearDown(c.dispose);
   }

@@ -532,7 +532,7 @@ class _PrefsPageState extends State<PrefsPage> {
               child: _TextBox(id: 'importText', controller: _import),
             ),
             Wrap(spacing: 10, runSpacing: 10, children: [
-              _FileButton(key: const Key('importFile'), label: context.t('pf.file'), onTap: _chooseFile),
+              FileButton(key: const Key('importFile'), label: context.t('pf.file'), onTap: _chooseFile),
               NButton(key: const Key('importBtn'), label: context.t('pf.importBtn'), onPressed: _restore),
             ]),
             Align(
@@ -579,65 +579,6 @@ class _TextBox extends StatelessWidget {
           style: nInputText(context).copyWith(fontFamily: 'monospace', height: 1.2),
         ),
       );
-}
-
-/// Choose a file (label.filel): a dashed outline round teal words, at least 48 high.
-class _FileButton extends StatelessWidget {
-  const _FileButton({super.key, required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = NafasColors.of(context);
-    const radius = BorderRadius.all(Radius.circular(14));
-    return Pressable(
-      onTap: onTap,
-      radius: radius,
-      child: CustomPaint(
-        painter: _DashedOutline(color: c.line),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 17),
-            child: Center(
-              widthFactor: 1,
-              child: Text(label, style: text(context, 16, weight: FontWeight.w600, color: c.teal)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A 1 px dashed line round a box with 14 px corners (border: 1px dashed), 3 px on and 3 off.
-class _DashedOutline extends CustomPainter {
-  const _DashedOutline({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final outline = Path()
-      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), const Radius.circular(13.5)));
-    final dashes = Path();
-    for (final m in outline.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 6) {
-        dashes.addPath(m.extractPath(d, d + 3), Offset.zero);
-      }
-    }
-    canvas.drawPath(
-        dashes,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
-  }
-
-  @override
-  bool shouldRepaint(_DashedOutline old) => old.color != color;
 }
 
 /// Your reasons: the ones offered, yours pressed, then your own words with a × to drop them, and a box

@@ -69,7 +69,7 @@ class StoriesRow extends StatelessWidget {
                 if (mine != null) {
                   unawaited(openStory(context, me));
                 } else if (!com.needJoin()) {
-                  com.newKind = 'story';
+                  com.newPost.kind = 'story';
                   NafasScope.read(context).nav.go('create');
                 }
               },

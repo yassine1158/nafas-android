@@ -119,7 +119,7 @@ void main() {
 
     // The + makes a story.
     await _stTap(t, 'sty-me');
-    expect((comNav(t).current, a.c!.newKind), ('create', 'story'));
+    expect((comNav(t).current, a.c!.newPost.kind), ('create', 'story'));
     await comGo(t, 'community');
 
     // Nothing can be written: the others' stories, not mine.

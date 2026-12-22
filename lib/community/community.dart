@@ -20,6 +20,7 @@ import '../core/model.dart';
 import '../data/local_store.dart';
 import 'backend.dart';
 import 'crypto.dart';
+import 'pictures.dart';
 
 /// Where the community stands: `off` (no Firebase in this build), `signin` (the account card), `loading`,
 /// `ready`, or `error` (the first copy never came).
@@ -109,6 +110,28 @@ void _bug(Object e, StackTrace s) {
   }
 }
 
+/// What the create page is making (create.js newPost): a post or a story, its words, a post's mood, a story's
+/// colour and a picture.
+class NewPost {
+  /// `post` or `story`.
+  String kind = 'post';
+  String text = '';
+  String? mood;
+
+  /// A story's colour, below [storyBgs].
+  int bg = 0;
+
+  /// The picture picked, as the phone gave it; it becomes a JPEG when it is shared.
+  Uint8List? pic;
+
+  /// Shared (crReset): the words, mood and picture go; the kind and the colour stay.
+  void clear() {
+    text = '';
+    mood = null;
+    pic = null;
+  }
+}
+
 class Community extends ChangeNotifier {
   Community({required this._connect, required this._store, required this._clock}) {
     _seenK.addAll(_lsSet('nafas.seen'));
@@ -162,8 +185,8 @@ class Community extends ChangeNotifier {
   /// What a reply box holds while the feed redraws.
   String replyText = '';
 
-  /// What the create page makes next: a `post`, or a `story` (create.js newPost.kind).
-  String newKind = 'post';
+  /// What the create page is making: kept while the app runs, so it waits there when you leave the page.
+  NewPost newPost = NewPost();
 
   /// The person, post or chat to open next; what shows it redraws.
   void setView({String? user, String? post, String? chat}) {
@@ -683,12 +706,38 @@ class Community extends ChangeNotifier {
     }));
   }
 
-  /// A new post (at least 20 s after the last one) or story: the picture goes up first, and is dropped when
-  /// the doc can't be written (create.js crSubmit).
-  Future<bool> share({required bool story, required String text, Uint8List? jpeg, String? mood, int bg = 0}) async {
+  /// Shares what the create page made ([newPost], create.js crSubmit): a picture goes up as a JPEG of
+  /// 1080 px for a post, 1280 for a story (data.js uploadPic). Once shared, its words, mood and picture go
+  /// (crReset), wherever the page is by then.
+  Future<bool> shareNew() async {
+    final d = newPost, story = d.kind == 'story', pic = d.pic;
+    final ok = await share(
+      story: story,
+      text: d.text,
+      picture: pic == null ? null : () => jpegOf(pic, story ? 1280 : 1080),
+      mood: d.mood,
+      bg: d.bg,
+    );
+    if (ok) {
+      d.clear();
+      _notify();
+    }
+    return ok;
+  }
+
+  /// A new post (at least 20 s after the last one) or story (create.js crSubmit). Once the checks pass,
+  /// [picture] makes the picture's JPEG and it goes up (data.js uploadPic); it is dropped when the doc can't be
+  /// written.
+  Future<bool> share({
+    required bool story,
+    required String text,
+    Future<Uint8List> Function()? picture,
+    String? mood,
+    int bg = 0,
+  }) async {
     if (posting || needJoin()) return false;
     final t = cleanStr(text, story ? Lim.story : Lim.post);
-    if (t.isEmpty && jpeg == null) return false;
+    if (t.isEmpty && picture == null) return false;
     if (!story && _clock() - _lastPost < 20000) {
       _say('com.wait');
       return false;
@@ -696,9 +745,10 @@ class Community extends ChangeNotifier {
     posting = true;
     _notify();
     String? img;
-    if (jpeg != null) {
+    if (picture != null) {
       try {
-        img = await _upload(jpeg);
+        if (!hasBlobs) throw const BackendError('off');
+        img = await _upload(await picture());
       } on Object catch (e, s) {
         _bug(e, s);
         posting = false;
@@ -1163,6 +1213,7 @@ class Community extends ChangeNotifier {
     _filter = 'all';
     _reply = _menu = viewUser = viewPost = viewChat = null;
     replyText = '';
+    newPost = NewPost();
     actPrev = 0;
     _lastPost = _lastReply = 0;
     _mineQ = _modQ = _dmQ = Future.value(true);

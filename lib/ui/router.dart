@@ -8,6 +8,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'community/create.dart';
 import 'community/feed.dart';
 import 'community/people.dart';
 import 'health.dart';
@@ -184,6 +185,7 @@ Widget buildPage(String id) => switch (id) {
       'games' => const GamesPage(),
       'community' => const FeedPage(),
       'post' => const PostPage(),
+      'create' => const CreatePage(),
       _ => PlaceholderPage(id: id),
     };
 

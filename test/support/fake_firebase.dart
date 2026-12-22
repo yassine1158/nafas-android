@@ -309,8 +309,14 @@ class FakeAuth implements AuthApi {
 class FakeBlobs implements BlobApi {
   final files = <String, Uint8List>{};
 
+  /// Uploads fail while it is set (no network).
+  bool fail = false;
+
   @override
-  Future<void> upload(String path, Uint8List jpeg) async => files[path] = jpeg;
+  Future<void> upload(String path, Uint8List jpeg) async {
+    if (fail) throw const BackendError('storage/retry-limit-exceeded');
+    files[path] = jpeg;
+  }
 
   @override
   Future<void> delete(String path) async => files.remove(path);

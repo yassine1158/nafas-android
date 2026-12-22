@@ -929,6 +929,65 @@ class LinkCard extends StatelessWidget {
   }
 }
 
+/// Choose a file (label.filel): a dashed outline round teal words, at least 48 high.
+class FileButton extends StatelessWidget {
+  const FileButton({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    const radius = BorderRadius.all(Radius.circular(14));
+    return Pressable(
+      onTap: onTap,
+      radius: radius,
+      child: CustomPaint(
+        painter: _DashedOutline(color: c.line),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 17),
+            child: Center(
+              widthFactor: 1,
+              child: Text(label, style: text(context, 16, weight: FontWeight.w600, color: c.teal)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A 1 px dashed line round a box with 14 px corners (border: 1px dashed), 3 px on and 3 off.
+class _DashedOutline extends CustomPainter {
+  const _DashedOutline({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = Path()
+      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), const Radius.circular(13.5)));
+    final dashes = Path();
+    for (final m in outline.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 6) {
+        dashes.addPath(m.extractPath(d, d + 3), Offset.zero);
+      }
+    }
+    canvas.drawPath(
+        dashes,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(_DashedOutline old) => old.color != color;
+}
+
 /// The web app's .link: a quiet underlined button, such as Cancel under a dialog's list.
 class LinkButton extends StatelessWidget {
   const LinkButton({super.key, required this.label, this.onPressed});

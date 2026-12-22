@@ -1,7 +1,8 @@
 // Screenshots of the community in the web screenshots' states, to compare with them side by side: its frame
 // (shots20.py: the account card, the rules and nickname box, a feed with no posts), its posts (shots21.py:
-// tools/mock.js's feed down the page, the doctors' filter, a menu, a reply box, a post's page) and its stories
-// (shots22.py: the row, mine and Dr Leila's too, a story on screen held at its start).
+// tools/mock.js's feed down the page, the doctors' filter, a menu, a reply box, a post's page), its stories
+// (shots22.py: the row, mine and Dr Leila's too, a story on screen held at its start) and a new post or story
+// (shots23.py: empty, with no Storage, with words).
 import 'dart:async';
 import 'dart:io';
 
@@ -97,28 +98,31 @@ void main() {
   group('posts', () {
     setUpAll(loadCommunityTests);
 
-    /// The feed of tools/mock.js in [lang], scrolled to [y] (shots21.py), after [then].
+    /// The feed of tools/mock.js in [lang] (or another [page]), scrolled to [y] (shots21.py), after [then].
     Future<void> shot(WidgetTester t, String name, String lang,
         {bool dark = false,
         List<double> ys = const [0],
         MemoryDb? db,
-        void Function(BuildContext shell)? then}) async {
+        String page = 'community',
+        String bucket = 'nafas-test.firebasestorage.app',
+        FutureOr<void> Function(BuildContext shell)? then}) async {
       if (dark) t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       t.platformDispatcher.localesTestValue = [_locales[lang]!];
       addTearDown(() {
         t.platformDispatcher.clearPlatformBrightnessTestValue();
         t.platformDispatcher.clearLocalesTestValue();
       });
-      await openCommunity(t, lang: lang, db: db);
-      await comGo(t, 'community');
-      then?.call(t.element(find.byType(Shell)));
+      await openCommunity(t, lang: lang, db: db, bucket: bucket);
+      await comGo(t, page);
+      await then?.call(t.element(find.byType(Shell)));
       await comFlush(t);
       for (final y in ys) {
         // From the top at the web's size: snap leaves the phone at another size, and a list keeps the places it
         // laid its posts out at for the posts it still holds.
         t.view.physicalSize = const Size(720, 1600);
         await t.pump();
-        final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        // The page's own list: the first, round any box that scrolls inside it.
+        final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
         t.state<ScrollableState>(list).position.jumpTo(0);
         await t.pump();
         t.state<ScrollableState>(list).position.jumpTo(y);
@@ -178,7 +182,38 @@ void main() {
       testWidgets('a story $lang', (t) => story(t, 'story-text', lang, 'u2'));
     }
     testWidgets('my story', (t) => story(t, 'story-mine', 'en', 'me1', db: mine()));
+
+    // A new post or story (shots23.py): empty, with no Storage, and with words (and a post's mood).
+    for (final lang in ['en', 'ar', 'de']) {
+      testWidgets('a new post $lang', (t) => shot(t, 'create-post', lang, page: 'create', ys: const [0.0, 240]));
+      testWidgets('a new story $lang',
+          (t) => shot(t, 'create-story', lang,
+              page: 'create', ys: const [0.0, 360], then: (_) => t.tap(find.byKey(const Key('crKind-story')))));
+    }
+    testWidgets('a new post en dark',
+        (t) => shot(t, 'create-post', 'en', dark: true, page: 'create', ys: const [0.0, 240]));
+    testWidgets('a new post, no Storage',
+        (t) => shot(t, 'create-off', 'en', page: 'create', bucket: '', ys: const [240.0]));
+    for (final lang in ['en', 'ar']) {
+      testWidgets('a new post with words $lang', (t) => shot(t, 'create-text', lang, page: 'create', then: (_) async {
+            _com(t).newPost.mood = 'proud';
+            await typeInCreate(t, 'First week done!');
+          }));
+    }
+    testWidgets('a new story with words', (t) => shot(t, 'create-story-text', 'en', page: 'create', then: (_) async {
+          _com(t).newPost
+            ..kind = 'story'
+            ..bg = 3;
+          await typeInCreate(t, 'Day 3 and still going');
+        }));
   });
+}
+
+/// Types [words] in the create page's box, then leaves it, as the web shots set its value.
+Future<void> typeInCreate(WidgetTester t, String words) async {
+  await t.enterText(find.byKey(const Key('crText')), words);
+  FocusManager.instance.primaryFocus?.unfocus();
+  await t.pump();
 }
 
 const _locales = {

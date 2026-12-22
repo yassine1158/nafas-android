@@ -341,7 +341,7 @@ void main() {
 
     // a picture goes up first, and goes with its post
     _clockNow += 20000;
-    expect(await c.share(story: false, text: '', jpeg: jpeg), isTrue);
+    expect(await c.share(story: false, text: '', picture: () async => jpeg), isTrue);
     final pic = c.mine!.posts.first;
     expect(pic.img, startsWith('me1_'));
     expect(p.blobs.files.keys, ['u/me1/${pic.img!.substring(4)}']);
@@ -351,7 +351,7 @@ void main() {
     expect(p.blobs.files, isEmpty);
     expect((c.items['me1:${pic.id}'], p.said.last), (null, 'toast.deleted'));
 
-    expect(await c.share(story: true, text: 'pic', jpeg: jpeg), isTrue);
+    expect(await c.share(story: true, text: 'pic', picture: () async => jpeg), isTrue);
     final sk = 'me1:${c.mine!.stories.firstWhere((s) => s.text == 'pic').id}'; // newest first, as written
     expect(p.blobs.files, hasLength(1));
     expect(await c.deleteStory(sk), isTrue);
@@ -379,7 +379,7 @@ void main() {
 
     // a write that fails drops the picture it put up
     p.db.refuseOnce('feed/me1');
-    expect(await c.share(story: true, text: 'x', jpeg: jpeg), isFalse);
+    expect(await c.share(story: true, text: 'x', picture: () async => jpeg), isFalse);
     await _settle();
     expect(p.blobs.files, isEmpty);
     expect(p.said.last, 'com.readOnly');
@@ -398,7 +398,7 @@ void main() {
     await c.start();
     await _settle();
     expect(c.hasBlobs, isFalse);
-    expect(await c.share(story: false, text: 'x', jpeg: Uint8List(4)), isFalse);
+    expect(await c.share(story: false, text: 'x', picture: () async => Uint8List(4)), isFalse);
     expect((said.last, c.posting), ('c.photoErr', false));
     expect(db.raw('feed/me1')!['posts'], mockYassine(_t0)['posts']);
     expect(await c.saveProfile(nick: 'Y', bio: '', avatar: Uint8List(4), showDays: false), isFalse);
