@@ -8,9 +8,12 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'community/activity.dart';
 import 'community/create.dart';
+import 'community/explore.dart';
 import 'community/feed.dart';
 import 'community/people.dart';
+import 'community/profile.dart';
 import 'health.dart';
 import 'me.dart';
 import 'photos.dart';
@@ -186,10 +189,14 @@ Widget buildPage(String id) => switch (id) {
       'community' => const FeedPage(),
       'post' => const PostPage(),
       'create' => const CreatePage(),
+      'explore' => const ExplorePage(),
+      'activity' => const ActivityPage(),
+      'user' => const UserPage(mine: true),
+      'person' => const UserPage(mine: false),
       _ => PlaceholderPage(id: id),
     };
 
-/// A page still to come: its name and nothing else (a person's for a profile or a chat).
+/// A page still to come: its name and nothing else (a person's for a chat).
 class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({super.key, required this.id});
 
@@ -199,11 +206,7 @@ class PlaceholderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = pages[id]!;
     final com = context.com;
-    final who = switch (id) {
-      'person' => com.viewUser,
-      'chat' => com.viewChat,
-      _ => null,
-    };
+    final who = id == 'chat' ? com.viewChat : null;
     return NafasPage(
       id: id,
       title: who == null ? null : com.nameOf(who),

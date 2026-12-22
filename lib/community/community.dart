@@ -1109,10 +1109,12 @@ class Community extends ChangeNotifier {
     return activity().where((x) => x.at > s).length;
   }
 
+  /// The activity page opens (activity.js enter): what was seen before marks what is new on it, and all of it is
+  /// seen now. Called while the page is being built, so the bar's dot goes on the next frame.
   void enterActivity() {
     actPrev = _lsNum('nafas.actSeen');
     _lsSetv('nafas.actSeen', _clock());
-    _notify();
+    scheduleMicrotask(_notify);
   }
 
   bool hasUnseen(Person p) => p.stories.any((s) => !_seenK.contains(s.key));

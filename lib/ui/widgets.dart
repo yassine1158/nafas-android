@@ -324,6 +324,10 @@ class NButton extends StatelessWidget {
     this.big = false,
     this.minHeight,
     this.autofocus = false,
+    this.radius = 14,
+    this.padding = 21,
+    this.fontSize,
+    this.flat = false,
   });
 
   final String label;
@@ -331,6 +335,15 @@ class NButton extends StatelessWidget {
   /// Null makes it disabled.
   final VoidCallback? onPressed;
   final ButtonKind kind;
+
+  /// The corners' radius, and the room each side of the words (the CSS padding and the 1 px border).
+  final double radius, padding;
+
+  /// The words' size, in place of 16 (17 when [big]).
+  final double? fontSize;
+
+  /// Without the shadow (box-shadow: none).
+  final bool flat;
 
   /// Shown before the label, 8 apart.
   final Widget? icon;
@@ -357,8 +370,8 @@ class NButton extends StatelessWidget {
       ButtonKind.layer => (null, const Color(0xFFEEF3FF), const Color(0xFF2C4590)),
     };
     // .btn's teal shadow; ghost and danger have none (an inline colour leaves the coral one its shadow).
-    final shadow = kind == ButtonKind.primary || kind == ButtonKind.mint || kind == ButtonKind.coral;
-    const radius = BorderRadius.all(Radius.circular(14));
+    final shadow = !flat && (kind == ButtonKind.primary || kind == ButtonKind.mint || kind == ButtonKind.coral);
+    final radius = BorderRadius.all(Radius.circular(this.radius));
     return Pressable(
       onTap: onPressed,
       radius: radius,
@@ -373,7 +386,7 @@ class NButton extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: minHeight ?? (big ? 56 : 48)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 21),
+            padding: EdgeInsets.symmetric(horizontal: padding),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -383,7 +396,7 @@ class NButton extends StatelessWidget {
                 Flexible(
                   child: Text(label,
                       textAlign: TextAlign.center,
-                      style: text(context, big ? 17 : 16, weight: FontWeight.w600, color: fg)),
+                      style: text(context, fontSize ?? (big ? 17 : 16), weight: FontWeight.w600, color: fg)),
                 ),
               ],
             ),

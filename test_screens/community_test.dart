@@ -14,6 +14,7 @@ import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/community/profile.dart';
 import 'package:nafas/ui/community/stories.dart';
 import 'package:nafas/ui/router.dart';
 import 'package:nafas/ui/scope.dart';
@@ -105,6 +106,7 @@ void main() {
         MemoryDb? db,
         String page = 'community',
         String bucket = 'nafas-test.firebasestorage.app',
+        Map<String, String> stored = const {},
         FutureOr<void> Function(BuildContext shell)? then}) async {
       if (dark) t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       t.platformDispatcher.localesTestValue = [_locales[lang]!];
@@ -112,7 +114,7 @@ void main() {
         t.platformDispatcher.clearPlatformBrightnessTestValue();
         t.platformDispatcher.clearLocalesTestValue();
       });
-      await openCommunity(t, lang: lang, db: db, bucket: bucket);
+      await openCommunity(t, lang: lang, db: db, bucket: bucket, stored: stored);
       await comGo(t, page);
       await then?.call(t.element(find.byType(Shell)));
       await comFlush(t);
@@ -205,6 +207,35 @@ void main() {
             ..kind = 'story'
             ..bg = 3;
           await typeInCreate(t, 'Day 3 and still going');
+        }));
+
+    // Profiles, explore and activity (shots24.py).
+    const runs = [('aeb', false), ('en', false), ('fr', false), ('de', false), ('ar', false), ('en', true)];
+    for (final (lang, dark) in runs) {
+      final tag = '$lang${dark ? ' dark' : ''}';
+      testWidgets('my profile $tag', (t) => shot(t, 'user-me', lang, dark: dark, page: 'user'));
+      testWidgets("Sami's profile $tag",
+          (t) => shot(t, 'user-other', lang, dark: dark, then: (shell) => openUser(shell, 'u2')));
+      testWidgets('explore $tag', (t) => shot(t, 'explore', lang, dark: dark, page: 'explore', ys: const [0.0, 300]));
+      testWidgets('activity $tag', (t) => shot(t, 'activity', lang, dark: dark, page: 'activity',
+          stored: {'nafas.actSeen': '${now - 3 * 3600000}'}));
+    }
+    for (final lang in ['en', 'ar']) {
+      testWidgets("a doctor's profile $lang", (t) => shot(t, 'user-dr', lang, then: (shell) => openUser(shell, 'u3')));
+      testWidgets('editing my profile $lang',
+          (t) => shot(t, 'user-edit', lang, page: 'user', then: (shell) => unawaited(showEditProfile(shell))));
+      testWidgets('followers $lang', (t) => shot(t, 'user-ppl', lang, then: (shell) {
+            openUser(shell, 'u2');
+            unawaited(showPeople(shell, 'u2', 'followers'));
+          }));
+      testWidgets('explore, a search $lang', (t) => shot(t, 'explore-q', lang, page: 'explore', then: (_) async {
+            await t.enterText(find.byKey(const Key('exQ')), 'PULMO');
+            FocusManager.instance.primaryFocus?.unfocus();
+          }));
+    }
+    testWidgets('explore, no one found', (t) => shot(t, 'explore-none', 'en', page: 'explore', then: (_) async {
+          await t.enterText(find.byKey(const Key('exQ')), 'zzz');
+          FocusManager.instance.primaryFocus?.unfocus();
         }));
   });
 }

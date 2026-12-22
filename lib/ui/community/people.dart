@@ -1,6 +1,7 @@
 /// The community's people as the web app draws them (js/community/data.js, css/community.css): a person's
 /// picture, or the first letter of their name on their colour; the ring of someone with a story up; a
-/// doctor's badge; how long ago something was; which way a person's words run.
+/// doctor's badge; how long ago something was; which way a person's words run; the Follow button and a row
+/// with a person in a list.
 library;
 
 import 'dart:math' as math;
@@ -8,11 +9,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../community/blob_image.dart';
-import '../../core/community.dart' show hashN, jsTrim;
+import '../../core/community.dart' show FeedItem, hashN, jsTrim;
 import '../icons.dart';
 import '../pickers.dart' show upper;
+import '../router.dart' show openUser;
 import '../scope.dart';
 import '../theme.dart';
+import '../widgets.dart';
 
 /// A person's colour, by their uid (data.js AV_COL).
 const avatarColors = [
@@ -137,8 +140,16 @@ String ago(BuildContext context, num at) {
 final _letter = RegExp(r'\p{L}', unicode: true);
 
 /// Which way [words] run (dir="auto"): as their first letter's script does, else as the page.
-TextDirection autoDir(BuildContext context, String words) {
-  final m = _letter.firstMatch(words);
+TextDirection autoDir(BuildContext context, String words) => _dirOf(context, _letter.firstMatch(words));
+
+/// Which way the end of [words] runs: as their last letter's script does, else as the page. A gap after them
+/// ([inlineGap]) in this direction stays with them.
+TextDirection endDir(BuildContext context, String words) {
+  final all = _letter.allMatches(words);
+  return _dirOf(context, all.isEmpty ? null : all.last);
+}
+
+TextDirection _dirOf(BuildContext context, RegExpMatch? m) {
   if (m == null) return Directionality.of(context);
   final c = m[0]!.runes.first;
   final rtl = (c >= 0x0590 && c <= 0x08FF) ||
@@ -147,4 +158,132 @@ TextDirection autoDir(BuildContext context, String words) {
       (c >= 0x10800 && c <= 0x10FFF) ||
       (c >= 0x1E800 && c <= 0x1EFFF);
   return rtl ? TextDirection.rtl : TextDirection.ltr;
+}
+
+/// The name a post or a comment is shown with (data.js who): a doctor's, else the nickname.
+String whoOf(FeedItem x) => x.doctor?.name ?? (x.nick.isNotEmpty ? x.nick : '…');
+
+/// [width] px of space that a line never breaks at, before or after it, like the web's margins on a word, in a
+/// line that reads [dir]: a mark of that direction (U+200E or U+200F, which shows nothing) spaced out, so that the
+/// space keeps to the words before it whichever way what follows reads, then a word joiner (U+2060). Read as
+/// [read]. A WidgetSpan would do for the space, but a line may always break before one.
+InlineSpan inlineGap(double width, TextDirection dir, {String read = ''}) => TextSpan(children: [
+      TextSpan(
+        text: dir == TextDirection.rtl ? '\u200F' : '\u200E',
+        style: TextStyle(letterSpacing: width),
+        semanticsLabel: read,
+      ),
+      const TextSpan(text: '\u2060', semanticsLabel: ''),
+    ]);
+
+/// A doctor's badge after a name (.vf): 4 px after it, its bottom 2 px under the line's baseline
+/// (vertical-align: -2px), without making the line taller. Put it in a WidgetSpan aligned to the baseline.
+class NameBadge extends StatelessWidget {
+  const NameBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsetsDirectional.only(start: 4),
+        child: SizedBox(
+          width: 16,
+          height: 14,
+          child: OverflowBox(maxHeight: 16, alignment: Alignment.topCenter, child: VerifiedBadge()),
+        ),
+      );
+}
+
+/// Where a [FollowButton] is: in a row of people (.pRow .btn: 36 high, 14 px words), under a profile's picture
+/// (.uBtns .btn: 40 high, no shadow, as wide as its column), or on its own (.btn).
+enum FollowSize { row, profile, full }
+
+/// Follow, or Following once I follow them (data.js followBtn); a tap does the other. Keyed `follow-<uid>`.
+class FollowButton extends StatelessWidget {
+  FollowButton({required this.uid, this.size = FollowSize.full}) : super(key: ValueKey('follow-$uid'));
+
+  final String uid;
+  final FollowSize size;
+
+  @override
+  Widget build(BuildContext context) {
+    final com = context.com;
+    final on = com.following(uid);
+    final row = size == FollowSize.row, profile = size == FollowSize.profile;
+    return NButton(
+      label: context.t(on ? 'c.followingBtn' : 'c.follow'),
+      kind: on ? ButtonKind.ghost : ButtonKind.primary,
+      onPressed: () => com.toggleFollow(uid),
+      minHeight: row ? 36 : (profile ? 40 : null),
+      radius: row || profile ? 10 : 14,
+      padding: row ? 15 : 21,
+      fontSize: row ? 14 : null,
+      flat: profile,
+    );
+  }
+}
+
+/// A person in a list (data.js personRow): their picture, their name (and a doctor's badge) over [line] (else
+/// their bio, else how many follow them), which opens their profile, then a Follow button unless it is me or
+/// nothing can be written. [onOpen] runs once their profile is opened (a list's window closes). Keyed
+/// `pRow-<uid>`; nothing for someone the community does not know.
+class PersonRow extends StatelessWidget {
+  PersonRow({required this.uid, this.line, this.onOpen}) : super(key: ValueKey('pRow-$uid'));
+
+  final String uid;
+  final String? line;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final com = context.com;
+    final p = com.people[uid];
+    if (p == null) return const SizedBox.shrink();
+    final name = p.name.isNotEmpty ? p.name : '…';
+    final sub =
+        line ?? (p.bio.isNotEmpty ? p.bio : context.t('c.nFollowers', {'n': context.fmtInt(p.followers.length)}));
+    // .pRow: 6 px above and under; the picture, the name and the button in the middle of the row's height.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(spacing: 12, children: [
+        ComAvatar(uid: uid, name: name),
+        Expanded(
+          child: Pressable(
+            key: Key('pw-$uid'),
+            onTap: () {
+              openUser(context, uid);
+              onOpen?.call();
+            },
+            // .pw b and small: one line each, cut with "…", each its own way (dir="auto").
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: name),
+                  if (p.doctor != null)
+                    const WidgetSpan(
+                        alignment: PlaceholderAlignment.aboveBaseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: NameBadge()),
+                ]),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textDirection: autoDir(context, name),
+                style: text(context, 16, weight: FontWeight.w700, color: c.ink),
+              ),
+              if (sub.isNotEmpty)
+                Text(
+                  sub,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: autoDir(context, sub),
+                  style: text(context, 13, color: c.muted),
+                ),
+            ]),
+          ),
+        ),
+        if (uid != com.me && !com.ro) FollowButton(uid: uid, size: FollowSize.row),
+      ]),
+    );
+  }
 }

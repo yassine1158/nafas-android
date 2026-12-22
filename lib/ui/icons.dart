@@ -244,6 +244,14 @@ abstract final class Glyph {
   static const person = '$_ic<circle cx="10" cy="7" r="3.2"/><path d="M4 17c.7-3.2 3.2-4.8 6-4.8s5.3 1.6 6 4.8"/>'
       '</svg>';
 
+  /// Smoke-free days on a profile (LEAF_I).
+  static const leaf = '$_ic<path d="M4 16c0-7 5-11 12-12-1 7-5 12-12 12z"/><path d="M4 16l6-6"/></svg>';
+
+  /// The magnifier in explore's search box (index.html label.search).
+  static const search = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+      'stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/>'
+      '<path d="M20.5 20.5 15.5 15.5"/></svg>';
+
   static const tabs = {'home': home, 'health': health, 'community': community, 'move': move, 'me': me};
 }
 

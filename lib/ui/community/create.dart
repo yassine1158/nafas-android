@@ -5,7 +5,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +15,7 @@ import '../scope.dart';
 import '../sub_page.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'feed.dart' show JoinFirstNote;
 import 'people.dart' show autoDir;
 import 'post_card.dart' show postFontSize, postGradients, postTextShadow;
 
@@ -90,7 +90,7 @@ class _CreatePageState extends State<CreatePage> {
     return NafasPage(id: 'create', maxWidth: 620, children: [
       // .ig: 14 px under the bar.
       const SizedBox(height: 14),
-      if (!ok && (ready || st == ComState.signin) && !com.ro) const _Gate(key: Key('crGate')),
+      if (!ok && (ready || st == ComState.signin) && !com.ro) const JoinFirstNote(key: Key('crGate')),
       if (ok) _form(context, com),
     ]);
   }
@@ -273,51 +273,6 @@ class _BgButton extends StatelessWidget {
             boxShadow: [BoxShadow(color: on ? c.teal : c.line, spreadRadius: on ? 2.5 : 1)],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Before you can post (#crGate): join first, with a link to the community, where the nickname is chosen.
-class _Gate extends StatefulWidget {
-  const _Gate({super.key});
-
-  @override
-  State<_Gate> createState() => _GateState();
-}
-
-class _GateState extends State<_Gate> {
-  final _link = TapGestureRecognizer();
-
-  @override
-  void initState() {
-    super.initState();
-    _link.onTap = () => NafasScope.read(context).nav.go('community');
-  }
-
-  @override
-  void dispose() {
-    _link.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = NafasColors.of(context);
-    // .cmNote, its link (a) teal and bold.
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(color: c.soft, borderRadius: const BorderRadius.all(Radius.circular(18))),
-      child: Text.rich(
-        TextSpan(children: [
-          TextSpan(text: '${context.t('c.joinFirst')} '),
-          TextSpan(
-            text: context.t('com.join'),
-            recognizer: _link,
-            style: TextStyle(color: c.teal, fontWeight: FontWeight.w700),
-          ),
-        ]),
-        style: text(context, 16, color: c.ink),
       ),
     );
   }

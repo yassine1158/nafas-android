@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../community/community.dart';
@@ -179,4 +180,49 @@ class _JoinPanelState extends State<JoinPanel> {
           child: NButton(key: const Key('cmJoinBtn'), label: context.t('com.join'), onPressed: _join),
         ),
       ]);
+}
+
+/// Before you can do something that needs a nickname (#crGate, profile.js's note): join first, with a link to
+/// the community, where the nickname is chosen. A .cmNote, its link teal and bold.
+class JoinFirstNote extends StatefulWidget {
+  const JoinFirstNote({super.key});
+
+  @override
+  State<JoinFirstNote> createState() => _JoinFirstNoteState();
+}
+
+class _JoinFirstNoteState extends State<JoinFirstNote> {
+  final _link = TapGestureRecognizer();
+
+  @override
+  void initState() {
+    super.initState();
+    _link.onTap = () => NafasScope.read(context).nav.go('community');
+  }
+
+  @override
+  void dispose() {
+    _link.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: c.soft, borderRadius: const BorderRadius.all(Radius.circular(18))),
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: '${context.t('c.joinFirst')} '),
+          TextSpan(
+            text: context.t('com.join'),
+            recognizer: _link,
+            style: TextStyle(color: c.teal, fontWeight: FontWeight.w700),
+          ),
+        ]),
+        style: text(context, 16, color: c.ink),
+      ),
+    );
+  }
 }

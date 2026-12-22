@@ -35,8 +35,10 @@ const postGradients = [
 const _hardDay = CssLinearGradient(140, colors: [Color(0xFFC2185B), Color(0xFFFF7262)]);
 
 /// A doctor's post: white going to a pale blue (.drM).
-const _doctorCard = CssLinearGradient(160, colors: [Color(0xFFFFFFFF), Color(0xFFE3ECFF)]);
-const _doctorInk = Color(0xFF0B1533);
+const doctorCard = CssLinearGradient(160, colors: [Color(0xFFFFFFFF), Color(0xFFE3ECFF)]);
+
+/// The words on a doctor's post.
+const doctorInk = Color(0xFF0B1533);
 const _doctorBlue = Color(0xFF1846D1);
 const _cheered = Color(0xFFFF3040);
 const _bad = Color(0xFFED4956);
@@ -56,9 +58,6 @@ double postFontSize(String text, double width) {
               ? clamp(17, 4.4 * vw, 21)
               : 15;
 }
-
-/// The name a post or a comment is shown with (data.js who): a doctor's, else the nickname.
-String _nameOf(FeedItem x) => x.doctor?.name ?? (x.nick.isNotEmpty ? x.nick : '…');
 
 /// A post (article.post): in the feed its last two comments, and a reply box when asked for; on its own
 /// page ([full]) every comment, and the reply box always.
@@ -125,7 +124,7 @@ class _PostCardState extends State<PostCard> {
   Future<void> _share() async {
     final say = _com.say;
     try {
-      await Clipboard.setData(ClipboardData(text: '${_p.text}\n— ${_nameOf(_p)} · Nafas'));
+      await Clipboard.setData(ClipboardData(text: '${_p.text}\n— ${whoOf(_p)} · Nafas'));
       say?.call('toast.copied');
     } on Object {
       say?.call('toast.copyFail');
@@ -154,7 +153,7 @@ class _PostCardState extends State<PostCard> {
     final many = !widget.full && p.replies.length > 2;
     final liked = com.mine?.hearts.contains(key) ?? false, saved = com.isSaved(key);
     final small = text(context, 15, color: c.muted);
-    final capDir = autoDir(context, '${_nameOf(p)}${p.text}');
+    final capDir = autoDir(context, '${whoOf(p)}${p.text}');
 
     Widget line(Widget child) => Padding(padding: side, child: child);
 
@@ -219,8 +218,8 @@ class _PostCardState extends State<PostCard> {
       if ((p.img ?? '').isNotEmpty && p.text.isNotEmpty)
         line(Text.rich(
           TextSpan(children: [
-            TextSpan(text: _nameOf(p), style: const TextStyle(fontWeight: FontWeight.w700)),
-            _gap(4, capDir),
+            TextSpan(text: whoOf(p), style: const TextStyle(fontWeight: FontWeight.w700)),
+            inlineGap(4, capDir),
             TextSpan(text: p.text),
           ]),
           key: Key('cap-$key'),
@@ -319,7 +318,7 @@ class _PostCardState extends State<PostCard> {
                     p.text,
                     key: Key('pText-$key'),
                     style: display(context, postFontSize(p.text, w),
-                        color: doctor ? _doctorInk : const Color(0xFFFFFFFF),
+                        color: doctor ? doctorInk : const Color(0xFFFFFFFF),
                         tracking: 0,
                         height: 1.38,
                         rtlHeight: 1.38).copyWith(
@@ -356,7 +355,7 @@ class _PostCardState extends State<PostCard> {
             key: Key('pM-$key'),
             decoration: BoxDecoration(
               color: img.isNotEmpty ? c.soft : null,
-              gradient: img.isNotEmpty ? null : (doctor ? _doctorCard : postBackground(p)),
+              gradient: img.isNotEmpty ? null : (doctor ? doctorCard : postBackground(p)),
               borderRadius: radius,
               // box-shadow: inset 0 0 0 1px var(--line)
               border: doctor && img.isEmpty ? Border.all(color: c.line) : null,
@@ -445,7 +444,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
     final com = context.com;
-    final p = post, key = p.key, name = _nameOf(p), stories = com.people[p.uid]?.stories ?? const [];
+    final p = post, key = p.key, name = whoOf(p), stories = com.people[p.uid]?.stories ?? const [];
     final day = p.day ?? 0;
     final sub = [
       if (p.doctor?.spec case final spec? when spec.isNotEmpty) spec,
@@ -479,7 +478,7 @@ class _Header extends StatelessWidget {
               TextSpan(children: [
                 TextSpan(text: name),
                 if (p.doctor != null) const WidgetSpan(alignment: PlaceholderAlignment.aboveBaseline,
-                    baseline: TextBaseline.alphabetic, child: _Badge()),
+                    baseline: TextBaseline.alphabetic, child: NameBadge()),
               ]),
               key: Key('who-$key'),
               textDirection: autoDir(context, name),
@@ -517,35 +516,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// [width] px of space that a line never breaks at, before or after it, like the web's margins on a word, in a
-/// line that reads [dir]: a mark of that direction (U+200E or U+200F, which shows nothing) spaced out, so that the
-/// space keeps to the words before it whichever way what follows reads, then a word joiner (U+2060). Read as
-/// [read]. A WidgetSpan would do for the space, but a line may always break before one.
-InlineSpan _gap(double width, TextDirection dir, {String read = ''}) => TextSpan(children: [
-      TextSpan(
-        text: dir == TextDirection.rtl ? '\u200F' : '\u200E',
-        style: TextStyle(letterSpacing: width),
-        semanticsLabel: read,
-      ),
-      const TextSpan(text: '\u2060', semanticsLabel: ''),
-    ]);
-
-/// A doctor's badge after a name (.vf): 4 px after it, its bottom 2 px under the line's baseline
-/// (vertical-align: -2px), without making the line taller.
-class _Badge extends StatelessWidget {
-  const _Badge();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsetsDirectional.only(start: 4),
-        child: SizedBox(
-          width: 16,
-          height: 14,
-          child: OverflowBox(maxHeight: 16, alignment: Alignment.topCenter, child: VerifiedBadge()),
-        ),
-      );
-}
-
 /// A comment (.cmt): the name, the words and how long ago, then a bin on mine or a flag on another's.
 class _Comment extends StatelessWidget {
   const _Comment({required this.reply, required this.canW});
@@ -557,7 +527,7 @@ class _Comment extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
     final com = context.com;
-    final r = reply, name = _nameOf(r), when = ago(context, r.at), dir = autoDir(context, '$name${r.text}');
+    final r = reply, name = whoOf(r), when = ago(context, r.at), dir = autoDir(context, '$name${r.text}');
     final (String, String, VoidCallback)? act = r.uid == com.me
         ? (context.t('prog.delete'), Glyph.bin, () => com.deleteReply(r.id))
         : canW
@@ -568,14 +538,14 @@ class _Comment extends StatelessWidget {
         child: Text.rich(
           TextSpan(children: [
             TextSpan(text: name, style: const TextStyle(fontWeight: FontWeight.w700)),
-            _gap(4, dir),
+            inlineGap(4, dir),
             if (r.doctor != null)
               const WidgetSpan(
-                  alignment: PlaceholderAlignment.aboveBaseline, baseline: TextBaseline.alphabetic, child: _Badge()),
+                  alignment: PlaceholderAlignment.aboveBaseline, baseline: TextBaseline.alphabetic, child: NameBadge()),
             TextSpan(text: ' ${r.text}'),
             // The time: 8 px after the last word and on its line, never broken (white-space: nowrap), as on the
             // web; read as words of its own.
-            _gap(8, dir, read: ' '),
+            inlineGap(8, dir, read: ' '),
             TextSpan(
               text: when.replaceAll(' ', '\u00A0'),
               semanticsLabel: when,
