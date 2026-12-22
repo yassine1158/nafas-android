@@ -163,6 +163,32 @@ void main() {
     ]);
   });
 
+  test('photo store: tells its listeners when the photos change, as soon as the list does', () async {
+    var told = 0;
+    photos.addListener(() => told++);
+    final put = photos.put(const PhotoRec(id: 'a', at: 10, type: 'image/jpeg'), Uint8List.fromList([1]));
+    await put;
+    expect(told, 1);
+    final gone = photos.delete('a');
+    expect(told, 2, reason: 'the photo leaves the list at once');
+    expect(photos.all(), isEmpty);
+    await gone;
+    await photos.put(const PhotoRec(id: 'b', at: 20, type: 'image/jpeg'), Uint8List.fromList([2]));
+    final cleared = photos.clear();
+    expect(told, 4);
+    await cleared;
+    expect(photos.all(), isEmpty);
+  });
+
+  test('photo store: a listed photo whose file is gone is left out (a phone restored without its photos)',
+      () async {
+    await photos.put(const PhotoRec(id: 'a', at: 10, type: 'image/jpeg'), Uint8List.fromList([1]));
+    await photos.put(const PhotoRec(id: 'b', at: 20, type: 'image/jpeg'), Uint8List.fromList([2]));
+    photos.file('a').deleteSync();
+    final again = await PhotoStore.open(dir, store);
+    expect([for (final p in again.all()) p.id], ['b']);
+  });
+
   test('the export page holds the script as it is', () {
     expect(exportPage('let a = 1;'), contains('<script>let a = 1;</script>'));
     expect(() => exportPage('x = "</script>"'), throwsArgumentError);

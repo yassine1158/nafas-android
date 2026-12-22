@@ -416,6 +416,8 @@
  "photo.compare": "Then and now",
  "photo.day": "Day {n}",
  "photo.empty": "No photo yet. Take your day-one photo.",
+ "photo.fail": "The photo couldn't be saved. Try again.",
+ "photo.gallery": "Choose from your photos",
  "photo.hint": "One photo a week. Photos stay on this device only.",
  "photo.later": "Later",
  "photo.remind": "A week has passed: time for a new photo.",

@@ -416,6 +416,8 @@
  "photo.compare": "O zaman ve şimdi",
  "photo.day": "{n}. gün",
  "photo.empty": "Henüz fotoğraf yok. 1. gün fotoğrafını çek.",
+ "photo.fail": "Fotoğraf kaydedilemedi. Tekrar dene.",
+ "photo.gallery": "Fotoğraflarından seç",
  "photo.hint": "Haftada bir fotoğraf. Fotoğraflar yalnızca bu cihazda kalır.",
  "photo.later": "Sonra",
  "photo.remind": "Bir hafta geçti: yeni bir fotoğraf zamanı.",

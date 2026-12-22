@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'health.dart';
 import 'me.dart';
+import 'photos.dart';
 import 'money.dart';
 import 'progress.dart';
 import 'scope.dart';
@@ -143,6 +144,7 @@ Widget buildPage(String id) => switch (id) {
       'me' => const MePage(),
       'prefs' => const PrefsPage(),
       'reasons' => const ReasonsPage(),
+      'photos' => const PhotosPage(),
       _ => PlaceholderPage(id: id),
     };
 

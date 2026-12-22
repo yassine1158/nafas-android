@@ -416,6 +416,8 @@
  "photo.compare": "Prima e adesso",
  "photo.day": "Giorno {n}",
  "photo.empty": "Ancora nessuna foto. Scatta la foto del primo giorno.",
+ "photo.fail": "Impossibile salvare la foto. Riprova.",
+ "photo.gallery": "Scegli dalle tue foto",
  "photo.hint": "Una foto a settimana. Le foto restano solo su questo dispositivo.",
  "photo.later": "Più tardi",
  "photo.remind": "È passata una settimana: è ora di una nuova foto.",

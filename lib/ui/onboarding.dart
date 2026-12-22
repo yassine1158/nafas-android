@@ -13,6 +13,7 @@ import '../core/core.dart';
 import '../core/model.dart';
 import 'celebrate.dart';
 import 'icons.dart';
+import 'photos.dart';
 import 'pickers.dart';
 import 'scope.dart';
 import 'sub_page.dart';
@@ -355,8 +356,8 @@ class _OnboardingState extends State<Onboarding> {
           ]),
           Text(context.t('ob.privacy'), style: text(context, 14, color: c.muted)),
         ],
-      // The selfie comes with the face photos.
       _ => [
+          const SelfiePanel(),
           _Title(context.t('ob.promise.title')),
           _Sub(context.t('ob.promise.sub')),
           Center(child: _Promise(key: const Key('promise'), label: context.t('ob.promise.btn'), onDone: _finish)),

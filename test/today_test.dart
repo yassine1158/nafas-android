@@ -13,6 +13,7 @@ import 'package:nafas/data/app_store.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/icons.dart' show Svg;
 import 'package:nafas/ui/money.dart';
 import 'package:nafas/ui/pickers.dart' show NDialog;
 import 'package:nafas/ui/router.dart';
@@ -159,8 +160,9 @@ void main() {
       near(at('tMoney'), [35, 1069, 122, 23.2], tol: 2);
       await scrollTo(t, 'slip');
       near(at('reasons'), [18, 1309.4, 324, 167.9], tol: 2.5);
-      // No face photo panel until photos come (Task 14): the link follows the reasons, 14 px down.
-      near(box(t, 'slip').translate(0, scrolled(t)), [135.6, 1491.3, 88.7, 44], tol: 2.5);
+      // No photo yet: the face photo panel (photos_test.dart), then the link, 14 px apart.
+      near(at('photoRem'), [18, 1491.3, 324, 184], tol: 2.5);
+      near(box(t, 'slip').translate(0, scrolled(t)), [135.6, 1689.3, 88.7, 44], tol: 2.5);
     });
 
     testWidgets('the dial: the arc goes round as far as the next step; 11 beads, 4 reached and the next one ringed',
@@ -254,6 +256,14 @@ void main() {
       expect(key('pledge'), findsNothing);
       expect(find.text(en('pledge.done')), findsOneWidget);
       expect(find.text(en('pledge.streak', {'n': '3'})), findsOneWidget);
+      // .motiv p, more specific than .pledgeOk, sets its words: 18 px, weight 500, lines 1.4 high (two here,
+      // 50.4 px as on the web); .motiv svg makes the check's circle teal2.
+      final ok = t.widget<Text>(find.descendant(of: key('pledgeOk'), matching: find.byType(Text)));
+      expect((ok.style!.fontSize, ok.style!.fontWeight, ok.style!.height, ok.style!.color),
+          (18, FontWeight.w500, 1.4, NafasColors.light.teal));
+      expect(rect(t, 'pledgeOk').height, closeTo(50.4, 1));
+      expect(t.widget<Svg>(find.descendant(of: key('pledgeOk'), matching: find.byType(Svg))).color,
+          NafasColors.light.teal2);
     });
 
     testWidgets('a promise yesterday alone still shows a row of 1 (counted up to yesterday)', (t) async {

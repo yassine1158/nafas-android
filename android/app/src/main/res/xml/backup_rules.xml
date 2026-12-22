@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: backups keep the app's data but not the face photos, which stay on this phone. -->
+<full-backup-content>
+    <exclude domain="file" path="photos/"/>
+</full-backup-content>

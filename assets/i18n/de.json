@@ -416,6 +416,8 @@
  "photo.compare": "Damals und heute",
  "photo.day": "Tag {n}",
  "photo.empty": "Noch kein Foto. Mach dein Foto von Tag eins.",
+ "photo.fail": "Das Foto konnte nicht gespeichert werden. Versuch es noch einmal.",
+ "photo.gallery": "Aus deinen Fotos wählen",
  "photo.hint": "Ein Foto pro Woche. Fotos bleiben nur auf diesem Gerät.",
  "photo.later": "Später",
  "photo.remind": "Eine Woche ist um: Zeit für ein neues Foto.",

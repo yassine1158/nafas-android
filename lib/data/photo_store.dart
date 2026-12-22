@@ -1,10 +1,12 @@
 /// The face photos: kept on this phone only, as files in the app's folder (photos/), with their
-/// list (id, time, type) under the LocalStore key 'nafas.photos'.
+/// list (id, time, type) under the LocalStore key 'nafas.photos'. Android's cloud backup leaves the
+/// folder out (res/xml/backup_rules.xml, res/xml/data_extraction_rules.xml).
 library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import 'local_store.dart';
 
@@ -32,7 +34,8 @@ class PhotoRec {
   }
 }
 
-class PhotoStore {
+/// Tells its listeners when the list changes: at once, before the files are written or removed.
+class PhotoStore extends ChangeNotifier {
   PhotoStore._(this._dir, this._store, this._list);
 
   static const key = 'nafas.photos';
@@ -50,7 +53,9 @@ class PhotoStore {
     } on FormatException {
       // An unreadable list shows no photos; their files stay.
     }
-    return PhotoStore._(photos, store, list);
+    // A photo whose file is gone is left out (a phone restored from a backup has the list, not the files).
+    final kept = [for (final p in list) if (await File('${photos.path}/${p.id}').exists()) p];
+    return PhotoStore._(photos, store, kept);
   }
 
   /// Oldest first.
@@ -71,20 +76,26 @@ class PhotoStore {
     _list
       ..removeWhere((p) => p.id == rec.id)
       ..add(rec);
+    notifyListeners();
     await _saveList();
   }
 
-  /// Removes the picture: the list first, then the file.
-  Future<void> delete(String id) async {
+  /// Removes the picture: the list first, then the file. Gives its bytes back (for an undo), if it had a file.
+  Future<Uint8List?> delete(String id) async {
     _list.removeWhere((p) => p.id == id);
+    notifyListeners();
     await _saveList();
     final f = file(id);
-    if (await f.exists()) await f.delete();
+    if (!await f.exists()) return null;
+    final bytes = await f.readAsBytes();
+    await f.delete();
+    return bytes;
   }
 
   /// Removes every picture (the settings' reset): the list first, then every file in the folder.
   Future<void> clear() async {
     _list.clear();
+    notifyListeners();
     await _saveList();
     await for (final f in _dir.list()) {
       if (f is File) await f.delete();

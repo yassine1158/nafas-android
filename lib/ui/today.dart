@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import 'icons.dart';
 import 'live.dart';
+import 'photos.dart';
 import 'scope.dart';
 import 'slip.dart';
 import 'sos.dart';
@@ -29,11 +30,13 @@ class TodayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Live(builder: (context) {
-        final store = NafasScope.of(context).store;
+        final scope = NafasScope.of(context);
+        final store = scope.store;
         final p = store.profile!;
         final s = computeStats(p, store.events, store.now());
         final next = nextMilestone(s.elapsedMs);
-        return NafasPage(
+        // A photo taken or deleted shows at once (the face panel comes and goes).
+        return ListenableBuilder(listenable: scope.photos, builder: (context, _) => NafasPage(
           id: 'home',
           hero: _Hero(stats: s, next: next, quitAt: p.quitAt),
           children: [
@@ -48,11 +51,12 @@ class TodayPage extends StatelessWidget {
               _Motiv(stats: s),
               _Tiles(stats: s),
               if (p.reasons.isNotEmpty) _Reasons(reasons: p.reasons),
+              if (photoDue(scope.photos, store.now())) const PhotoReminder(),
               LinkButton(key: const Key('slip'), label: context.t('home.slip'), onPressed: () => openSlip(context)),
             ])
               Padding(padding: const EdgeInsets.only(top: 14), child: w),
           ],
-        );
+        ));
       });
 }
 
@@ -598,10 +602,13 @@ class _Pledge extends StatelessWidget {
               style: display(context, 16, color: c.teal, tracking: 0, height: 1.2)),
         )
       else
+        // .motiv p and .motiv svg are more specific than .pledgeOk: the motivation's words, a teal2 check.
         Row(key: const Key('pledgeOk'), mainAxisSize: MainAxisSize.min, spacing: 8, children: [
-          Svg(Glyph.done(c.soft), size: 22, color: c.teal),
+          Svg(Glyph.done(c.soft), size: 22, color: c.teal2),
           Flexible(
-            child: Text(context.t('pledge.done'), style: display(context, 16, color: c.teal, tracking: 0, height: 1.3)),
+            child: Text(context.t('pledge.done'),
+                style: display(context, (MediaQuery.sizeOf(context).width * .046).clamp(18, 22),
+                    weight: FontWeight.w500, color: c.teal, tracking: -.01, height: 1.4)),
           ),
         ]),
       if (row)
