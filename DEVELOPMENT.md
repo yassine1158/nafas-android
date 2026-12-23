@@ -11,6 +11,7 @@ its features, and its rules, texts, number formats and crypto are tested against
 
 ```
 lib/main.dart, lib/app.dart        the start: on a phone that had Nafas 1.0 its data moves first, then the pages
+lib/app_info.dart                  the website's addresses (privacy policy, account deletion) and the contact
 lib/core/                          the logic, no widgets: core.dart (time since quitting, money, health, milestones,
                                    badges), model.dart (what is saved), community.dart (the community's rules),
                                    quiz.dart, rig.dart (the exercise figure), formats.dart, currency_names.dart
@@ -19,7 +20,8 @@ lib/data/                          the phone's storage: local_store.dart (keys a
                                    migration.dart (the move from Nafas 1.0)
 lib/i18n/                          the texts in 10 languages; how a duration is written
 lib/ui/                            the pages and their parts: router.dart (every page), shell.dart (tabs, Back),
-                                   theme.dart (colours, fonts), welcome.dart (intro, onboarding), today.dart, …
+                                   theme.dart (colours, fonts), welcome.dart (intro, onboarding), today.dart,
+                                   privacy.dart (the privacy policy and the community rules), …
 lib/ui/community/                  the community's pages: feed, post, stories, create, explore, profile, activity,
                                    messages, doctors (+ moderation), the account card
 lib/community/                     the community's engine: backend.dart (the one door to Firebase, with
@@ -30,14 +32,19 @@ assets/                            fonts/ (with their licences), i18n/<lang>.jso
 android/                           the Android app: id com.nafas.app, signing, backup rules
 test/                              the tests (tools/test.sh); test/fixtures/ holds what the web app's code gave
 test_screens/                      the pages drawn as on a phone, into test_screens/out/*.png
+test_store/                        the Play listing's pictures, drawn from the app's pages into build/store/
 integration_test/                  the community on a phone against the Firebase emulators, next to the web app
 tools/                             test.sh, check_apk.sh, gen_*.cjs (the fixtures, from the web app's code),
-                                   check_dart_crypto.cjs, firebase-test/, and the web app's own checks
+                                   check_dart_crypto.cjs, firebase-test/, site/ (the website), and the web
+                                   app's own checks
 firebase/                          Firestore and Storage security rules (firebase.json for the CLI and emulators)
+fastlane/metadata/android/         the Play listing's texts per store language: title, short and full description
+store/shots.json                   the store pictures' captions and the feature graphic's tagline, per language
 signing/nafas.keystore             the app's key
 app/                               Nafas 1.0, the WebView app (the reference; see the end of this guide)
 .github/workflows/build-apk.yml        every push to main: tests, Nafas.apk and Nafas.aab, release v1.1.<run>
 .github/workflows/flutter-preview.yml  every push to flutter: tests, a preview APK, pre-release
+.github/workflows/site.yml             every push to main: the store pictures and the website, on gh-pages
 ```
 
 ## Rules
@@ -48,8 +55,8 @@ app/                               Nafas 1.0, the WebView app (the reference; se
   and end, never left and right.
 - **Saved data**: the profile and what happened since quitting are saved under `nafas.v1` in the web app's exact
   JSON (`lib/core/model.dart`). Never break old saved data, and read every saved value defensively (it may be old,
-  empty or damaged). The same goes for `nafas.vault.<uid>` (the community account's key on the phone) and the
-  other `nafas.*` keys.
+  empty or damaged). The same goes for `nafas.vault.<uid>` (the community account's key on the phone),
+  `nafas.blocked` (the people this phone blocked) and the other `nafas.*` keys.
 - **The key**: every Nafas, 1.0 included, is signed with `signing/nafas.keystore` (alias `nafas`, password
   `nafas-app`, set in `android/app/build.gradle.kts`). **Never change or delete it**: Android refuses an update
   signed with another key, and uninstalling erases the phone's data. The key is in this public repository, so it
@@ -57,6 +64,9 @@ app/                               Nafas 1.0, the WebView app (the reference; se
 - **Other people's words are text**: what comes from the db or from other people is shown as plain text, never as
   markup or a link, and pictures come only from the project's Storage.
 - Face photos stay on the phone: never uploaded, and left out of Android's cloud backup.
+- **The privacy policy says what the app does**: the `priv.*` texts, shown by `lib/ui/privacy.dart` and by the
+  website. When what the community keeps or shows changes, change them in all 10 languages, set `privacyDate` in
+  `lib/app_info.dart`, and check the Data safety answers (Google Play, below).
 
 ## The app
 
@@ -91,6 +101,14 @@ those values are not secrets, `firebase/*.rules` protect the data. The community
   vault key on the phone → signed out (sign in again). Password reset → a new vault and a new messages key; older
   messages show "can't be read". The crypto is byte for byte the web app's WebCrypto (`lib/community/crypto.dart`).
 - **Owner (moderator)**: has a doc `owners/<uid>`, made by hand in the Firebase console.
+- **Blocking** is kept on the phone (`nafas.blocked`, never sent): a blocked person's posts, replies, cheers,
+  stories, profile and messages don't show here, and they aren't told. Unblock in Settings.
+- **Reports** (`reports/<uid>`): a post or reply by its id, a story by its key, a person as `<uid>:_person`. Only
+  the owner reads them.
+- **Deleting an account** (Settings → Delete my account, or the website) needs the password: it signs in again,
+  deletes the person's pictures (all of `u/<uid>/`), then `feed/<uid>`, `dm/<uid>`, `apply/<uid>`,
+  `reports/<uid>`, `data/users/<uid>/dmkey` and `vault/<uid>`, then the account. A step that fails leaves the
+  account, so trying again finishes. The phone's progress, photos and settings stay.
 - **Pictures**: id `<uid>_<name>`, stored at `u/<uid>/<name>`, shown from
   `https://firebasestorage.googleapis.com/v0/b/<bucket>/o/u%2F<uid>%2F<name>?alt=media` (public read, writes only
   in your own folder) and kept on the phone once downloaded. One over 2048 px on a side opens smaller; one over
@@ -113,6 +131,9 @@ Community data model (one public doc per person, written only by that person):
    name (`<project>.firebasestorage.app`) in `storageBucket`.
 5. Owner: sign up in the app, copy your User UID (Authentication → Users), Firestore → collection `owners` → document
    with that UID as its ID (any field, e.g. `at`).
+6. When `firebase/firestore.rules` or `firebase/storage.rules` change, paste and publish them again. The Storage
+   rules now let a person list their own folder, so that deleting an account deletes every picture in it; with the
+   older rules it deletes only the pictures that the person's posts, stories and profile still name.
 
 ## How to check your work
 
@@ -124,11 +145,19 @@ Flutter 3.50.3, and Java 21 for the Android build. Before you push:
 4. Crypto against WebCrypto: `tools/test.sh test/crypto_test.dart && node tools/check_dart_crypto.cjs`.
 5. The community against the Firebase emulators: `tools/firebase-test/README.md` (the rules, the web app's
    two-person test, and `cross.cjs`: the web app and the Flutter app on an Android emulator, each reading what the
-   other wrote).
+   other wrote). An Android emulator started from a shell with proxy variables takes them as the phone's proxy,
+   and the app then can't reach the Firebase emulators: start it without them, or clear the phone's proxy with
+   `adb shell settings delete global global_http_proxy_host` (and `_port`, `_exclusion_list`,
+   `global_proxy_pac_url`), then `adb shell settings put global http_proxy :0`.
 6. On a phone: `flutter build apk --release --target-platform android-arm,android-arm64`, then
    `tools/check_apk.sh build/app/outputs/flutter-apk/app-release.apk com.nafas.app Nafas`: the key, the package,
-   the name, native code for ARM only and compressed. A fourth argument checks the versionCode; it checks an
-   `.aab` too.
+   the name, native code for ARM only, compressed, and with 16 KB pages. A fourth argument checks the versionCode;
+   it checks an `.aab` too.
+7. The website: in `tools/site/`, `npm ci && npm test`, then `node build.cjs --out ../../build/site` and open
+   `build/site/index.html`. With the store kit: first `TZ=Europe/Paris flutter test test_store` (the pictures, into
+   `build/store/`), then add `--store ../../build/store`, and look at the pictures.
+8. Deleting an account on the website, against the Firebase emulators: in `tools/firebase-test/`,
+   `npm run emulators`, and `npm run delete` in a second shell.
 
 ## Releases and previews
 
@@ -140,6 +169,107 @@ Flutter 3.50.3, and Java 21 for the Android build. Before you push:
 - **Preview**: every push to `flutter` runs "Flutter preview": the tests, then `NafasFlutterPreview.apk`, published as
   the pre-release `flutter-preview-<run>`. It installs next to Nafas (`com.nafas.app.preview`, "Nafas Flutter") and
   never touches Nafas's data. `[skip ci]` in a commit message skips it.
+- **Website**: every push to `main` also runs "Website" (`.github/workflows/site.yml`): it draws the store pictures,
+  tests and builds the website with the store kit, and replaces the `gh-pages` branch with one commit of it.
+
+## The website
+
+https://yassine1158.github.io/nafas-android/, built by `tools/site/build.cjs` from the app's own texts and
+published by the "Website" workflow:
+- **privacy.html**: the privacy policy, the same `priv.*` texts as the app's privacy page, in the 10 languages (the
+  visitor's language first; English first without JavaScript). Google Play asks for this address.
+- **delete.html**: deletes a community account without the app: sign in with the email and password, confirm, and
+  it runs the app's steps (Firebase JS SDK, bundled by esbuild into firebase.js). Google Play asks for this too.
+- **store.html**: the store kit: each store language's listing texts and pictures, to copy and download into the
+  Play Console, from a phone too. Kept out of search engines.
+- **index.html**: what Nafas is, with links to the rest.
+
+Every text is escaped (`esc()`), and Arabic and Derja read right to left. The addresses and the contact are in
+`lib/app_info.dart`, which the app and the website both read. `contactEmail` is empty, so the policy sends people
+to the GitHub issues page; put a public address there (the Play listing needs one anyway).
+
+**Once, on GitHub**: Settings → Pages → Build and deployment → Source "Deploy from a branch", branch `gh-pages`,
+folder "/ (root)" → Save. The site is up a minute later, and again after every push to `main`.
+
+## Google Play
+
+### What's ready
+- `Nafas.aab` in every release: target API 36, signed with `signing/nafas.keystore`. The release check
+  (`tools/check_apk.sh`) refuses one with another key or package, or native code without 16 KB pages.
+- In the app: the privacy policy (Me → Privacy policy), the community rules accepted before joining, reports of
+  posts, replies, stories and people, blocking, Delete my account (Me → Settings), and the health page's note
+  that it doesn't replace a doctor.
+- On the website: the privacy policy and the account deletion page.
+- The listing in 8 languages, en-US, ar, fr-FR, es-ES, de-DE, it-IT, tr-TR, pt-BR (Play has no Tunisian Arabic;
+  the Arabic listing serves it): the texts in `fastlane/metadata/android/<locale>/`, the pictures drawn by
+  `test_store/`, both on the store kit, https://yassine1158.github.io/nafas-android/store.html.
+
+### In the Play Console, once
+1. **Account**: https://play.google.com/console, a personal account: 25 US dollars once, and an identity check.
+   Developer name: Yassine Chaabane (ArmaDev). The listing shows a contact email: use a public one, and put it in
+   `lib/app_info.dart` too.
+2. **Create app**: name "Nafas: Quit Smoking", default language English (United States), App, Free.
+3. **Store listing** (Store presence → Main store listing), from the store kit's en-US part: title, short and full
+   description, the icon (icon.png at the top of the kit), the feature graphic and the six phone screenshots. Then
+   Translations → add your own: ar, fr-FR, es-ES, de-DE, it-IT, tr-TR, pt-BR, each with its texts, feature graphic
+   and screenshots. Store settings: category Health & Fitness, website https://yassine1158.github.io/nafas-android/.
+4. **App content** (under Policy):
+   - Privacy policy: https://yassine1158.github.io/nafas-android/privacy.html
+   - App access: some functionality is restricted: the community needs an account, which anyone can make in the
+     app (Community → Join). Give Google a test account: make one in the app with an address you own.
+   - Ads: none. Advertising ID: not used.
+   - Content rating: the app's main purpose is health, not social networking, so take the category for other
+     apps. No violence, sexual content, crude language or gambling from the app; tobacco is mentioned only to help
+     quit; users talk to each other and share posts and pictures (moderated, with reports and blocking); no
+     location shared; nothing to buy.
+   - Target audience: 18 and over only.
+   - News app: no. Government app: no. Financial features: none.
+   - Health apps: tick what fits Nafas: help to quit smoking (addiction support), breathing exercises
+     (relaxation, stress) and workouts (fitness). It is not a medical device, and it doesn't diagnose or treat.
+5. **Data safety**:
+   - Collects or shares user data: yes. Encrypted in transit: yes. A way to ask for deletion: yes; delete account
+     URL https://yassine1158.github.io/nafas-android/delete.html.
+   - Collected, not shared, optional (only from people who join the community), for App functionality and
+     Account management:
+     - Personal info: Email address; Name (the nickname, and a doctor's name); User IDs; Other info (the bio, and
+       a doctor's specialty, country and registration number).
+     - Health and fitness: Health info (the days smoke-free on posts, and on the profile if shown).
+     - Photos and videos: Photos (in posts, stories and profiles).
+     - Messages: Other in-app messages. Their text is end-to-end encrypted, which Google lets you leave out, but
+       who a message is for and when are not encrypted, so declare them.
+     - App activity: App interactions (cheers, follows, last active, reports); Other user-generated content
+       (posts, replies, stories).
+   - Nafas itself collects nothing else: no location, contacts, phone number, financial info, files, calendar,
+     audio, browsing, crash logs or analytics. What stays on the phone (progress, journal, face photos, settings)
+     is not collected.
+   - Firebase's own SDKs collect a little themselves (Authentication: IP addresses, against abuse): read
+     https://firebase.google.com/docs/android/play-data-disclosure and add what it lists for Authentication, Cloud
+     Firestore and Cloud Storage.
+
+### App signing
+At the first release, Play asks who keeps the key that signs the app for phones. Let Google create and keep it
+(the default choice): `signing/nafas.keystore`, which signs the `Nafas.aab` from Releases, then is only the
+upload key. That key is public in this repository, so an app signed with it could be updated by anyone who copies
+it; Google's key stays private. The cost: the Play app and the APK from Releases have different signatures, so a
+phone can't switch from one to the other without uninstalling, which erases its progress on that phone (the
+community account stays: sign in again). The other choice, uploading `signing/nafas.keystore` as the signing key,
+keeps both compatible but signs Play's app with a public key. Not recommended.
+
+### Testers, then production
+A new personal account must run a closed test first: at least 12 testers opted in for 14 days in a row.
+1. Testing → Closed testing → Create track → Create release: upload `Nafas.aab` from the latest release
+   (https://github.com/yassine1158/nafas-android/releases/latest), add a release note, then review and roll out.
+2. Testers: a list of their Google account addresses (or a Google group), at least 12. Send them the opt-in link
+   from the track's Testers tab: they accept, install Nafas from Play, and keep it for 14 days.
+3. After the 14 days: Dashboard → Apply for production, and answer the questions about the test. Google reviews
+   it.
+4. Production → Create release → the same `Nafas.aab` or a newer one → roll out.
+
+### Updates
+Every push to `main` makes a release with a new `Nafas.aab` and a higher versionCode (the run number), and redraws
+the store kit. To update Play: the track → Create release → upload it → roll out. Listing texts: edit
+`fastlane/metadata/android/<locale>/`, push, then paste them from the store kit. If what the community keeps or
+shows changes: the privacy texts, `privacyDate`, and the Data safety answers.
 
 ## Nafas 1.0: the web app (`app/`)
 
@@ -154,7 +284,8 @@ it saved. Keep it as it is. Its own guide is this file as of 1.0.8 (`git show ff
 ## Ideas for later
 - phone notifications (a daily reminder of the promise, milestones)
 - a backup of the progress (profile and events) in the community account, to move to a new phone
-- the Play Store: `Nafas.aab` is ready. The store signs the app with the key it is given (Play App Signing): with
-  this key, the store's Nafas and the APKs from Releases update each other; with a new, private key they can't.
+- uploading to Google Play from the release workflow: `fastlane supply` reads `fastlane/metadata/android` as it
+  is, and needs a Play service account
+- the block list in the community account, so that it follows you to a new phone
 - iPhone: Flutter builds the same app for iOS (`flutter create --platforms ios .`, then a Mac with Xcode and
   Firebase's iOS settings)
