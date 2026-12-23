@@ -108,6 +108,9 @@ abstract final class Glyph {
   /// The inbox's note: messages are sealed end to end (index.html .note.lock).
   static const lock = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><rect x="5" y="11" width="14" '
       'height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  /// The moderators' row in Me (#meMod).
+  static const shield = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 '
+      '8-7 10-4-2-7-5.5-7-10V6z"/></svg>';
   static const doctor = '<svg viewBox="0 0 24 24" $_line stroke-linejoin="round"><path d="M12 3l2.2 1.6 2.7-.2.9 '
       '2.6 2.3 1.5-.8 2.6.8 2.6-2.3 1.5-.9 2.6-2.7-.2L12 20l-2.2-1.6-2.7.2-.9-2.6-2.3-1.5.8-2.6-.8-2.6 2.3-1.5.9-2.6 '
       '2.7.2z"/><path d="M8.8 11.8l2.2 2.2 4.4-4.6"/></svg>';

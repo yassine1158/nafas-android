@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../core/model.dart';
+import 'community/account.dart' show AccountPanel;
+import 'community/people.dart' show ComAvatar;
 import 'icons.dart';
 import 'live.dart';
 import 'onboarding.dart' show validQuit;
@@ -77,12 +79,12 @@ class MePage extends StatelessWidget {
                   ('photos', Glyph.camera, 'photo.section', null),
                   ('journal', Glyph.journal, 'prog.journal', null),
                 ]),
-                // The community's own pages come with the community; the moderators' row shows only to the
-                // app's owner (#meMod).
+                // The community's own pages; the moderators' row shows only to the app's owner (#meMod).
                 ..._group(context, 'community', 'me.community', [
                   ('user', Glyph.me, 'c.myProfile', null),
                   ('inbox', Glyph.send, 'c.messages', null),
                   ('doctors', Glyph.doctor, 'dr.ask', null),
+                  if (context.com.owner) ('mod', Glyph.shield, 'mod.title', null),
                 ]),
                 ..._group(context, 'account', 'me.account', [
                   ('reasons', Glyph.reasons, 'pf.reasons', null),
@@ -132,8 +134,8 @@ class MePage extends StatelessWidget {
   }
 }
 
-/// The band at the top (.meHero): your picture (the face until you have one) beside "Me" and the time
-/// smoke-free. The picture opens your profile.
+/// The band at the top (.meHero): your picture beside your nickname once you joined the community (the face
+/// and "Me" until then), and the time smoke-free. The picture opens your profile.
 class _MeHero extends StatelessWidget {
   const _MeHero({required this.sub});
 
@@ -145,6 +147,8 @@ class _MeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
     final nav = NafasScope.of(context).nav;
+    final com = context.com, me = com.me, nick = com.mine?.nick ?? '';
+    final joined = me != null && nick.isNotEmpty, name = joined ? nick : context.t('nav.me');
     final size = (MediaQuery.sizeOf(context).width * .06).clamp(30.0, 42.0);
     return BandBackground(
       key: const Key('meHero'),
@@ -157,6 +161,7 @@ class _MeHero extends StatelessWidget {
             radius: const BorderRadius.all(Radius.circular(38)),
             child: Semantics(
               label: context.t('c.myProfile'),
+              // .meAv .av: 76 across, a white ring around.
               child: Container(
                 width: 76,
                 height: 76,
@@ -165,7 +170,9 @@ class _MeHero extends StatelessWidget {
                   color: c.teal2,
                   boxShadow: const [BoxShadow(color: Color.fromRGBO(255, 255, 255, .75), spreadRadius: 3)],
                 ),
-                child: const Svg(Glyph.face, size: 76, color: _white),
+                child: joined
+                    ? ComAvatar(uid: me, name: nick, size: 76, fontSize: 30)
+                    : const Svg(Glyph.face, size: 76, color: _white),
               ),
             ),
           ),
@@ -173,7 +180,7 @@ class _MeHero extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Semantics(
                 header: true,
-                child: BalancedText(context.t('nav.me'),
+                child: BalancedText(name,
                     key: const Key('meName'),
                     textAlign: TextAlign.start,
                     style: display(context, size, weight: FontWeight.w700, color: _white)),
@@ -511,6 +518,7 @@ class _PrefsPageState extends State<PrefsPage> {
               ),
             ]),
           ]),
+          if (context.com.email.isNotEmpty) const AccountPanel(),
           Panel(key: const Key('dataPanel'), children: [
             _heading(context, context.t('pf.data'), 'dataT'),
             Text(context.t('pf.local'), key: const Key('syncNote'), style: text(context, 16, color: c.muted)),

@@ -1,5 +1,6 @@
 /// The community account card (js/community/account.js): on the feed until you are signed in, create an
-/// account or sign in with an email and a password, or get a link to choose a new password.
+/// account or sign in with an email and a password, or get a link to choose a new password. And in the
+/// settings, who is signed in, with a way out.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../community/community.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'people.dart' show autoDir;
 
 class AccountCard extends StatefulWidget {
   const AccountCard({super.key});
@@ -164,5 +166,47 @@ class _AccountCardState extends State<AccountCard> {
         if (!up) LinkButton(key: const Key('acForgot'), label: context.t('acc.forgot'), onPressed: _forgot),
       ]),
     );
+  }
+}
+
+/// Me → Settings (#acPanel, account.js renderAccPanel): the email signed in to the community, and Sign out,
+/// which forgets the account on this phone (its vault key included) and opens the community's sign-in card.
+/// Put it only while someone is signed in (Community.email).
+class AccountPanel extends StatefulWidget {
+  const AccountPanel({super.key});
+
+  @override
+  State<AccountPanel> createState() => _AccountPanelState();
+}
+
+class _AccountPanelState extends State<AccountPanel> {
+  var _out = false;
+
+  Future<void> _signOut() async {
+    final s = NafasScope.read(context);
+    setState(() => _out = true);
+    await s.community.signOut(); // the phone forgets the account even when the server can't be told
+    s.nav.go('community');
+    if (mounted) setState(() => _out = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final who = context.t('acc.as', {'email': context.com.email});
+    return Panel(key: const Key('acPanel'), children: [
+      PanelHeading(context.t('acc.title'), key: const Key('acTitle')),
+      Text(who,
+          key: const Key('acWho'), textDirection: autoDir(context, who), style: text(context, 16, color: c.muted)),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: NButton(
+          key: const Key('acOut'),
+          label: context.t('acc.out'),
+          kind: ButtonKind.ghost,
+          onPressed: _out ? null : _signOut,
+        ),
+      ),
+    ]);
   }
 }

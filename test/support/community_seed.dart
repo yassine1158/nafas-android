@@ -92,6 +92,29 @@ MemoryDb seedMock(int t0, [MemoryDb? into]) => (into ?? MemoryDb())
   ..put('feed/me1', mockYassine(t0))
   ..put('mod/state', mockMod());
 
+/// What the doctors' and moderators' pages of the web shots have (webshots/shots26.py): a doctor's request,
+/// two reports (my post twice, one of Sami's once), and me as the app's owner unless [owner] is false.
+MemoryDb seedModeration(MemoryDb db, int t0, {bool owner = true}) {
+  db
+    ..put('apply/u5', {
+      'name': 'Dr Karim Mansour',
+      'spec': 'Cardiology',
+      'country': 'Tunisia',
+      'reg': 'CNOM 4521',
+      'at': t0 - 2 * _hour,
+    })
+    ..put('reports/u2', {
+      'keys': ['me1:m1'],
+      'at': t0 - _hour,
+    })
+    ..put('reports/u3', {
+      'keys': ['me1:m1', 'u2:p2'],
+      'at': t0 - 2 * _hour,
+    });
+  if (owner) db.put('owners/me1', {'note': 'owner'});
+  return db;
+}
+
 /// The messages of the web shots (webshots/shots25.py): id, from, to, time from the moment, words (null: sealed
 /// for no one, so it does not open).
 const chatMessages = <(String, String, String, int, String?)>[

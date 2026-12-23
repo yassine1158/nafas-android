@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'community/activity.dart';
 import 'community/create.dart';
+import 'community/doctors.dart';
 import 'community/explore.dart';
 import 'community/feed.dart';
 import 'community/messages.dart';
@@ -195,6 +196,8 @@ Widget buildPage(String id) => switch (id) {
       'person' => const UserPage(mine: false),
       'inbox' => const InboxPage(),
       'chat' => const ChatPage(),
+      'doctors' => const DoctorsPage(),
+      'mod' => const ModPage(),
       _ => PlaceholderPage(id: id),
     };
 

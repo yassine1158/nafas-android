@@ -268,6 +268,31 @@ void main() {
       testWidgets('no messages $lang', (t) => shot(t, 'inbox-none', lang, page: 'inbox', stored: read, seed: none));
     }
     testWidgets('a chat, no key on her side', (t) => chat(t, 'chat-nokey', 'en', 'u3', seed: noKey));
+
+    // Doctors, moderation and the account (shots26.py): the mock's community with a doctor's request and two
+    // reports, me its owner; then my own request, waiting.
+    MemoryDb moderated() => seedModeration(seedMock(now), now);
+    for (final lang in ['en', 'ar']) {
+      // Scrolled as far as the web shots were (their pages scroll 48 px further: a hidden input under them).
+      final ar = lang == 'ar';
+      testWidgets('doctors $lang',
+          (t) => shot(t, 'doctors', lang, db: moderated(), page: 'doctors', ys: [0.0, ar ? 76 : 77]));
+      testWidgets('moderation $lang',
+          (t) => shot(t, 'mod', lang, db: moderated(), page: 'mod', ys: [0.0, ar ? 366 : 371]));
+      testWidgets('the account in Settings $lang',
+          (t) => shot(t, 'prefs-account', lang, db: moderated(), page: 'prefs', ys: [ar ? 577.0 : 609]));
+      testWidgets('Me, joined $lang',
+          (t) => shot(t, 'me-joined', lang, db: moderated(), page: 'me', ys: const [0.0, 560]));
+    }
+    testWidgets("a doctor's request, waiting", (t) => shot(t, 'doctors-pending', 'en', page: 'doctors',
+        db: moderated()
+          ..put('apply/me1', {
+            'name': 'Yassine Chaabane',
+            'spec': 'General practice',
+            'country': 'Tunisia',
+            'reg': 'CNOM 1234',
+            'at': now - 3600000,
+          })));
   });
 }
 
