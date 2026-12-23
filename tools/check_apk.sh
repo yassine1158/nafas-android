@@ -3,7 +3,8 @@
 # installs over the old app), the expected package, name and (when given) versionCode. An APK: native code for ARM
 # phones only (arm64-v8a and armeabi-v7a: every phone; x86_64 is for emulators), stored compressed (about half the
 # download). A bundle: native code for arm64-v8a, armeabi-v7a and x86_64 (the store gives each phone its own part).
-# Prints a summary.
+# Both: every 64-bit library loads on phones with 16 KB memory pages (Google Play asks it of every app with native
+# code): each of its LOAD segments is aligned to at least 16 KB. Prints a summary.
 # Usage: tools/check_apk.sh <apk|aab> <package> <app name> [versionCode]
 set -euo pipefail
 apk=$1 package=$2 label=$3 code=${4:-}
@@ -12,30 +13,44 @@ sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:?set ANDROID_HOME}}
 tools=$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)
 fail=0
 bad() { echo "FAIL: $*"; fail=1; }
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
 if [[ $apk == *.aab ]]; then
-  kind=bundle want='arm64-v8a armeabi-v7a x86_64 '
+  kind=bundle want='arm64-v8a armeabi-v7a x86_64 ' lib=base/lib
   # A bundle is signed as a jar: keytool prints each signer's key as "SHA256: 2E:72:97:...".
   signers=$(keytool -printcert -jarfile "$apk" | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f' |
     sort -u)
   # Its base module's manifest and resources, at the top of a zip, are an APK in protobuf form that aapt2 reads.
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
   unzip -q -j -d "$tmp" "$apk" base/manifest/AndroidManifest.xml base/resources.pb
   (cd "$tmp" && zip -q base.apk AndroidManifest.xml resources.pb)
   badging=$("$tools/aapt2" dump badging "$tmp/base.apk")
-  abis=$(unzip -Z1 "$apk" 'base/lib/*' | cut -d/ -f3 | sort -u | tr '\n' ' ')
 else
-  kind=APK want='arm64-v8a armeabi-v7a '
+  kind=APK want='arm64-v8a armeabi-v7a ' lib=lib
   # apksigner says "Signer #1 certificate ..." (build-tools 36 and older) or "V2 Signer: certificate ..." (37 and
   # newer). A source stamp is not a signer.
   signers=$("$tools/apksigner" verify --print-certs "$apk" |
     sed -n '/Stamp/!s/^.*Signer.* certificate SHA-256 digest: //p' | sort -u)
   badging=$("$tools/aapt2" dump badging "$apk")
-  abis=$(unzip -Z1 "$apk" 'lib/*' | cut -d/ -f2 | sort -u | tr '\n' ' ')
-  stored=$(unzip -v "$apk" 'lib/*' | awk '$2 == "Stored" {print $NF}')
+  stored=$({ unzip -v "$apk" 'lib/*' 2>/dev/null || true; } | awk '$2 == "Stored" {print $NF}')
   [[ -z $stored ]] || bad "native libraries stored uncompressed: $(echo $stored)"
 fi
+
+# The native libraries, as <lib>/<abi>/<name>.so.
+libs=$({ unzip -Z1 "$apk" "$lib/*" 2>/dev/null || true; } | grep '\.so$' || true)
+abis=$(sed "s|^$lib/||; s|/.*||" <<<"$libs" | sort -u | tr '\n' ' ')
+abis=${abis# }
+[[ -n $libs ]] || bad "no native code"
+# 16 KB pages: a 64-bit library loads only if each LOAD segment starts on a page boundary, so it must be aligned to
+# 16 KB (0x4000) or more (readelf -l prints each segment's alignment last).
+pages=1
+for so in $(grep -E "^$lib/(arm64-v8a|x86_64)/" <<<"$libs" || true); do
+  unzip -q -o -d "$tmp/so" "$apk" "$so"
+  aligns=$(readelf -lW "$tmp/so/$so" 2>/dev/null | awk '$1 == "LOAD" {print $NF}' || true)
+  [[ -n $aligns ]] || { bad "$so: not a library (no LOAD segments)"; pages=0; continue; }
+  least=$(for a in $aligns; do echo $((a)); done | sort -n | head -1)
+  ((least >= 0x4000)) || { bad "$so: segments aligned to $((least / 1024)) KB"; pages=0; }
+done
 
 [[ -n $signers && $signers != *$'\n'* && $signers == "$cert"* ]] ||
   bad "signed by $(echo ${signers:-nothing}), not only the app's key ($cert…)"
@@ -45,8 +60,9 @@ version=$(sed -n "s/^package: .* versionCode='\([0-9]*\)' versionName='\([^']*\)
 [[ $got_package == "$package" ]] || bad "package is $got_package, not $package"
 [[ $got_label == "$label" ]] || bad "app name is $got_label, not $label"
 [[ -z $code || ${version%% *} == "$code" ]] || bad "versionCode is ${version%% *}, not $code"
-[[ $abis == "$want" ]] || bad "native code for: $abis(want ${want% })"
+[[ $abis == "$want" ]] || bad "native code for: ${abis:-nothing }(want ${want% })"
 
 echo "$apk: $(du -m "$apk" | cut -f1) MB $kind, $got_package \"$got_label\"" \
-  "versionCode ${version%% *} (${version#* }), ${abis% }, cert $(echo ${signers:-none} | cut -c1-32)…"
+  "versionCode ${version%% *} (${version#* }), $(echo ${abis:-no native code})$( ((pages)) && [[ -n $libs ]] && echo ', 16 KB pages')," \
+  "cert $(echo ${signers:-none} | cut -c1-32)…"
 exit $fail

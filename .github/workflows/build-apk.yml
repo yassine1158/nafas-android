@@ -15,6 +15,12 @@ on:
 permissions:
   contents: write
 
+# One run at a time: two pushes close together publish in order, the later one last, and neither is cancelled
+# half-way (each is a version number).
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
