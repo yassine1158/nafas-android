@@ -5,7 +5,8 @@
   "scripts": {
     "emulators": "cd ../../firebase && ../tools/firebase-test/node_modules/.bin/firebase emulators:start --only auth,firestore,storage --project demo-nafas",
     "rules": "node --test rules.test.cjs",
-    "e2e": "node e2e.cjs"
+    "e2e": "node e2e.cjs",
+    "delete": "node delete.e2e.cjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",

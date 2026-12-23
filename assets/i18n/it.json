@@ -625,5 +625,10 @@
  "w.resume": "Riprendi",
  "w.safety": "Vai al tuo ritmo. Fermati se senti dolore o giramenti di testa, e chiedi prima a un medico se hai problemi al cuore o ai polmoni.",
  "w.skip": "Salta",
- "w.start": "Inizia"
+ "w.start": "Inizia",
+ "web.contact": "Contatti",
+ "web.del": "Accedi con l'email e la password del tuo account della community per eliminarlo. Nell'app si trova nelle Impostazioni: «Elimina il mio account».",
+ "web.delT": "Elimina il tuo account Nafas",
+ "web.get": "Scarica per Android",
+ "web.gone": "Nessun account Nafas ha questa email e questa password."
 }

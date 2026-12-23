@@ -625,5 +625,10 @@
  "w.resume": "Continuar",
  "w.safety": "Vá no seu ritmo. Pare se sentir dor ou tontura, e consulte um médico antes se tiver doença do coração ou dos pulmões.",
  "w.skip": "Pular",
- "w.start": "Começar"
+ "w.start": "Começar",
+ "web.contact": "Contato",
+ "web.del": "Entre com o e-mail e a senha da sua conta da comunidade para excluí-la. No app, fica em Configurações: “Excluir minha conta”.",
+ "web.delT": "Excluir sua conta do Nafas",
+ "web.get": "Baixar para Android",
+ "web.gone": "Nenhuma conta do Nafas tem este e-mail e esta senha."
 }

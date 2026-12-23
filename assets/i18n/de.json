@@ -625,5 +625,10 @@
  "w.resume": "Weiter",
  "w.safety": "Mach in deinem Tempo. Hör auf, wenn du Schmerzen hast oder dir schwindlig wird, und frag vorher eine Ärztin oder einen Arzt, wenn du eine Herz- oder Lungenerkrankung hast.",
  "w.skip": "Überspringen",
- "w.start": "Los"
+ "w.start": "Los",
+ "web.contact": "Kontakt",
+ "web.del": "Melde dich mit der E-Mail und dem Passwort deines Community-Kontos an, um es zu löschen. In der App findest du das in den Einstellungen: „Mein Konto löschen“.",
+ "web.delT": "Dein Nafas-Konto löschen",
+ "web.get": "Für Android herunterladen",
+ "web.gone": "Kein Nafas-Konto hat diese E-Mail und dieses Passwort."
 }

@@ -625,5 +625,10 @@
  "w.resume": "Resume",
  "w.safety": "Go at your own pace. Stop if you feel pain or dizzy, and ask a doctor first if you have a heart or lung condition.",
  "w.skip": "Skip",
- "w.start": "Start"
+ "w.start": "Start",
+ "web.contact": "Contact",
+ "web.del": "Sign in with the email and password of your community account to delete it. In the app, it's in Settings: “Delete my account”.",
+ "web.delT": "Delete your Nafas account",
+ "web.get": "Download for Android",
+ "web.gone": "No Nafas account has this email and password."
 }

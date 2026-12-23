@@ -625,5 +625,10 @@
  "w.resume": "Devam et",
  "w.safety": "Kendi hızında git. Ağrı ya da baş dönmesi hissedersen dur; kalp veya akciğer hastalığın varsa önce bir doktora danış.",
  "w.skip": "Geç",
- "w.start": "Başla"
+ "w.start": "Başla",
+ "web.contact": "İletişim",
+ "web.del": "Silmek için topluluk hesabının e-posta adresi ve şifresiyle giriş yap. Uygulamada Ayarlar'da: “Hesabımı sil”.",
+ "web.delT": "Nafas hesabını sil",
+ "web.get": "Android için indir",
+ "web.gone": "Bu e-posta ve şifreyle bir Nafas hesabı yok."
 }

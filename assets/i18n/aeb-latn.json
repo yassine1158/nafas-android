@@ -625,5 +625,10 @@
  "w.resume": "Kammel",
  "w.safety": "Emchi 3la 9addek. Wa99ef ken t7es b wji3a walla dou5a, w es2el tbib 9bal ken 3andek mardh fel 9alb walla fel riya.",
  "w.skip": "Fout",
- "w.start": "Ebda"
+ "w.start": "Ebda",
+ "web.contact": "Kallemna",
+ "web.del": "Connecti bel email wel mot de passe mta3 el compte mte3ek fel Lamma bech tfas5ou. Fel application, tal9aha fel Réglages: «Fasa5 el compte mte3i».",
+ "web.delT": "Fasa5 el compte mte3ek fi Nafas",
+ "web.get": "Nazzel l'application 3al Android",
+ "web.gone": "Ma famma 7atta compte fi Nafas bel email wel mot de passe hedhom."
 }

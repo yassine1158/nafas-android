@@ -625,5 +625,10 @@
  "w.resume": "Seguir",
  "w.safety": "Ve a tu ritmo. Para si sientes dolor o mareo, y consulta antes a un médico si tienes una enfermedad del corazón o los pulmones.",
  "w.skip": "Saltar",
- "w.start": "Empezar"
+ "w.start": "Empezar",
+ "web.contact": "Contacto",
+ "web.del": "Inicia sesión con el correo electrónico y la contraseña de tu cuenta de la comunidad para eliminarla. En la app, está en Ajustes: «Eliminar mi cuenta».",
+ "web.delT": "Eliminar tu cuenta de Nafas",
+ "web.get": "Descargar para Android",
+ "web.gone": "Ninguna cuenta de Nafas tiene este correo y esta contraseña."
 }

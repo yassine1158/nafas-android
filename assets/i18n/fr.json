@@ -625,5 +625,10 @@
  "w.resume": "Reprendre",
  "w.safety": "Allez à votre rythme. Arrêtez si vous avez mal ou la tête qui tourne, et demandez d'abord à un médecin si vous avez un problème cardiaque ou pulmonaire.",
  "w.skip": "Passer",
- "w.start": "Commencer"
+ "w.start": "Commencer",
+ "web.contact": "Contact",
+ "web.del": "Connectez-vous avec l'e-mail et le mot de passe de votre compte communauté pour le supprimer. Dans l'app, c'est dans les Réglages : « Supprimer mon compte ».",
+ "web.delT": "Supprimer votre compte Nafas",
+ "web.get": "Télécharger pour Android",
+ "web.gone": "Aucun compte Nafas n'a cet e-mail et ce mot de passe."
 }

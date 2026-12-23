@@ -1,0 +1,13 @@
+{
+  "name": "nafas-site",
+  "private": true,
+  "description": "The app's website: the privacy policy, the page that deletes a community account, and the store kit. Built by build.cjs from the app's own texts.",
+  "scripts": {
+    "build": "node build.cjs --out ../../build/site",
+    "test": "node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "12.19.0"
+  }
+}
