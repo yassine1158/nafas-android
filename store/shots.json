@@ -1,0 +1,90 @@
+{
+  "en-US": {
+    "captions": [
+      "Every smoke-free day counts",
+      "A craving passes. Breathe through it.",
+      "Watch your body heal",
+      "Badges, calendar and journal",
+      "Quit together, cheer each other on",
+      "Move or play when a craving hits"
+    ],
+    "feature": "Quit smoking, one day at a time"
+  },
+  "ar": {
+    "captions": [
+      "كل يوم بلا تدخين يُحتسب",
+      "الرغبة تزول. تنفّس.",
+      "شاهد جسمك يتعافى",
+      "أوسمة وتقويم وسجلّ",
+      "نُقلع معًا ونشجّع بعضنا",
+      "تحرّك أو العب عندما تأتي الرغبة"
+    ],
+    "feature": "أقلع عن التدخين، يومًا بعد يوم"
+  },
+  "fr-FR": {
+    "captions": [
+      "Chaque jour sans tabac compte",
+      "L'envie passe. Respirez.",
+      "Voyez votre corps se réparer",
+      "Badges, calendrier et journal",
+      "Arrêter ensemble, s'encourager",
+      "Bougez ou jouez quand l'envie arrive"
+    ],
+    "feature": "Arrêter de fumer, un jour à la fois"
+  },
+  "es-ES": {
+    "captions": [
+      "Cada día sin fumar cuenta",
+      "Las ganas pasan. Respira.",
+      "Mira cómo se cura tu cuerpo",
+      "Medallas, calendario y diario",
+      "Dejarlo juntos, dándonos ánimo",
+      "Muévete o juega cuando lleguen las ganas"
+    ],
+    "feature": "Deja de fumar, día a día"
+  },
+  "de-DE": {
+    "captions": [
+      "Jeder rauchfreie Tag zählt",
+      "Das Verlangen vergeht. Atme.",
+      "Sieh, wie dein Körper heilt",
+      "Abzeichen, Kalender und Tagebuch",
+      "Gemeinsam aufhören, sich anfeuern",
+      "Beweg dich oder spiel, wenn es drängt"
+    ],
+    "feature": "Rauchfrei werden, Tag für Tag"
+  },
+  "it-IT": {
+    "captions": [
+      "Ogni giorno senza fumo conta",
+      "La voglia passa. Respira.",
+      "Guarda il tuo corpo guarire",
+      "Medaglie, calendario e diario",
+      "Smettere insieme, incoraggiandosi",
+      "Muoviti o gioca quando arriva la voglia"
+    ],
+    "feature": "Smetti di fumare, un giorno alla volta"
+  },
+  "tr-TR": {
+    "captions": [
+      "Her sigarasız gün önemli",
+      "İstek geçer. Nefes al.",
+      "Vücudunun iyileşmesini izle",
+      "Rozetler, takvim ve günlük",
+      "Birlikte bırakın, destek olun",
+      "İstek gelince hareket et ya da oyna"
+    ],
+    "feature": "Sigarayı gün gün bırak"
+  },
+  "pt-BR": {
+    "captions": [
+      "Cada dia sem fumar conta",
+      "A vontade passa. Respire.",
+      "Veja seu corpo se recuperar",
+      "Medalhas, calendário e diário",
+      "Parar juntos, um apoiando o outro",
+      "Mexa-se ou jogue quando a vontade bater"
+    ],
+    "feature": "Pare de fumar, um dia de cada vez"
+  }
+}
