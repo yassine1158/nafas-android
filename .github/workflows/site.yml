@@ -1,0 +1,71 @@
+# Builds the website on every push to main and publishes it on the gh-pages branch, which GitHub Pages serves at
+# https://yassine1158.github.io/nafas-android/ once Pages is set to deploy from that branch (Settings → Pages):
+# the privacy policy and the page that deletes a community account (the two links the Play Console asks for),
+# and the store kit (store.html), the Play listing's texts and pictures in each store language. The pictures are
+# drawn by `flutter test test_store` from the app's own pages. gh-pages holds one commit, the latest website,
+# replaced on every run.
+# Run by hand on another branch, it builds and checks everything and publishes nothing.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Only the latest push matters: a newer run replaces one still going.
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/site/package-lock.json
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Draw the store pictures
+        # The time zone of the app's screen tests, which the pages' dates are written in.
+        env:
+          TZ: Europe/Paris
+        run: flutter test test_store
+
+      - name: Build the website
+        working-directory: tools/site
+        run: |
+          npm ci
+          npm test
+          node build.cjs --out ../../build/site --store ../../build/store
+
+      - name: Publish it on gh-pages
+        if: github.ref == 'refs/heads/main'
+        # One commit of build/site, made in this checkout's repository (whose credentials push it) through an
+        # index of its own, so nothing of main's files or history goes with it.
+        working-directory: build/site
+        env:
+          GIT_DIR: ${{ github.workspace }}/.git
+          GIT_WORK_TREE: ${{ github.workspace }}/build/site
+          GIT_INDEX_FILE: ${{ runner.temp }}/site.index
+        run: |
+          touch .nojekyll
+          git add -A
+          tree=$(git write-tree)
+          commit=$(git -c user.name="Yassine Chaabane" -c user.email="yassine1158@users.noreply.github.com" \
+            commit-tree "$tree" -m "The website, from ${GITHUB_SHA::7}")
+          # What gh-pages holds already (nothing before the first run), so the push sends only what changed.
+          git fetch --quiet --depth=1 origin gh-pages || true
+          git push --force origin "$commit:refs/heads/gh-pages"
