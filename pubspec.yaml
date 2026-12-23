@@ -1,8 +1,8 @@
 name: nafas
 description: "Nafas helps you quit smoking and breathe again."
 publish_to: 'none'
-# The release build sets its own name and number (GitHub Actions run number).
-version: 1.0.0+1
+# Releases set the name and number from the Build APK run (1.1.<run>+<run>), above the WebView app's versionCode 1.
+version: 1.1.9+9
 
 environment:
   sdk: ^3.14.3
