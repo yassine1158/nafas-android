@@ -14,6 +14,7 @@ import '../scope.dart';
 import '../sub_page.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'block.dart' show PersonMore;
 import 'people.dart';
 
 /// The inbox (renderInbox): why messages are private, then the conversations, the latest first.
@@ -185,7 +186,11 @@ class _ChatPageState extends State<ChatPage> {
     return NafasPage(
       id: 'chat',
       title: name,
-      titleExtra: ComAvatar(uid: uid, name: name, size: 34, fontSize: 14),
+      titleExtra: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+        ComAvatar(uid: uid, name: name, size: 34, fontSize: 14),
+        // Blocked from here: the chat is gone, back to the inbox.
+        PersonMore(uid: uid, onBlocked: NafasScope.read(context).nav.back),
+      ]),
       body: Padding(
         padding: EdgeInsets.only(bottom: bar > 0 ? bar + 5 : 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

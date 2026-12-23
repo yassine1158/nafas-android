@@ -367,6 +367,28 @@ List<String> cleanReport(Object? raw) {
   return keys is List ? _last({for (final k in keys) if (keyOk(k)) k as String}.toList(), 50) : [];
 }
 
+/// Someone this phone blocked: their name then, kept for the list in Settings, and when.
+class BlockedPerson {
+  const BlockedPerson(this.uid, this.name, this.at);
+
+  final String uid, name;
+  final num at;
+
+  Map<String, Object?> toJson() => {'n': name, 'at': at};
+}
+
+/// The phone's `nafas.blocked` (`{<id>: {n, at}}`): good ids only, the newest 1000; a broken name or time reads
+/// as nothing.
+Map<String, BlockedPerson> cleanBlocked(Object? raw) {
+  if (raw is! Map) return {};
+  final l = [
+    for (final MapEntry(:key, :value) in raw.entries)
+      if (idOk(key) && value is Map)
+        BlockedPerson(key as String, cleanStr(value['n'], 60), isNum(value['at']) ? value['at'] as num : 0),
+  ]..sort((a, b) => a.at.compareTo(b.at));
+  return {for (final b in _last(l, 1000)) b.uid: b};
+}
+
 class DmMsg {
   DmMsg({required this.id, required this.to, required this.at, required this.iv, required this.ct});
 

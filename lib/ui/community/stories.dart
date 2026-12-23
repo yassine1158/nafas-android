@@ -22,6 +22,7 @@ import '../scope.dart';
 import '../sub_page.dart' show gutters;
 import '../theme.dart';
 import '../widgets.dart';
+import 'block.dart' show showPersonActions;
 import 'people.dart';
 import 'post_card.dart' show postFontSize, postGradients, postTextShadow;
 
@@ -261,7 +262,8 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
     if (_gone) return;
     // Back took it away.
     if (!(_route?.isActive ?? true)) return _stop();
-    if (_downAt == null && !_typing.hasFocus) _el += dt * 1000;
+    // A question over the stories (the ⋯) holds the time too.
+    if (_downAt == null && !_typing.hasFocus && (_route?.isCurrent ?? true)) _el += dt * 1000;
     _bar.value = math.min(1, _el / _dur);
     if (_el >= _dur) _step(1);
   }
@@ -340,6 +342,11 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
   }
 
   Future<void> _like() => _com.toggleHeart(_story.key);
+
+  /// What can be done about them (the ⋯); blocked, their stories close.
+  Future<void> _more() async {
+    if (await showPersonActions(context, _who.uid) && mounted) _close();
+  }
 
   /// Deletes my story and its picture, then closes.
   Future<void> _delete() async {
@@ -476,10 +483,11 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                 style: text(context, 14, color: const Color(0xD9FFFFFF))),
           ]),
         ),
-        if (mine) ...[
-          const SizedBox(width: 8),
-          _StButton(id: 'stDel', glyph: Glyph.bin, size: 20, label: context.t('prog.delete'), onTap: _delete),
-        ],
+        const SizedBox(width: 8),
+        if (mine)
+          _StButton(id: 'stDel', glyph: Glyph.bin, size: 20, label: context.t('prog.delete'), onTap: _delete)
+        else
+          _StButton(id: 'stMore', glyph: Glyph.more, size: 22, label: context.t('c.more'), onTap: _more),
         const SizedBox(width: 8),
         _StButton(id: 'stClose', glyph: Glyph.close, size: 22, label: context.t('sos.close'), onTap: _close),
       ]),

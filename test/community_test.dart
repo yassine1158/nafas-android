@@ -747,4 +747,98 @@ void main() {
     expect(db.raw('data/users/uid1/dmkey'), isNotNull);
     expect(p.store.getItem('nafas.vault.uid1'), isNotNull);
   });
+  test('cleanBlocked keeps only good entries', () {
+    expect(cleanBlocked(null), isEmpty);
+    expect(cleanBlocked(['u2']), isEmpty);
+    final b = cleanBlocked({
+      'u2': {'n': 'Sami', 'at': 5},
+      'bad/id': {'n': 'x', 'at': 1},
+      'u4': {'n': 5, 'at': 'x'},
+      'u5': 'Sami',
+      'u6': {'n': 'Six\u202E', 'at': 7.5},
+    });
+    expect(b.keys, unorderedEquals(['u2', 'u4', 'u6']));
+    expect((b['u2']!.name, b['u2']!.at), ('Sami', 5));
+    expect((b['u4']!.name, b['u4']!.at), ('', 0), reason: 'a broken name or time reads as nothing');
+    expect(b['u6']!.name, 'Six', reason: 'cleaned like any name from someone');
+    final many = cleanBlocked({for (var i = 0; i < 1200; i++) 'u$i': {'n': 'P$i', 'at': i}});
+    expect(many.length, 1000);
+    expect(many.containsKey('u1199') && !many.containsKey('u199'), isTrue, reason: 'the newest 1000');
+  });
+
+  test('blocked people vanish everywhere and come back on unblock', () async {
+    final p = await _ready();
+    expect(p.c.feed.map((x) => x.key), contains('u3:d1'));
+    expect(p.c.items['u2:p1']!.hearts, 2);
+    p.c.filter = 'dr';
+    expect(p.c.shown().map((x) => x.key), ['u3:d1']);
+
+    await p.c.block('u3');
+    await _settle();
+    expect(p.c.isBlocked('u3'), isTrue);
+    expect(p.c.feed.map((x) => x.uid), isNot(contains('u3')));
+    expect(p.c.items['u2:p2']!.replies, isEmpty, reason: "Dr Leila's three replies go");
+    expect(p.c.items['u2:p1']!.hearts, 1, reason: 'her cheer is not counted');
+    expect(p.c.shown(), isEmpty);
+    expect(p.c.people.containsKey('u3'), isFalse);
+    expect(p.c.nameOf('u3'), 'Dr Leila', reason: 'the name kept with the block');
+    expect(jsonDecode(p.store.getItem('nafas.blocked')!), {
+      'u3': {'n': 'Dr Leila', 'at': _t0},
+    });
+    expect(p.said.last, 'blk.done {"name":"Dr Leila"}');
+    expect(p.c.blockedList().map((x) => (x.uid, x.name)), [('u3', 'Dr Leila')]);
+
+    await p.c.block('me1');
+    expect(p.c.isBlocked('me1'), isFalse, reason: 'not myself');
+
+    p.c.unblock('u3');
+    await _settle();
+    expect(p.c.isBlocked('u3'), isFalse);
+    expect(p.c.shown().map((x) => x.key), ['u3:d1']);
+    expect(p.c.items['u2:p2']!.replies.length, 3);
+    expect(jsonDecode(p.store.getItem('nafas.blocked')!), isEmpty);
+    expect(p.said.last, 'blk.undone {"name":"Dr Leila"}');
+  });
+
+  test('blocking someone I follow stops following them; their story and activity go', () async {
+    final p = await _ready();
+    expect(p.c.following('u2'), isTrue);
+    expect(p.c.storyList().map((x) => x.uid), contains('u2'));
+    expect(p.c.activity().map((x) => x.uid), contains('u2'));
+    await p.c.block('u2');
+    await _settle();
+    expect(p.c.following('u2'), isFalse);
+    expect((_writesOf(p.db, 'feed/me1').last!['follow']! as List).map((f) => (f as Map)['u']), isNot(contains('u2')));
+    expect(p.c.storyList().map((x) => x.uid), isNot(contains('u2')));
+    expect(p.c.activity().map((x) => x.uid), isNot(contains('u2')));
+    expect(p.c.people['me1']!.followers, isEmpty, reason: 'Sami followed me');
+  });
+
+  test('blocked people are kept on the phone and read back', () async {
+    final p = await _phone(stored: {
+      'nafas.blocked': jsonEncode({
+        'u2': {'n': 'Sami', 'at': 1},
+      }),
+    });
+    await p.c.start();
+    await _settle();
+    expect(p.c.isBlocked('u2'), isTrue);
+    expect(p.c.people.containsKey('u2'), isFalse);
+    final broken = await _phone(stored: {'nafas.blocked': '{oops'});
+    expect(broken.c.blocked, isEmpty);
+  });
+
+  test('blocked messages: the conversation and its unread count go', () async {
+    final p = await _ready();
+    seedChats(p.db, _t0);
+    await _settle();
+    expect(p.c.convos().map((x) => x.uid), unorderedEquals(['u2', 'u3']));
+    final before = p.c.dmUnread();
+    final sami = p.c.unreadOf(p.c.convos().firstWhere((x) => x.uid == 'u2'));
+    expect(sami, greaterThan(0));
+    await p.c.block('u2');
+    await _settle();
+    expect(p.c.convos().map((x) => x.uid), ['u3']);
+    expect(p.c.dmUnread(), before - sami);
+  });
 }

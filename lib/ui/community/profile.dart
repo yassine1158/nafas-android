@@ -20,6 +20,7 @@ import '../scope.dart';
 import '../sub_page.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'block.dart';
 import 'explore.dart' show PostGrid;
 import 'feed.dart' show JoinFirstNote;
 import 'people.dart';
@@ -38,9 +39,12 @@ class UserPage extends StatelessWidget {
     final uid = mine ? com.me : com.viewUser;
     final p = uid == null ? null : com.people[uid];
     final muted = text(context, 16, color: c.muted);
+    final blocked = uid != null && com.isBlocked(uid);
+    final other = !mine && uid != null && uid != com.me && com.st == ComState.ready && (p != null || blocked);
     return NafasPage(
       id: mine ? 'user' : 'person',
       title: mine || uid == null ? null : com.nameOf(uid),
+      titleExtra: other ? PersonMore(uid: uid) : null,
       maxWidth: 620,
       children: [
         // .ig: 14 px under the bar.
@@ -49,6 +53,8 @@ class UserPage extends StatelessWidget {
           Text(context.t(com.waitKey), key: const Key('uWait'), style: muted)
         else if (uid == com.me && !com.joined)
           const JoinFirstNote(key: Key('uJoin'))
+        else if (blocked)
+          BlockedNote(uid: uid)
         else if (p == null)
           Text(context.t('c.gone'), key: const Key('uGone'), style: muted)
         else ...[

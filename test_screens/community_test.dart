@@ -4,6 +4,7 @@
 // (shots22.py: the row, mine and Dr Leila's too, a story on screen held at its start) and a new post or story
 // (shots23.py: empty, with no Storage, with words).
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/community/block.dart';
 import 'package:nafas/ui/community/profile.dart';
 import 'package:nafas/ui/community/stories.dart';
 import 'package:nafas/ui/router.dart';
@@ -283,6 +285,27 @@ void main() {
           (t) => shot(t, 'prefs-account', lang, db: moderated(), page: 'prefs', ys: [ar ? 577.0 : 609]));
       testWidgets('Me, joined $lang',
           (t) => shot(t, 'me-joined', lang, db: moderated(), page: 'me', ys: const [0.0, 560]));
+    }
+    // Blocking: the ⋯'s question, the one before blocking, a blocked profile, the list in Settings.
+    final blocked = {
+      'nafas.blocked': jsonEncode({
+        'u2': {'n': 'Sami', 'at': now - 3600000},
+        'u3': {'n': 'Dr Leila', 'at': now},
+      }),
+    };
+    for (final lang in ['en', 'ar']) {
+      testWidgets("a profile's ⋯ $lang", (t) => shot(t, 'block-acts', lang, then: (shell) {
+            openUser(shell, 'u2');
+            unawaited(showPersonActions(shell, 'u2'));
+          }));
+      testWidgets('blocking, asked first $lang', (t) => shot(t, 'block-ask', lang, then: (shell) {
+            openUser(shell, 'u2');
+            unawaited(confirmBlock(shell, 'u2'));
+          }));
+      testWidgets("a blocked person's profile $lang",
+          (t) => shot(t, 'user-blocked', lang, stored: blocked, then: (shell) => openUser(shell, 'u2')));
+      testWidgets('blocked people in Settings $lang',
+          (t) => shot(t, 'prefs-blocked', lang, stored: blocked, page: 'prefs', ys: const [560.0, 1120]));
     }
     testWidgets("a doctor's request, waiting", (t) => shot(t, 'doctors-pending', 'en', page: 'doctors',
         db: moderated()

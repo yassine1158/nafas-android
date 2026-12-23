@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nafas/community/crypto.dart';
+import 'package:nafas/ui/community/people.dart' show ComAvatar;
 import 'package:nafas/ui/router.dart';
 import 'package:nafas/ui/shell.dart';
 import 'package:nafas/ui/widgets.dart';
@@ -191,7 +192,9 @@ void main() {
     await _msOpen(t);
     await _msChat(t, 'u2');
     expect(_msText(t, 'subT'), 'Sami');
-    _msNear(_msRect(t, 'subX'), [308, 33, 34, 34]);
+    // Their picture, then the ⋯ (block them) at the end of the bar: 4 px apart, the web's 18 px margin after.
+    _msNear(t.getRect(find.descendant(of: comKey('subX'), matching: find.byType(ComAvatar))), [260, 33, 34, 34]);
+    _msNear(_msRect(t, 'pMore'), [298, 28, 44, 44]);
     expect(_msBubbles(t), [
       'T|18 Dec 2026, 13:30',
       'u2:s1|Hey Yassine! How are the first days going?',

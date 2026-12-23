@@ -231,7 +231,8 @@ void main() {
     _drNearIn(t, 'hide-me1:m1', 'rep-me1:m1', [37, 578.4, 76.3, 40], rep1);
     // the second under the first, with a line over it
     _drNearIn(t, 'rep-u2:p2', 'rep-me1:m1', rep2, rep1);
-    _drNearIn(t, 'ban-u2:p2', 'rep-u2:p2', [123.3, 745, 81.8, 40], rep2, tol: 1.5);
+    // "Ban" since blocking someone is for everyone (the web's "Block" was 81.8 wide).
+    _drNearIn(t, 'ban-u2:p2', 'rep-u2:p2', [123.3, 745, 69.2, 40], rep2, tol: 1.5);
     expect(_drRows(t, 'modDr', 'dr-'), ['u3']);
     expect(_drText(t, 'dr-u3'), contains('Pulmonology'));
 

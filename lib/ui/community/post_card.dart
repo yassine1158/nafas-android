@@ -19,6 +19,7 @@ import '../scope.dart';
 import '../sub_page.dart' show gutters;
 import '../theme.dart';
 import '../widgets.dart';
+import 'block.dart';
 import 'people.dart';
 import 'stories.dart';
 
@@ -134,6 +135,12 @@ class _PostCardState extends State<PostCard> {
   Future<void> _delete() async {
     final nav = NafasScope.read(context).nav;
     if (await _com.deletePost(_p.id) && widget.full) nav.go('community');
+  }
+
+  /// Blocks the author, after asking; on the post's own page, back to the feed.
+  Future<void> _block() async {
+    final nav = NafasScope.read(context).nav;
+    if (await confirmBlock(context, _p.uid) && widget.full) nav.go('community');
   }
 
   void _doubleTap() {
@@ -260,6 +267,7 @@ class _PostCardState extends State<PostCard> {
               maxWidth: MediaQuery.sizeOf(context).width - g.left - g.right,
               onDelete: _delete,
               onShare: _share,
+              onBlock: _block,
             ),
           ),
         ),
@@ -580,7 +588,7 @@ class _Comment extends StatelessWidget {
   }
 }
 
-/// A post's menu (.pMenu): delete mine or report another's, share, their profile.
+/// A post's menu (.pMenu): delete mine or report another's, share, their profile, block them.
 class _Menu extends StatelessWidget {
   const _Menu({
     required this.post,
@@ -589,12 +597,13 @@ class _Menu extends StatelessWidget {
     required this.maxWidth,
     required this.onDelete,
     required this.onShare,
+    required this.onBlock,
   });
 
   final FeedItem post;
   final bool mine, canW;
   final double maxWidth;
-  final VoidCallback onDelete, onShare;
+  final VoidCallback onDelete, onShare, onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -606,7 +615,10 @@ class _Menu extends StatelessWidget {
       else if (canW)
         ('pmReport', Glyph.flag, context.t('com.report'), () => com.report(post.key), true),
       ('pmShare', Glyph.share, context.t('c.share'), onShare, false),
-      if (!mine) ('pmUser', Glyph.person, context.t('c.viewProfile'), () => openUser(context, post.uid), false),
+      if (!mine) ...[
+        ('pmUser', Glyph.person, context.t('c.viewProfile'), () => openUser(context, post.uid), false),
+        ('pmBlock', Glyph.block, context.t('blk.block', {'name': com.nameOf(post.uid)}), onBlock, true),
+      ],
     ];
     return Container(
       key: Key('pMenu-${post.key}'),

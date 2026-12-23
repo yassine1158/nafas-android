@@ -230,6 +230,9 @@ abstract final class Glyph {
   /// Report (FLAG_I).
   static const flag = '$_ic<path d="M4.5 17.5V3.5M4.5 4h10l-2 3.5 2 3.5h-10"/></svg>';
 
+  /// Block someone: a circle struck through.
+  static const block = '$_ic<circle cx="10" cy="10" r="7.2"/><path d="M4.9 15.1 15.1 4.9"/></svg>';
+
   /// Comment (CMT_I).
   static const comment = '$_ic<path d="M17 9.6c0 3.6-3.1 6.4-7 6.4-1 0-1.9-.2-2.8-.5L3 17l1.2-3.4C3.4 12.5 3 11.1 3 '
       '9.6 3 6 6.1 3.2 10 3.2s7 2.8 7 6.4z"/></svg>';

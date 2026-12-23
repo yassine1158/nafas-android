@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/core.dart';
 import '../core/model.dart';
 import 'community/account.dart' show AccountPanel;
+import 'community/block.dart' show BlockedPanel;
 import 'community/people.dart' show ComAvatar;
 import 'icons.dart';
 import 'live.dart';
@@ -519,6 +520,7 @@ class _PrefsPageState extends State<PrefsPage> {
             ]),
           ]),
           if (context.com.email.isNotEmpty) const AccountPanel(),
+          if (context.com.blocked.isNotEmpty) const BlockedPanel(),
           Panel(key: const Key('dataPanel'), children: [
             _heading(context, context.t('pf.data'), 'dataT'),
             Text(context.t('pf.local'), key: const Key('syncNote'), style: text(context, 16, color: c.muted)),

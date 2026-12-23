@@ -136,6 +136,7 @@ class Community extends ChangeNotifier {
   Community({required this._connect, required this._store, required this._clock}) {
     _seenK.addAll(_lsSet('nafas.seen'));
     _savedK.addAll(_lsSet('nafas.saved'));
+    _blocked.addAll(cleanBlocked(_lsGet('nafas.blocked')));
   }
 
   final Future<Backend?> Function() _connect;
@@ -243,6 +244,10 @@ class Community extends ChangeNotifier {
 
   final _seenK = <String>{}, _savedK = <String>{};
 
+  /// Who this phone blocked (nafas.blocked): their posts, replies, cheers, stories, profile and messages are not
+  /// shown. Kept on the phone, whoever signs in; they are not told.
+  final _blocked = <String, BlockedPerson>{};
+
   bool get hasBlobs => _b?.hasBlobs ?? false;
 
   /// The account's email, once signed in.
@@ -332,8 +337,38 @@ class Community extends ChangeNotifier {
     final p = people[uid];
     if (p != null) return p.name.isNotEmpty ? p.name : (p.nick.isNotEmpty ? p.nick : '…');
     final m = mine;
-    return uid == me && m != null ? m.nick : '…';
+    if (uid == me && m != null) return m.nick;
+    final b = _blocked[uid];
+    return b != null && b.name.isNotEmpty ? b.name : '…';
   }
+
+  Map<String, BlockedPerson> get blocked => Map.unmodifiable(_blocked);
+
+  bool isBlocked(String uid) => _blocked.containsKey(uid);
+
+  /// The people blocked, the latest first.
+  List<BlockedPerson> blockedList() => _stableSort(_blocked.values.toList(), (a, b) => b.at.compareTo(a.at));
+
+  /// Hides [uid] from this phone, and stops following them.
+  Future<void> block(String uid) async {
+    if (uid == me || !idOk(uid) || _blocked.containsKey(uid)) return;
+    final name = nameOf(uid), follows = following(uid);
+    _blocked[uid] = BlockedPerson(uid, name == '…' ? '' : name, _clock());
+    _keepBlocked();
+    _changed();
+    _say('blk.done', {'name': name});
+    if (follows && !ro && mineReady) await writeMine((d) => d..follow.removeWhere((f) => f.u == uid));
+  }
+
+  void unblock(String uid) {
+    final b = _blocked.remove(uid);
+    if (b == null) return;
+    _keepBlocked();
+    _changed();
+    _say('blk.undone', {'name': nameOf(uid)});
+  }
+
+  void _keepBlocked() => _lsSetv('nafas.blocked', {for (final b in _blocked.values) b.uid: b.toJson()});
 
   bool following(String uid) => mine?.follow.any((f) => f.u == uid) ?? false;
 
@@ -481,7 +516,7 @@ class Community extends ChangeNotifier {
 
   /// The feed and the people again, from every doc, mine included (data.js rebuild).
   void _rebuild() {
-    final all = <String, Object?>{..._docs};
+    final all = <String, Object?>{..._docs}..removeWhere((uid, _) => _blocked.containsKey(uid));
     final m = mine, me = this.me;
     if (m != null && me != null) all[me] = m.toJson();
     final modJson = mod.toJson();
@@ -1012,7 +1047,7 @@ class Community extends ChangeNotifier {
     if (me == null) return const [];
     final banned = mod.banned.toSet(), map = <String, List<ConvoMsg>>{};
     void add(String peer, DmMsg m, String from) {
-      if (banned.contains(peer)) return;
+      if (banned.contains(peer) || _blocked.containsKey(peer)) return;
       (map[peer] ??= []).add(ConvoMsg(id: m.id, from: from, to: m.to, at: m.at, iv: m.iv, ct: m.ct));
     }
 
