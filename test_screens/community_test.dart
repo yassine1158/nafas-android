@@ -281,6 +281,12 @@ void main() {
           (t) => shot(t, 'doctors', lang, db: moderated(), page: 'doctors', ys: [0.0, ar ? 76 : 77]));
       testWidgets('moderation $lang',
           (t) => shot(t, 'mod', lang, db: moderated(), page: 'mod', ys: [0.0, ar ? 366 : 371]));
+      testWidgets('moderation, a story and people reported $lang',
+          (t) => shot(t, 'mod-more', lang, page: 'mod', ys: const [420.0, 840], db: moderated()
+            ..put('reports/u4', {
+              'keys': ['u2:s1', 'u2:_person', 'u3:_person'],
+              'at': now,
+            })));
       testWidgets('the account in Settings $lang',
           (t) => shot(t, 'prefs-account', lang, db: moderated(), page: 'prefs', ys: [ar ? 577.0 : 609]));
       testWidgets('Me, joined $lang',

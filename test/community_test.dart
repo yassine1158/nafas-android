@@ -841,4 +841,47 @@ void main() {
     expect(p.c.convos().map((x) => x.uid), ['u3']);
     expect(p.c.dmUnread(), before - sami);
   });
+  test('personKey passes keyOk and never matches an item id', () {
+    expect(personKey('u2'), 'u2:_person');
+    expect(keyOk(personKey('u2')), isTrue);
+    expect((personOfKey('u2:_person'), personOfKey('u2:p1'), personOfKey('_person'), personOfKey('a:b:_person')),
+        ('u2', null, null, 'a:b'));
+    for (var i = 0; i < 200; i++) {
+      expect(newItemId(_t0 + i), matches(RegExp(r'^[0-9a-z]+$')), reason: 'no "_": never "_person"');
+    }
+  });
+
+  test('report a story and a person; never myself', () async {
+    final p = await _ready();
+    expect(await p.c.report('u2:s1'), isTrue);
+    expect(await p.c.reportPerson('u2'), isTrue);
+    expect(await p.c.reportPerson('me1'), isFalse);
+    expect(p.db.raw('reports/me1'), {
+      'keys': ['u2:s1', 'u2:_person'],
+      'at': _t0,
+    });
+    expect(p.said, ['com.reported', 'com.reported']);
+  });
+
+  test('the moderator still sees what was reported about people they blocked', () async {
+    final db = seedModeration(_seed(), _t0)
+      ..put('reports/u4', {
+        'keys': ['u2:p2', 'u2:s1', 'u2:_person'],
+        'at': _t0,
+      });
+    final p = await _ready(db: db, owner: true);
+    await p.c.block('u2');
+    await _settle();
+    expect(p.c.people.containsKey('u2'), isFalse);
+    expect(p.c.modItems.containsKey('u2:p2'), isTrue);
+    expect(p.c.modItems['u2:p2']!.replies.length, 3);
+    expect(p.c.modPeople['u2']?.stories.map((s) => s.key), ['u2:s1']);
+    expect(p.c.modItems.keys,
+        unorderedEquals(['u2:p1', 'u2:p2', 'u3:d1', 'me1:m1', 'u2:r1', 'u3:r2', 'u3:r3', 'u3:r4']),
+        reason: 'every post and reply, by key');
+
+    final other = await _ready();
+    expect(other.c.modItems, isEmpty, reason: 'only the moderator needs them');
+    expect(other.c.modPeople, isEmpty);
+  });
 }

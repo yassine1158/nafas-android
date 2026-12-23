@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../../community/community.dart' show ComState;
 import '../icons.dart';
 import '../pickers.dart';
 import '../scope.dart';
@@ -46,12 +47,14 @@ Future<bool> confirmBlock(BuildContext context, String uid) async {
   return com.isBlocked(uid);
 }
 
-/// What can be done about [uid] (a profile's, a chat's or a story's ⋯): block them, or unblock them. True when
-/// they were blocked from here.
-Future<bool> showPersonActions(BuildContext context, String uid) async {
+/// What can be done about [uid] (a profile's, a chat's or a story's ⋯): report their story [storyKey] or them,
+/// block them or unblock them. True when they were blocked from here.
+Future<bool> showPersonActions(BuildContext context, String uid, {String? storyKey}) async {
   final com = NafasScope.read(context).community;
-  final name = com.nameOf(uid), blocked = com.isBlocked(uid);
+  final name = com.nameOf(uid), blocked = com.isBlocked(uid), canW = !com.ro && com.st == ComState.ready;
   final rows = [
+    if (canW && storyKey != null) ('paReportStory', Glyph.flag, context.t('com.reportStory'), 'story', true),
+    if (canW) ('paReport', Glyph.flag, context.t('com.reportPerson', {'name': name}), 'person', true),
     if (blocked)
       ('paUnblock', Glyph.block, context.t('blk.unblock'), 'unblock', false)
     else
@@ -96,6 +99,10 @@ Future<bool> showPersonActions(BuildContext context, String uid) async {
   );
   if (!context.mounted) return false;
   switch (pick) {
+    case 'story' when storyKey != null:
+      await com.report(storyKey);
+    case 'person':
+      await com.reportPerson(uid);
     case 'block':
       return confirmBlock(context, uid);
     case 'unblock':

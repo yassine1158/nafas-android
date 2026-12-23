@@ -345,7 +345,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
 
   /// What can be done about them (the ⋯); blocked, their stories close.
   Future<void> _more() async {
-    if (await showPersonActions(context, _who.uid) && mounted) _close();
+    if (await showPersonActions(context, _who.uid, storyKey: _story.key) && mounted) _close();
   }
 
   /// Deletes my story and its picture, then closes.

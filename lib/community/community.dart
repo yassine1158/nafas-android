@@ -174,6 +174,11 @@ class Community extends ChangeNotifier {
   Map<String, Person> people = {};
   Map<String, FeedItem> items = {};
 
+  /// For the moderator only (else empty): every post and reply by key, and every person, with the people blocked
+  /// on this phone.
+  Map<String, FeedItem> modItems = const {};
+  Map<String, Person> modPeople = const {};
+
   /// A new post or story is going up.
   bool posting = false;
 
@@ -516,9 +521,10 @@ class Community extends ChangeNotifier {
 
   /// The feed and the people again, from every doc, mine included (data.js rebuild).
   void _rebuild() {
-    final all = <String, Object?>{..._docs}..removeWhere((uid, _) => _blocked.containsKey(uid));
+    final every = <String, Object?>{..._docs};
     final m = mine, me = this.me;
-    if (m != null && me != null) all[me] = m.toJson();
+    if (m != null && me != null) every[me] = m.toJson();
+    final all = _blocked.isEmpty ? every : ({...every}..removeWhere((uid, _) => _blocked.containsKey(uid)));
     final modJson = mod.toJson();
     feed = buildFeed(all, modJson);
     people = buildPeople(all, modJson, _clock());
@@ -527,6 +533,17 @@ class Community extends ChangeNotifier {
       for (final f in p.follow) {
         people[f.u]?.followers.add(Follow(p.uid, f.at));
       }
+    }
+    // The moderator's page: everything reported, also about people blocked on this phone.
+    if (!owner) {
+      modItems = const {};
+      modPeople = const {};
+    } else {
+      final modFeed = identical(all, every) ? feed : buildFeed(every, modJson);
+      modPeople = identical(all, every) ? people : buildPeople(every, modJson, _clock());
+      modItems = {
+        for (final p in modFeed) ...{p.key: p, for (final r in p.replies) r.key: r},
+      };
     }
   }
 
@@ -705,6 +722,10 @@ class Community extends ChangeNotifier {
       writeMine((d) => d..replies = [for (final r in d.replies) if (r.id != id) r]);
 
   /// Reports a post or a reply to the owner: `reports/<me>` keeps the last 50.
+  /// Reports [uid] themselves (their name, picture or what they write in messages).
+  Future<bool> reportPerson(String uid) =>
+      uid == me || !idOk(uid) ? Future.value(false) : report(personKey(uid));
+
   Future<bool> report(String key) async {
     final b = _b, me = this.me;
     if (b == null || me == null) return false;
@@ -1247,6 +1268,8 @@ class Community extends ChangeNotifier {
     feed = [];
     people = {};
     items = {};
+    modItems = const {};
+    modPeople = const {};
     _filter = 'all';
     _reply = _menu = viewUser = viewPost = viewChat = null;
     replyText = '';

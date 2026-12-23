@@ -9,9 +9,10 @@ import 'dart:ui' show SemanticsValidationResult;
 import 'package:material_ui/material_ui.dart';
 
 import '../../community/community.dart';
-import '../../core/community.dart' show FeedItem, cleanStr;
+import '../../core/community.dart' show cleanStr, personOfKey;
 import '../../core/core.dart' show cutUnits;
 import '../icons.dart';
+import '../router.dart' show openUser;
 import '../scope.dart';
 import '../sub_page.dart';
 import '../theme.dart';
@@ -187,21 +188,32 @@ class ModPage extends StatelessWidget {
       for (final MapEntry(key: uid, value: a) in com.apps.entries)
         if (!com.mod.doctors.containsKey(uid)) (uid, a),
     ];
-    // Reported: how many reported each post or reply still in the feed, most first (in the order they came
-    // when as many).
+    // Reported: how many reported each post, reply or story still up, and each person still in the community,
+    // most first (in the order they came when as many). People blocked on this phone are in it too.
     final count = <String, int>{};
     for (final keys in com.reps.values) {
       for (final k in keys) {
         count[k] = (count[k] ?? 0) + 1;
       }
     }
-    final items = <String, FeedItem>{
-      for (final p in com.feed) ...{p.key: p, for (final r in p.replies) r.key: r},
+    final items = com.modItems;
+    final stories = {
+      for (final p in com.modPeople.values)
+        for (final s in p.stories) s.key: (p, s),
     };
+    int most((int, Object, int) a, (int, Object, int) b) => a.$3 != b.$3 ? b.$3 - a.$3 : a.$1 - b.$1;
     final reported = [
       for (final (i, MapEntry(key: k, value: n)) in count.entries.indexed)
-        if (items[k] case final x?) (i, x, n),
-    ]..sort((a, b) => a.$3 != b.$3 ? b.$3 - a.$3 : a.$1 - b.$1);
+        if (items[k] case final x?)
+          (i, (key: k, uid: x.uid, name: x.nick, text: x.text, story: false), n)
+        else if (stories[k] case (final p, final s)?)
+          (i, (key: k, uid: p.uid, name: p.name, text: s.story.text, story: true), n),
+    ]..sort(most);
+    final reportedPeople = [
+      for (final (i, MapEntry(key: k, value: n)) in count.entries.indexed)
+        if (personOfKey(k) case final uid?)
+          if (com.modPeople[uid] case final p?) (i, p, n),
+    ]..sort(most);
     final doctors = com.mod.doctors.entries.toList();
     Widget list(String id, List<Widget> rows) => Column(
         key: Key(id), crossAxisAlignment: CrossAxisAlignment.stretch, children: rows.isEmpty ? [none] : rows);
@@ -238,7 +250,10 @@ class ModPage extends StatelessWidget {
           list('modRep', [
             for (final (i, (_, x, n)) in reported.indexed)
               _Item(id: 'rep-${x.key}', first: i == 0, children: [
-                _Reporter(item: x, times: n),
+                _Reporter(id: x.key, uid: x.uid, name: x.name, times: n),
+                if (x.story)
+                  Text(context.t('c.story'),
+                      key: Key('repStory-${x.key}'), style: text(context, 14, color: c.muted)),
                 _words(context, cutUnits(x.text, 300), 'repText-${x.key}'),
                 _Buttons(children: [
                   NButton(
@@ -254,6 +269,29 @@ class ModPage extends StatelessWidget {
                         kind: ButtonKind.danger,
                         minHeight: 40,
                         onPressed: () => com.ban(x.uid)),
+                ]),
+              ]),
+          ]),
+          _SubHeading(context.t('mod.people'), key: const Key('modPplT')),
+          list('modPpl', [
+            for (final (i, (_, p, n)) in reportedPeople.indexed)
+              _Item(id: 'ppl-${p.uid}', first: i == 0, children: [
+                _Reporter(id: p.uid, prefix: 'ppl', uid: p.uid, name: p.name, times: n),
+                if (p.bio.isNotEmpty) _words(context, p.bio, 'pplBio-${p.uid}', color: c.muted),
+                _Buttons(children: [
+                  NButton(
+                      key: Key('pplView-${p.uid}'),
+                      label: context.t('c.viewProfile'),
+                      kind: ButtonKind.ghost,
+                      minHeight: 40,
+                      onPressed: () => openUser(context, p.uid)),
+                  if (p.uid != com.me)
+                    NButton(
+                        key: Key('banp-${p.uid}'),
+                        label: context.t('mod.ban'),
+                        kind: ButtonKind.danger,
+                        minHeight: 40,
+                        onPressed: () => com.ban(p.uid)),
                 ]),
               ]),
           ]),
@@ -334,19 +372,22 @@ class _Buttons extends StatelessWidget {
 /// Who wrote a reported post (.cmWho): their picture, then their nickname with the flag and how many
 /// reported it.
 class _Reporter extends StatelessWidget {
-  const _Reporter({required this.item, required this.times});
+  const _Reporter({required this.id, required this.uid, required this.name, required this.times, this.prefix = 'rep'});
 
-  final FeedItem item;
+  /// What was reported (a post's, reply's or story's key, or a person's id): keys `<prefix>Av-<id>` and
+  /// `<prefix>Who-<id>`.
+  final String id, prefix;
+  final String uid, name;
   final int times;
 
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    final x = item, name = x.nick.isNotEmpty ? x.nick : '…';
+    final name = this.name.isNotEmpty ? this.name : '…';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      KeyedSubtree(key: Key('repAv-${x.key}'), child: ComAvatar(uid: x.uid, name: x.nick)),
+      KeyedSubtree(key: Key('${prefix}Av-$id'), child: ComAvatar(uid: uid, name: this.name)),
       Text.rich(
-        key: Key('repWho-${x.key}'),
+        key: Key('${prefix}Who-$id'),
         TextSpan(children: [
           // b dir="auto": the nickname runs its own way, whatever the line does.
           TextSpan(text: '\u2068$name\u2069', style: const TextStyle(fontWeight: FontWeight.w700)),

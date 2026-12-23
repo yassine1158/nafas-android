@@ -194,4 +194,32 @@ void main() {
     await comGo(t, 'prefs');
     expect(comKey('blkPanel'), findsNothing);
   });
+  testWidgets("a profile's ⋯ reports them; a story's ⋯ reports the story or them", (t) async {
+    final a = await _feed(t);
+    openUser(_app(t), 'u2');
+    await comFlush(t);
+    await _tap(t, 'pMore');
+    expectAll([
+      (find.text(comEn('com.reportPerson', {'name': 'Sami'})), findsOneWidget),
+      (comKey('paReportStory'), findsNothing),
+    ]);
+    await _tap(t, 'paReport');
+    expect(a.db.raw('reports/me1'), {
+      'keys': ['u2:_person'],
+      'at': now,
+    });
+    expect(find.text(comEn('com.reported')), findsOneWidget);
+    expect(comNav(t).current, 'person');
+
+    await comGo(t, 'community');
+    unawaited(openStory(_app(t), 'u2'));
+    await comFlush(t);
+    await t.tap(comKey('stMore'));
+    await comFlush(t);
+    expect(find.text(comEn('com.reportStory')), findsOneWidget);
+    await t.tap(comKey('paReportStory'));
+    await comFlush(t);
+    expect(a.db.raw('reports/me1')!['keys'], ['u2:_person', 'u2:s1']);
+    expect(find.byType(StoryViewer), findsOneWidget, reason: 'a report keeps the story open');
+  });
 }

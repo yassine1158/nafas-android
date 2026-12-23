@@ -79,6 +79,15 @@ bool keyOk(Object? v) {
   return i > 0 && idOk(v.substring(0, i)) && pidOk(v.substring(i + 1));
 }
 
+/// A report about a person rather than one of their posts: `<account id>:_person` (item ids never hold '_').
+String personKey(String uid) => '$uid:_person';
+
+/// Whose [key] is, when it is a [personKey]; else null.
+String? personOfKey(String key) {
+  if (!key.endsWith(':_person') || !keyOk(key)) return null;
+  return key.substring(0, key.length - ':_person'.length);
+}
+
 /// A whole number, as JavaScript's Number.isInteger.
 bool _isInteger(Object? v) => v is int || (v is double && v.isFinite && v == v.truncateToDouble());
 

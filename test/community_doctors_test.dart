@@ -354,4 +354,36 @@ void main() {
     await comGo(t, 'prefs');
     expect(comKey('acPanel'), findsNothing);
   });
+  testWidgets('moderation: reported stories and people, with hide, ban and their profile', (t) async {
+    final db = _drDb()
+      ..put('reports/u4', {
+        'keys': ['u2:s1', 'u2:_person', 'u3:_person', 'me1:_person'],
+        'at': now,
+      });
+    final a = await openCommunity(t, db: db);
+    await comGo(t, 'mod');
+    expect(_drRows(t, 'modRep', 'rep-'), contains('u2:s1'));
+    expect(_drText(t, 'repText-u2:s1'), 'First run in 5 years 🏃');
+    expect(_drText(t, 'repWho-u2:s1'), 'Sami 1');
+    expect(find.descendant(of: comKey('rep-u2:s1'), matching: find.text(comEn('c.story'))), findsOneWidget);
+    expect(find.text(comEn('mod.people')), findsOneWidget);
+    expect(_drRows(t, 'modPpl', 'ppl-'), ['u2', 'u3', 'me1']);
+    expect(_drText(t, 'pplWho-u3'), 'Dr Leila 1');
+    expectAll([(comKey('banp-me1'), findsNothing), (comKey('pplView-me1'), findsOneWidget)], reason: 'not myself');
+
+    // Hiding the story: gone from everyone's row, and from the list.
+    await _drTap(t, 'hide-u2:s1');
+    expect(_drMod(a)['hidden'], contains('u2:s1'));
+    expect(comKey('rep-u2:s1'), findsNothing);
+    expect(a.c!.storyList().map((p) => p.uid), isNot(contains('u2')));
+
+    // Banning a person: gone from the community, and from the list.
+    await _drTap(t, 'banp-u2');
+    expect(_drMod(a)['banned'], contains('u2'));
+    expect(_drRows(t, 'modPpl', 'ppl-'), ['u3', 'me1']);
+
+    // Their profile.
+    await _drTap(t, 'pplView-u3');
+    expect((comNav(t).current, a.c!.viewUser), ('person', 'u3'));
+  });
 }
