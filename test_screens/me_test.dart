@@ -76,7 +76,7 @@ void main() {
         await t.pump();
       }
 
-      for (final page in ['me', 'prefs', 'reasons']) {
+      for (final page in ['me', 'prefs', 'reasons', 'privacy']) {
         nav.go(page);
         await t.pump();
         await t.pump(const Duration(milliseconds: 600));

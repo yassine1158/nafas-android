@@ -14,6 +14,7 @@ import '../../core/community.dart' show FeedItem, Lim, cleanStr;
 import '../scope.dart';
 import '../sub_page.dart';
 import '../theme.dart';
+import '../privacy.dart' show RulesList;
 import '../widgets.dart';
 import 'account.dart';
 import 'post_card.dart';
@@ -157,7 +158,7 @@ class _JoinPanelState extends State<JoinPanel> {
   @override
   Widget build(BuildContext context) => Panel(key: const Key('cmJoin'), children: [
         PanelHeading(context.t('com.rulesT')),
-        Text(context.t('com.rules'), style: text(context, 16, color: NafasColors.of(context).ink)),
+        const RulesList(),
         NField(
           key: _field,
           label: context.t('com.nick'),
@@ -175,6 +176,16 @@ class _JoinPanelState extends State<JoinPanel> {
             style: nInputText(context),
           ),
         ),
+        // Joining accepts the rules and the privacy policy, which is a tap away (and Back returns here).
+        Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+          Text(context.t('com.agree'), style: text(context, 14, color: NafasColors.of(context).muted)),
+          LinkButton(
+            key: const Key('cmPriv'),
+            label: context.t('priv.title'),
+            start: true,
+            onPressed: () => NafasScope.read(context).nav.go('privacy'),
+          ),
+        ]),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: NButton(key: const Key('cmJoinBtn'), label: context.t('com.join'), onPressed: _join),

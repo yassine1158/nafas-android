@@ -1004,32 +1004,35 @@ class DashedOutline extends CustomPainter {
 
 /// The web app's .link: a quiet underlined button, such as Cancel under a dialog's list.
 class LinkButton extends StatelessWidget {
-  const LinkButton({super.key, required this.label, this.onPressed});
+  const LinkButton({super.key, required this.label, this.onPressed, this.start = false});
 
   final String label;
   final VoidCallback? onPressed;
 
+  /// For a card aligned to the start (put it in such a column): only as wide as its words, which line up
+  /// with the text above it, rather than centred under a form.
+  final bool start;
+
   @override
   Widget build(BuildContext context) {
     final muted = NafasColors.of(context).muted;
-    return Center(
-      child: Pressable(
-        onTap: onPressed,
-        radius: const BorderRadius.all(Radius.circular(8)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(
-              widthFactor: 1,
-              child: Text(label,
-                  style: text(context, 16, weight: FontWeight.w500, color: muted).copyWith(
-                      decoration: TextDecoration.underline, decorationColor: muted)),
-            ),
+    final link = Pressable(
+      onTap: onPressed,
+      radius: const BorderRadius.all(Radius.circular(8)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: start ? const EdgeInsetsDirectional.only(end: 12) : const EdgeInsets.symmetric(horizontal: 12),
+          child: Center(
+            widthFactor: 1,
+            child: Text(label,
+                style: text(context, 16, weight: FontWeight.w500, color: muted).copyWith(
+                    decoration: TextDecoration.underline, decorationColor: muted)),
           ),
         ),
       ),
     );
+    return start ? link : Center(child: link);
   }
 }
 

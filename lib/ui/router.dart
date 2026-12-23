@@ -18,6 +18,7 @@ import 'community/profile.dart';
 import 'health.dart';
 import 'me.dart';
 import 'photos.dart';
+import 'privacy.dart';
 import 'money.dart';
 import 'move.dart';
 import 'progress.dart';
@@ -26,7 +27,7 @@ import 'sub_page.dart';
 import 'today.dart';
 
 class PageInfo {
-  const PageInfo({required this.tab, this.parent, required this.title, this.bar = false});
+  const PageInfo({required this.tab, this.parent, required this.title, this.bar = false, this.anyTab = false});
 
   /// The tab that lights up in the bottom bar.
   final String tab;
@@ -39,6 +40,10 @@ class PageInfo {
 
   /// The community bar on top in place of the header (the community's own pages).
   final bool bar;
+
+  /// Opened from more than one tab (the privacy policy: from Me and from the community's join card): the
+  /// tab it was opened from stays lit, and Back returns there.
+  final bool anyTab;
 }
 
 /// The bottom bar, in order.
@@ -73,6 +78,7 @@ const pages = <String, PageInfo>{
   'person': PageInfo(tab: 'community', parent: 'community', title: 'c.viewProfile'),
   'doctors': PageInfo(tab: 'me', parent: 'me', title: 'dr.ask'),
   'mod': PageInfo(tab: 'me', parent: 'me', title: 'mod.title'),
+  'privacy': PageInfo(tab: 'me', parent: 'me', title: 'priv.title', anyTab: true),
 };
 
 /// Opens [uid]'s profile: mine is one of the community's own pages, another's a sub-page (profile.js).
@@ -109,6 +115,10 @@ class NavModel extends ChangeNotifier {
 
   /// On Today, with nowhere further back to go: Back leaves the app.
   bool get atToday => _stack.length == 1;
+
+  /// The tab lit in the bottom bar: the page on screen's, or for a page opened from any tab, the tab of the
+  /// page it was opened from.
+  String get tab => pages[_stack.lastWhere((k) => !pages[k]!.anyTab, orElse: () => 'home')]!.tab;
 
   /// Opens page [v]. A page without a parent comes after Today, and after its tab when that is another
   /// one (navRoot: your profile sits on the community tab); a page already in the list is gone back to;
@@ -198,6 +208,7 @@ Widget buildPage(String id) => switch (id) {
       'chat' => const ChatPage(),
       'doctors' => const DoctorsPage(),
       'mod' => const ModPage(),
+      'privacy' => const PrivacyPage(),
       _ => PlaceholderPage(id: id),
     };
 

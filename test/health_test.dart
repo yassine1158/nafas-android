@@ -100,6 +100,10 @@ void main() {
 
   double ringShown(WidgetTester t) => (t.widget<CustomPaint>(key('ring')).painter! as MilestoneRingPainter).shown;
 
+  test("the health note says it isn't a doctor's advice", () {
+    expect(en('health.note'), "General information from WHO and NHS. It doesn't replace a doctor's advice.");
+  });
+
   group('health', () {
     testWidgets('shows how much of the first year is behind you, how many milestones are reached and the next '
         'step (renderHealth)', (t) async {
@@ -293,7 +297,7 @@ void main() {
       await scrollTo(t, 'healthNote');
       final note = onPage(t, 'healthNote');
       expect(note.top - onPage(t, 'msList').bottom, closeTo(14, .01));
-      near(note, [18, note.top, 324, 21.7], tol: .5);
+      near(note, [18, note.top, 324, 44], tol: .5); // two lines
     });
 
     testWidgets('lays out right to left in Arabic: the nodes on the right, the tick 2 px left of its node as '

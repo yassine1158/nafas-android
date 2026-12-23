@@ -58,7 +58,7 @@ class Shell extends StatelessWidget {
               },
             ),
             // The bottom bar steps aside while the keyboard is open.
-            bottomNavigationBar: keyboard ? null : _TabBar(selected: pages[nav.current]!.tab),
+            bottomNavigationBar: keyboard ? null : _TabBar(selected: nav.tab),
           ),
         ),
       ),

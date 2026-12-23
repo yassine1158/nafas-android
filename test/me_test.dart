@@ -152,6 +152,7 @@ void main() {
         'doctors': 'dr.ask',
         'reasons': 'pf.reasons',
         'prefs': 'me.settings',
+        'privacy': 'priv.title',
       };
       for (final MapEntry(key: id, value: k) in rows.entries) {
         expect(textOf(t, 'mT-$id'), en(k), reason: id);
@@ -172,8 +173,8 @@ void main() {
       final y = rect(t, 'menu-track').top - 349.8;
       near(rect(t, 'grp-community').shift(Offset(0, -y)), [18, 683.8, null, 15.8], tol: 1.5);
       near(rect(t, 'menu-community').shift(Offset(0, -y)), [18, 711.6, 324, 188], tol: 1.5);
-      near(rect(t, 'menu-account').shift(Offset(0, -y)), [18, 949.3, 324, 126], tol: 1.5);
-      near(rect(t, 'helpPanel').shift(Offset(0, -y)), [18, 1087.3, 324, 195.9], tol: 2);
+      near(rect(t, 'menu-account').shift(Offset(0, -y)), [18, 949.3, 324, 188], tol: 1.5);
+      near(rect(t, 'helpPanel').shift(Offset(0, -y)), [18, 1149.3, 324, 195.9], tol: 2);
       expect(find.text(en('pf.help')), findsOneWidget);
       expect(find.text(en('pf.helpText')), findsOneWidget);
     });
@@ -182,7 +183,7 @@ void main() {
       await open(t, 'me');
       final nav = scope(t).nav;
       for (final id in ['progress', 'badges', 'triggers', 'photos', 'journal', 'user', 'inbox', 'doctors', 'reasons',
-          'prefs']) {
+          'prefs', 'privacy']) {
         await tap(t, 'row-$id');
         await t.pump(const Duration(milliseconds: 600));
         expect(nav.current, id);
@@ -193,6 +194,22 @@ void main() {
       await t.pump();
       await tap(t, 'meAv');
       expect(nav.current, 'user');
+    });
+
+    testWidgets('Me lists Privacy policy and opens it; Back returns', (t) async {
+      await open(t, 'me');
+      final nav = scope(t).nav;
+      expect(textOf(t, 'mT-privacy'), en('priv.title'));
+      await scrollTo(t, 'row-privacy');
+      await tap(t, 'row-privacy');
+      await t.pump(const Duration(milliseconds: 600));
+      expect(nav.current, 'privacy');
+      expect(find.byKey(const Key('priv-who')), findsOneWidget);
+      expect(nav.tab, 'me', reason: 'the Me tab stays lit');
+      await t.binding.handlePopRoute();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(nav.current, 'me');
+      expect(find.byKey(const Key('row-privacy')), findsOneWidget);
     });
 
     testWidgets('a big sum gets a smaller font to fit its card (fitText)', (t) async {

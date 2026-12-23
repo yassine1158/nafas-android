@@ -90,6 +90,7 @@ class MePage extends StatelessWidget {
                 ..._group(context, 'account', 'me.account', [
                   ('reasons', Glyph.reasons, 'pf.reasons', null),
                   ('prefs', Glyph.settings, 'me.settings', null),
+                  ('privacy', Glyph.lock, 'priv.title', null),
                 ]),
                 Panel(key: const Key('helpPanel'), children: [
                   _heading(context, context.t('pf.help'), 'helpT'),

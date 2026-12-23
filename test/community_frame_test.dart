@@ -318,6 +318,37 @@ void main() {
     expectAll([(comKey('acForm'), findsNothing), (comKey('cmJoin'), findsOneWidget)]);
   });
 
+  testWidgets('the join card shows the rules, the consent line and opens the privacy page, Back returns to it',
+      (t) async {
+    final db = seedMock(now)..put('feed/me1', null);
+    await openCommunity(t, db: db);
+    await comGo(t, 'community');
+    final rules = comEn('com.rules').split('\n');
+    expect(rules, hasLength(8));
+    for (final (i, r) in rules.indexed) {
+      expect(find.descendant(of: comKey('cmJoin'), matching: comKey('rule-$i')), findsOneWidget, reason: 'rule $i');
+      expect(t.widget<Text>(comKey('rule-$i')).data, r);
+    }
+    expect(find.descendant(of: comKey('cmJoin'), matching: find.text(comEn('com.agree'))), findsOneWidget);
+    final link = find.descendant(of: comKey('cmJoin'), matching: comKey('cmPriv'));
+    expect(find.descendant(of: link, matching: find.text(comEn('priv.title'))), findsOneWidget);
+    expect(t.getTopLeft(find.text(comEn('priv.title'))).dx, t.getTopLeft(find.text(comEn('com.agree'))).dx,
+        reason: 'the link lines up with the sentence above it, like the rest of the card');
+    await Scrollable.ensureVisible(t.element(link), alignment: .5); // the top is under the community bar
+    await t.pump();
+    await t.tap(link);
+    await comFlush(t);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(comNav(t).current, 'privacy');
+    expect(comNav(t).tab, 'community', reason: 'the community tab stays lit');
+    expect(comKey('priv-rules'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await comFlush(t);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(comNav(t).current, 'community');
+    expect(comKey('cmJoin'), findsOneWidget);
+  });
+
   testWidgets('join: the rules, a nickname, then the feed', (t) async {
     final db = seedMock(now)..put('feed/me1', null);
     final f = await openCommunity(t, db: db);
@@ -330,7 +361,9 @@ void main() {
     expect(_focused(t, 'cmNick'), isTrue);
 
     expect(find.descendant(of: comKey('cmJoin'), matching: find.text(comEn('com.rulesT'))), findsOneWidget);
-    expect(find.descendant(of: comKey('cmJoin'), matching: find.text(comEn('com.rules'))), findsOneWidget);
+    for (final (i, r) in comEn('com.rules').split('\n').indexed) {
+      expect(find.descendant(of: comKey('cmJoin'), matching: find.text(r)), findsOneWidget, reason: 'rule $i');
+    }
     expect(find.descendant(of: comKey('cmJoin'), matching: find.text(comEn('com.nick'))), findsOneWidget);
     expect(find.descendant(of: comKey('cmJoin'), matching: find.text(comEn('com.nickHint'))), findsOneWidget);
     FocusManager.instance.primaryFocus?.unfocus();
@@ -366,9 +399,14 @@ void main() {
     await comGo(t, 'community');
     expect(comKey('cmRO'), findsNothing);
     await t.enterText(comKey('cmNick'), 'Yassine');
+    // Under the rules and the consent line: scrolled to the middle (the top is under the community bar).
+    await Scrollable.ensureVisible(t.element(comKey('cmJoinBtn')), alignment: .5);
+    await t.pump();
     await t.tap(comKey('cmJoinBtn'));
     await comFlush(t);
     expect(f.c!.ro, isTrue);
+    comNav(t).toTop(animate: false); // the note is at the top of the feed
+    await t.pump();
     expect(find.descendant(of: comKey('cmRO'), matching: find.text(comEn('com.readOnly'))), findsOneWidget);
     expect(comKey('cmJoin'), findsNothing, reason: 'nothing can be written');
   });
