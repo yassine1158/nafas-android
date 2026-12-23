@@ -294,7 +294,7 @@ void main() {
     // A new account: the card goes, the feed comes with its nickname box.
     await tap('acMode-up');
     await submit('amel@nafas.test', 'password1');
-    await comIo(t); // the new account's key, kept on the phone
+    await comIo(t, until: () => f.c!.st == ComState.ready); // the new account's key, kept on the phone
     expect(f.c!.st, ComState.ready);
     expectAll([(comKey('acForm'), findsNothing), (comKey('cmJoin'), findsOneWidget)]);
   });

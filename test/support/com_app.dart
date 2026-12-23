@@ -111,9 +111,12 @@ Future<void> comFlush(WidgetTester t) async {
   }
 }
 
-/// Lets what waits on the phone's storage (real files) finish, and what follows it.
-Future<void> comIo(WidgetTester t) async {
-  for (var i = 0; i < 8; i++) {
+/// Lets what waits on the phone's storage (real files) finish, and what follows it: until [until] holds,
+/// by the clock (a disk that is slow to sync, as on a CI machine, takes seconds), else for a few turns.
+Future<void> comIo(WidgetTester t, {bool Function()? until}) async {
+  final waited = Stopwatch()..start();
+  bool more(int i) => until == null ? i < 8 : !until() && waited.elapsed < const Duration(seconds: 10);
+  for (var i = 0; more(i); i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
     await t.pump();
   }

@@ -341,7 +341,8 @@ void main() {
     expect(panel.bottom + 14, closeTo(_drRect(t, 'dataPanel').top, .5));
 
     await _drTap(t, 'acOut');
-    await comIo(t); // the vault key leaves the phone's storage
+    // the vault key leaves the phone's storage, then the community's sign-in card opens
+    await comIo(t, until: () => comKey('acForm').evaluate().isNotEmpty);
     expect(_drCom(t).st, ComState.signin);
     expect(comNav(t).current, 'community');
     expect(comKey('acForm'), findsOneWidget);

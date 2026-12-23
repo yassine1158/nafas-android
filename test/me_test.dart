@@ -460,8 +460,10 @@ void main() {
       expect(photos.all(), isEmpty);
       expect(find.byType(Intro), findsOneWidget);
       expect(find.text(en('toast.reset')), findsOneWidget);
-      // The files go after the list is written (real IO, one step a turn).
-      for (var i = 0; i < 20 && photos.file('ph1').existsSync(); i++) {
+      // The files go after the list is written (real IO, one step a turn). A disk that is slow to sync (a CI
+      // machine) takes seconds, so wait for the file by the clock, not by a count of turns.
+      final waited = Stopwatch()..start();
+      while (photos.file('ph1').existsSync() && waited.elapsed < const Duration(seconds: 10)) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await t.pump();
       }

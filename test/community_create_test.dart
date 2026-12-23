@@ -401,10 +401,11 @@ void main() {
     await _crTap(t, 'crBg-4');
     await _crTap(t, 'crPick');
     await _crType(t, 'not for the next person');
-    final out = a.c!.signOut();
+    var signedOut = false;
+    final out = a.c!.signOut().whenComplete(() => signedOut = true);
     await _crWork(t, () => a.c!.st == ComState.signin);
-    await comIo(t);
-    await t.runAsync(() => out);
+    await comIo(t, until: () => signedOut);
+    await out;
     final d = a.c!.newPost;
     expect((d.kind, d.text, d.mood, d.bg, d.pic), ('post', '', null, 0, null));
     expect(comKey('crGate'), findsOneWidget);
