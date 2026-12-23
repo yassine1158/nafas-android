@@ -30,6 +30,21 @@ class BlobImage extends ImageProvider<BlobImage> {
   /// The most a picture may weigh: what the storage rules let up (3 MB).
   static const maxBytes = 3 * 1024 * 1024;
 
+  /// The longest side a picture is opened at: the app's own are at most 1280 px; a bigger one is opened
+  /// smaller, so that a picture takes at most 16 MB of memory.
+  static const maxSide = 2048;
+
+  /// The most pixels a picture may have. A few kB of picture can hold one that takes gigabytes to open (made
+  /// to crash the phones that show it): one that big is not opened at all.
+  static const maxPixels = 4096 * 4096;
+
+  /// The size to open a [w] × [h] picture at, told before any pixel is opened.
+  static ui.TargetImageSize _fit(int w, int h) {
+    if (w * h > maxPixels) throw UnsupportedError('a picture of $w × $h px is too big to open');
+    if (w <= maxSide && h <= maxSide) return const ui.TargetImageSize();
+    return w >= h ? const ui.TargetImageSize(width: maxSide) : const ui.TargetImageSize(height: maxSide);
+  }
+
   /// Downloads [url]: its bytes, or an error for an answer other than 200 or a picture too big.
   static Future<Uint8List> download(String url) async {
     final uri = Uri.parse(url);
@@ -69,14 +84,14 @@ class BlobImage extends ImageProvider<BlobImage> {
     if (file != null) {
       try {
         final kept = await file.readAsBytes();
-        if (kept.isNotEmpty) return await decode(await ui.ImmutableBuffer.fromUint8List(kept));
+        if (kept.isNotEmpty) return await decode(await ui.ImmutableBuffer.fromUint8List(kept), getTargetSize: _fit);
       } on Object catch (e) {
         // Not kept yet, or not readable: downloaded again.
         if (e is! FileSystemException) debugPrint('Nafas: a kept picture did not open: $e');
       }
     }
     final bytes = await fetch(key.url);
-    final codec = await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+    final codec = await decode(await ui.ImmutableBuffer.fromUint8List(bytes), getTargetSize: _fit);
     // Kept only once it opened as a picture, and whole (written aside, then renamed).
     if (file != null) await _keep(file, bytes);
     return codec;

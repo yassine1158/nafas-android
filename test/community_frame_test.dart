@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:nafas/community/blob_image.dart';
 import 'package:nafas/community/community.dart';
@@ -158,22 +159,7 @@ void main() {
       BlobImage.dir = null;
       BlobImage.fetch = BlobImage.download;
     });
-    // The picture as the screen would get it, or the error, outside the test's fake time (files and
-    // decoding are real).
-    Future<Object> load(ImageProvider p) async => (await t.runAsync<Object>(() async {
-          final done = Completer<ui.Image>();
-          final stream = p.resolve(ImageConfiguration.empty);
-          final l = ImageStreamListener((i, _) => done.complete(i.image.clone()),
-              onError: (e, s) => done.isCompleted ? null : done.completeError(e, s ?? StackTrace.current));
-          stream.addListener(l);
-          try {
-            return await done.future.timeout(const Duration(seconds: 5));
-          } on Object catch (e) {
-            return e;
-          } finally {
-            stream.removeListener(l);
-          }
-        }))!;
+    Future<Object> load(ImageProvider p) => _loadPicture(t, p);
     Matcher pixel() => isA<ui.Image>().having((i) => (i.width, i.height), 'size', (1, 1));
 
     const a = BlobImage('me1_mjh0yu94cl7lcg00', 'https://blobs.test/u%2Fme1%2Fmjh0yu94cl7lcg00?alt=media');
@@ -196,6 +182,39 @@ void main() {
     expect(asked, hasLength(2), reason: 'only the good id was asked for');
     final kept = dir.listSync(recursive: true).whereType<File>().map((f) => f.uri.pathSegments.last);
     expect(kept, ['me1_mjh0yu94cl7lcg00']);
+  });
+
+  testWidgets('BlobImage: a picture bigger than any the app makes opens smaller, the app\'s own as they are',
+      (t) async {
+    final pics = {
+      'wide': img.encodePng(img.Image(width: 3000, height: 40, numChannels: 1)),
+      'tall': img.encodePng(img.Image(width: 30, height: 2500, numChannels: 1)),
+      'story': img.encodePng(img.Image(width: 720, height: 1280, numChannels: 1)),
+    };
+    BlobImage.fetch = (url) async => pics[url]!;
+    addTearDown(() => BlobImage.fetch = BlobImage.download);
+    Matcher size(int w, int h) => isA<ui.Image>().having((i) => (i.width, i.height), 'size', (w, h));
+    // 2048 px on the longer side, the other side in proportion
+    expect(await _loadPicture(t, const BlobImage('u2_wide', 'wide')), size(2048, 27));
+    expect(await _loadPicture(t, const BlobImage('u2_tall', 'tall')), size(25, 2048));
+    expect(await _loadPicture(t, const BlobImage('u2_story', 'story')), size(720, 1280));
+  });
+
+  testWidgets('BlobImage: a picture too big to open (made to crash the phones that show it) is not opened',
+      (t) async {
+    final dir = Directory.systemTemp.createTempSync('nafas_blobs');
+    addTearDown(() => deleteTestDir(dir));
+    // 25 million pixels in a few kB: opened whole, it would take 100 MB
+    final huge = img.encodePng(img.Image(width: 5000, height: 5000, format: img.Format.uint1, numChannels: 1));
+    BlobImage.dir = dir;
+    BlobImage.fetch = (url) async => huge;
+    addTearDown(() {
+      BlobImage.dir = null;
+      BlobImage.fetch = BlobImage.download;
+    });
+    expect(huge.length, lessThan(BlobImage.maxBytes));
+    expect(await _loadPicture(t, const BlobImage('u2_huge', 'huge')), isUnsupportedError);
+    expect(dir.listSync(recursive: true).whereType<File>(), isEmpty, reason: 'not kept either');
   });
 
   testWidgets('off: com.offApp', (t) async {
@@ -393,3 +412,20 @@ void main() {
     expectAll([(comKey('brand'), findsOneWidget), (comKey('cmBar'), findsNothing)]);
   });
 }
+
+/// The picture as the screen would get it, or the error, outside the test's fake time (files and decoding are
+/// real).
+Future<Object> _loadPicture(WidgetTester t, ImageProvider p) async => (await t.runAsync<Object>(() async {
+      final done = Completer<ui.Image>();
+      final stream = p.resolve(ImageConfiguration.empty);
+      final l = ImageStreamListener((i, _) => done.complete(i.image.clone()),
+          onError: (e, s) => done.isCompleted ? null : done.completeError(e, s ?? StackTrace.current));
+      stream.addListener(l);
+      try {
+        return await done.future.timeout(const Duration(seconds: 5));
+      } on Object catch (e) {
+        return e;
+      } finally {
+        stream.removeListener(l);
+      }
+    }))!;
