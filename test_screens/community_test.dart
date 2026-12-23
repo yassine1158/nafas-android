@@ -15,6 +15,7 @@ import 'package:nafas/core/formats.dart';
 import 'package:nafas/data/local_store.dart';
 import 'package:nafas/data/photo_store.dart';
 import 'package:nafas/i18n/i18n.dart';
+import 'package:nafas/ui/community/account.dart' show showDeleteAccount;
 import 'package:nafas/ui/community/block.dart';
 import 'package:nafas/ui/community/profile.dart';
 import 'package:nafas/ui/community/stories.dart';
@@ -289,6 +290,10 @@ void main() {
             })));
       testWidgets('the account in Settings $lang',
           (t) => shot(t, 'prefs-account', lang, db: moderated(), page: 'prefs', ys: [ar ? 577.0 : 609]));
+      testWidgets('deleting the account $lang',
+          (t) => shot(t, 'del-ask', lang, db: moderated(), page: 'prefs', then: (shell) {
+                unawaited(showDeleteAccount(shell));
+              }));
       testWidgets('Me, joined $lang',
           (t) => shot(t, 'me-joined', lang, db: moderated(), page: 'me', ys: const [0.0, 560]));
     }

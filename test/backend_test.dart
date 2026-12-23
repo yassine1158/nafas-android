@@ -242,6 +242,102 @@ void main() {
     expect((b.uid, auth.uid), (null, null));
     expect(store.keys.where((k) => k.startsWith('nafas.vault.')), isEmpty);
   });
+  group('deleting the account', () {
+    const pass = 'a long password';
+    final jpeg = Uint8List.fromList([0xff, 0xd8, 1, 2]);
+
+    /// Sami with a profile picture, a post and a story with pictures, a picture no doc names any more (an old
+    /// story's), and every doc a person has; and Leila's doc and picture.
+    Future<(Backend, MemoryDb, FakeAuth, FakeBlobs, String)> sami() async {
+      final db = MemoryDb(), auth = FakeAuth(), blobs = FakeBlobs();
+      final b = fakeBackend(store, db: db, auth: auth, blobs: blobs);
+      await b.signUp('sami@nafas.test', pass);
+      final u = b.uid!;
+      final av = await b.upload(jpeg), post = await b.upload(jpeg), story = await b.upload(jpeg);
+      await b.upload(jpeg);
+      await b.doc('feed/$u').set({
+        'nick': 'Sami',
+        'av': av,
+        'posts': [
+          {'id': 'p1', 'at': 1, 'text': '', 'img': post},
+        ],
+        'stories': [
+          {'id': 's1', 'at': 1, 'text': '', 'img': story},
+        ],
+      });
+      await b.doc('dm/$u').set({'out': <Object?>[]});
+      await b.doc('apply/$u').set({'name': 'Dr Sami'});
+      await b.doc('reports/$u').set({'keys': <Object?>[], 'at': 1});
+      await b.doc('data/users/$u/dmkey').set({'priv': 'p'});
+      db
+        ..put('feed/u2', {'nick': 'Leila'})
+        ..put('dm/u2', {'out': <Object?>[]})
+        ..put('mod/state', {'hidden': <Object?>[], 'banned': <Object?>[], 'doctors': <String, Object?>{}});
+      blobs.files['u/u2/abc12345'] = jpeg;
+      return (b, db, auth, blobs, u);
+    }
+
+    List<String> mine(MemoryDb db, String u) => [
+          for (final c in ['feed', 'dm', 'apply', 'reports', 'vault'])
+            if (db.raw('$c/$u') != null) c,
+          if (db.raw('data/users/$u/dmkey') != null) 'dmkey',
+        ];
+
+    test("every doc and picture of mine, then the account and the vault key; nobody else's", () async {
+      final (b, db, auth, blobs, u) = await sami();
+      expect((mine(db, u).length, blobs.files.length), (6, 5));
+      db.writes.clear();
+      await b.deleteAccount(pass);
+      expect(blobs.files.keys, ['u/u2/abc12345'], reason: 'the picture no doc names too');
+      expect(mine(db, u), isEmpty);
+      expect([for (final (p, v) in db.writes) (p, v)], [
+        ('feed/$u', null),
+        ('dm/$u', null),
+        ('apply/$u', null),
+        ('reports/$u', null),
+        ('data/users/$u/dmkey', null),
+        ('vault/$u', null),
+      ]);
+      expect(db.raw('feed/u2'), {'nick': 'Leila'});
+      expect((db.raw('dm/u2') != null, db.raw('mod/state') != null), (true, true));
+      expect((auth.uid, b.uid, store.getItem('nafas.vault.$u')), (null, null, null));
+      await expectLater(b.signIn('sami@nafas.test', pass), refusedWith('auth/invalid-credential'));
+    });
+
+    test('a wrong password deletes nothing', () async {
+      final (b, db, auth, blobs, u) = await sami();
+      await expectLater(b.deleteAccount('wrong'), refusedWith('auth/invalid-credential'));
+      expect((mine(db, u).length, blobs.files.length, b.uid, store.getItem('nafas.vault.$u') != null), (6, 5, u, true));
+    });
+
+    test('a failed step keeps the account; trying again finishes', () async {
+      final (b, db, auth, blobs, u) = await sami();
+      db.refuseOnce('dm/$u');
+      await expectLater(b.deleteAccount(pass), refusedWith('not_granted'));
+      expect((b.uid, auth.uid, store.getItem('nafas.vault.$u') != null), (u, u, true), reason: 'still signed in');
+      expect(mine(db, u), ['dm', 'apply', 'reports', 'vault', 'dmkey']);
+      await b.deleteAccount(pass);
+      expect(mine(db, u), isEmpty);
+      expect((blobs.files.length, b.uid), (1, null));
+    });
+
+    test('Storage rules without list: the pictures the profile names; one already gone is no error', () async {
+      final (b, db, auth, blobs, u) = await sami();
+      blobs.refuseList = true;
+      db.refuseOnce('feed/$u');
+      await expectLater(b.deleteAccount(pass), refusedWith('not_granted'));
+      expect(blobs.files.length, 2, reason: "the profile's three went; the unnamed one and Leila's stay");
+      await b.deleteAccount(pass);
+      expect(mine(db, u), isEmpty);
+      expect((blobs.files.length, b.uid), (2, null));
+    });
+
+    test('signed out: nothing to delete', () async {
+      final b = fakeBackend(store);
+      await b.start();
+      await expectLater(b.deleteAccount(pass), refusedWith('not_granted'));
+    });
+  });
 }
 
 /// Lets the fakes' microtasks and timers run.

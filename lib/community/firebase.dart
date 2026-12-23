@@ -118,6 +118,20 @@ class FirebaseAuthApi implements AuthApi {
 
   @override
   Future<void> signOut() => _guard(_auth.signOut);
+
+  @override
+  Future<void> reauthenticate(String pass) => _guard(() async {
+        final u = _auth.currentUser;
+        if (u == null || u.email == null) throw const BackendError('auth/no-current-user');
+        await u.reauthenticateWithCredential(EmailAuthProvider.credential(email: u.email!, password: pass));
+      });
+
+  @override
+  Future<void> deleteUser() => _guard(() async {
+        final u = _auth.currentUser;
+        if (u == null) throw const BackendError('auth/no-current-user');
+        await u.delete();
+      });
 }
 
 class FirebaseBlobs implements BlobApi {
@@ -133,6 +147,10 @@ class FirebaseBlobs implements BlobApi {
 
   @override
   Future<void> delete(String path) => _guard(() => _st.ref(path).delete());
+
+  @override
+  Future<List<String>> list(String folder) =>
+      _guard(() async => [for (final r in (await _st.ref(folder).listAll()).items) r.fullPath]);
 }
 
 /// The backend on Firebase (the emulators for a `NAFAS_EMU` build), or null when the config has no API key.

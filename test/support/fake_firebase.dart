@@ -250,6 +250,9 @@ class FakeAuth implements AuthApi {
   /// When set, asking for a reset email fails with this code.
   String? resetError;
 
+  /// When set, giving the password again (before deleting the account) fails with this code.
+  String? reauthError;
+
   /// Signed in on an earlier visit.
   void signedIn(String uid, {String email = 'me@nafas.test'}) {
     _accounts[email] = (uid: uid, pass: _accounts[email]?.pass ?? '');
@@ -303,6 +306,23 @@ class FakeAuth implements AuthApi {
     _uid = null;
     _email = null;
   }
+
+  @override
+  Future<void> reauthenticate(String pass) async {
+    final e = reauthError;
+    if (e != null) throw BackendError(e);
+    final a = _accounts[_email];
+    if (_uid == null || a == null) throw const BackendError('auth/no-current-user');
+    if (a.pass != pass) throw const BackendError('auth/invalid-credential');
+  }
+
+  @override
+  Future<void> deleteUser() async {
+    if (_uid == null) throw const BackendError('auth/no-current-user');
+    _accounts.remove(_email);
+    _uid = null;
+    _email = null;
+  }
 }
 
 /// Storage as a map of path → bytes.
@@ -318,8 +338,20 @@ class FakeBlobs implements BlobApi {
     files[path] = jpeg;
   }
 
+  /// Listing a folder is refused while it is set (Storage rules without `list`).
+  bool refuseList = false;
+
+  /// Deleting a picture that isn't there fails, as Storage does.
   @override
-  Future<void> delete(String path) async => files.remove(path);
+  Future<void> delete(String path) async {
+    if (files.remove(path) == null) throw const BackendError('storage/object-not-found');
+  }
+
+  @override
+  Future<List<String>> list(String folder) async {
+    if (refuseList) throw const BackendError('storage/unauthorized');
+    return [for (final p in files.keys) if (p.startsWith('$folder/') && !p.substring(folder.length + 1).contains('/')) p];
+  }
 }
 
 /// A backend on the fakes, with the vault made at 1000 rounds in this isolate. With [uid], that person is

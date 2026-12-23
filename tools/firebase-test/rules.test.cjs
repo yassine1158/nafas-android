@@ -109,7 +109,33 @@ test('storage: pictures go in your own folder, anyone can view them', async () =
   await assertFails(st('bob').ref('u/bob/lq3k0abc124').put(jpeg, { contentType: 'image/png' }));
   await assertFails(st('bob').ref('u/bob/Bad_Name').put(jpeg, { contentType: 'image/jpeg' }));
   await assertFails(st('bob').ref('u/bob/lq3k0abc125').put(Buffer.alloc(3 * 1024 * 1024 + 1), { contentType: 'image/jpeg' }));
-  await assertFails(st('bob').ref('u/bob').listAll());
   await assertFails(st('carol').ref('u/bob/lq3k0abc123').delete());
   await assertSucceeds(st('bob').ref('u/bob/lq3k0abc123').delete());
+});
+test('storage: only you list your own folder (to delete every picture with the account)', async () => {
+  await assertSucceeds(st('bob').ref('u/bob/lq3k0abc123').put(jpeg, { contentType: 'image/jpeg' }));
+  const mine = await assertSucceeds(st('bob').ref('u/bob').listAll());
+  if (mine.items.map(r => r.fullPath).join() !== 'u/bob/lq3k0abc123') throw new Error('listed ' + mine.items.map(r => r.fullPath));
+  await assertFails(st('carol').ref('u/bob').listAll());
+  await assertFails(st(null).ref('u/bob').listAll());
+  await assertFails(st('bob').ref('u').listAll());
+  await assertFails(st('bob').ref('').listAll());
+});
+test('a person deletes all their docs and pictures; not someone else\'s', async () => {
+  await env.withSecurityRulesDisabled(async c => {
+    const f = c.firestore();
+    for (const u of ['bob', 'carol']) {
+      await f.doc(`feed/${u}`).set(feed());
+      await f.doc(`dm/${u}`).set(dm());
+      await f.doc(`apply/${u}`).set({ name: 'Dr X', spec: 'GP', country: 'TN', reg: '1', at: now });
+      await f.doc(`reports/${u}`).set({ keys: [], at: now });
+      await f.doc(`data/users/${u}/dmkey`).set(sealed);
+      await f.doc(`vault/${u}`).set(vault);
+    }
+  });
+  const paths = u => [`feed/${u}`, `dm/${u}`, `apply/${u}`, `reports/${u}`, `data/users/${u}/dmkey`, `vault/${u}`];
+  for (const p of paths('carol')) await assertFails(db('bob').doc(p).delete());
+  for (const p of paths('bob')) await assertSucceeds(db('bob').doc(p).delete());
+  await assertFails(db('bob').doc('owners/bob').delete());
+  await assertFails(db('bob').doc('mod/state').delete());
 });

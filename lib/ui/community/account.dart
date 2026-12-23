@@ -1,11 +1,12 @@
 /// The community account card (js/community/account.js): on the feed until you are signed in, create an
 /// account or sign in with an email and a password, or get a link to choose a new password. And in the
-/// settings, who is signed in, with a way out.
+/// settings, who is signed in, with a way out, and a way to delete the account.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../community/community.dart';
+import '../pickers.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -169,9 +170,9 @@ class _AccountCardState extends State<AccountCard> {
   }
 }
 
-/// Me → Settings (#acPanel, account.js renderAccPanel): the email signed in to the community, and Sign out,
-/// which forgets the account on this phone (its vault key included) and opens the community's sign-in card.
-/// Put it only while someone is signed in (Community.email).
+/// Me → Settings (#acPanel, account.js renderAccPanel): the email signed in to the community, Sign out, which
+/// forgets the account on this phone (its vault key included) and opens the community's sign-in card, and
+/// Delete my account. Put it only while someone is signed in (Community.email).
 class AccountPanel extends StatefulWidget {
   const AccountPanel({super.key});
 
@@ -198,15 +199,126 @@ class _AccountPanelState extends State<AccountPanel> {
       PanelHeading(context.t('acc.title'), key: const Key('acTitle')),
       Text(who,
           key: const Key('acWho'), textDirection: autoDir(context, who), style: text(context, 16, color: c.muted)),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: NButton(
+      Wrap(spacing: 10, runSpacing: 10, children: [
+        NButton(
           key: const Key('acOut'),
           label: context.t('acc.out'),
           kind: ButtonKind.ghost,
           onPressed: _out ? null : _signOut,
         ),
+        NButton(
+          key: const Key('acDel'),
+          label: context.t('del.btn'),
+          kind: ButtonKind.danger,
+          onPressed: _out ? null : () => showDeleteAccount(context),
+        ),
+      ]),
+    ]);
+  }
+}
+
+/// Asks for the password, then deletes the community account and everything it shared (Community
+/// .deleteAccount); done, the community's sign-in card opens.
+Future<void> showDeleteAccount(BuildContext context) async {
+  final s = NafasScope.read(context);
+  final done = await showNDialog<bool>(context, (context) => const _DeleteAccount());
+  if (done == true) s.nav.go('community');
+}
+
+class _DeleteAccount extends StatefulWidget {
+  const _DeleteAccount();
+
+  @override
+  State<_DeleteAccount> createState() => _DeleteAccountState();
+}
+
+class _DeleteAccountState extends State<_DeleteAccount> {
+  final _pass = TextEditingController();
+  var _busy = false, _msg = '', _bad = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pass.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _pass.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    final com = NafasScope.read(context).community;
+    setState(() => _busy = true);
+    final msg = await com.deleteAccount(_pass.text);
+    if (!mounted) return;
+    if (msg == null) return Navigator.pop(context, true);
+    setState(() {
+      _busy = false;
+      _msg = msg;
+      _bad = true;
+    });
+  }
+
+  Future<void> _forgot() async {
+    final com = NafasScope.read(context).community;
+    setState(() => _busy = true);
+    final msg = await com.forgot(com.email);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _msg = msg;
+      _bad = msg != 'acc.resetSent';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    return NDialog(title: context.t('del.askT'), titleKey: const Key('delAskT'), children: [
+      Text(context.t('del.ask'), style: text(context, 16, color: c.muted)),
+      NField(
+        label: context.t('acc.pass'),
+        child: TextField(
+          key: const Key('delPass'),
+          controller: _pass,
+          obscureText: true,
+          textDirection: TextDirection.ltr,
+          autocorrect: false,
+          enableSuggestions: false,
+          autofillHints: const [AutofillHints.password],
+          inputFormatters: const [Utf16Limit(128)],
+          textInputAction: TextInputAction.done,
+          decoration: nInput(context),
+          style: nInputText(context),
+        ),
       ),
+      if (_msg.isNotEmpty)
+        Semantics(
+          liveRegion: true,
+          child: Text(context.t(_msg),
+              key: const Key('delMsg'), style: text(context, 14, color: _bad ? c.coral : c.muted)),
+        ),
+      Row(spacing: 10, children: [
+        Expanded(
+          child: NButton(
+            key: const Key('delNo'),
+            label: context.t('pf.cancel'),
+            kind: ButtonKind.ghost,
+            onPressed: () => Navigator.pop(context, false),
+          ),
+        ),
+        Expanded(
+          child: NButton(
+            key: const Key('delYes'),
+            label: context.t(_busy ? 'acc.busy' : 'pf.resetYes'),
+            kind: ButtonKind.coral,
+            onPressed: _busy || _pass.text.isEmpty ? null : _delete,
+          ),
+        ),
+      ]),
+      LinkButton(key: const Key('delForgot'), label: context.t('acc.forgot'), onPressed: _busy ? null : _forgot),
     ]);
   }
 }

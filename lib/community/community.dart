@@ -83,6 +83,15 @@ const _accErr = {
   'auth/too-many-requests': 'acc.many',
 };
 
+// … and what the window that deletes the account says.
+const _delErr = {
+  'auth/invalid-credential': 'del.badPass',
+  'auth/invalid-login-credentials': 'del.badPass',
+  'auth/wrong-password': 'del.badPass',
+  'auth/user-mismatch': 'del.badPass',
+  'auth/too-many-requests': 'acc.many',
+};
+
 // The reset email comes in the app's language (Derja: Arabic or French).
 const _mailLang = {'aeb': 'ar', 'aeb-latn': 'fr'};
 
@@ -563,10 +572,14 @@ class Community extends ChangeNotifier {
     }
     final p = _mineQ.then((_) async {
       if (gen != _gen) return false;
+      final before = picturesIn(mine?.toJson(), me);
       final next = trimFeed(change(mine?.copy() ?? FeedDoc.empty())).toJson();
       await b.doc('feed/$me').set(next);
       if (gen != _gen) return false;
       mine = cleanFeed(next);
+      // The pictures it no longer names (a deleted post's or story's, an old profile picture, a story older
+      // than two days, a post past the 25 kept) go from Storage too.
+      before.difference(picturesIn(next, me)).forEach(_drop);
       _changed();
       return true;
     }).catchError((Object e, StackTrace s) {
@@ -710,10 +723,8 @@ class Community extends ChangeNotifier {
   }
 
   Future<bool> deletePost(String id) async {
-    final img = items['$me:$id']?.img;
     final ok = await writeMine((d) => d..posts = [for (final p in d.posts) if (p.id != id) p]);
     if (!ok) return false;
-    if (img != null) _drop(img);
     _say('toast.deleted');
     return true;
   }
@@ -844,10 +855,8 @@ class Community extends ChangeNotifier {
 
   Future<bool> deleteStory(String key) async {
     final id = key.substring(key.lastIndexOf(':') + 1);
-    final img = mine?.stories.where((x) => x.id == id).firstOrNull?.img;
     final ok = await writeMine((d) => d..stories = [for (final x in d.stories) if (x.id != id) x]);
     if (!ok) return false;
-    if (img != null) _drop(img);
     _say('toast.deleted');
     return true;
   }
@@ -886,7 +895,6 @@ class Community extends ChangeNotifier {
       if (avatar != null && av.isNotEmpty) _drop(av);
       return false;
     }
-    if (old.isNotEmpty && old != av) _drop(old);
     _say('toast.saved');
     return true;
   }
@@ -1228,6 +1236,33 @@ class Community extends ChangeNotifier {
       _bug(err, s);
       return 'com.err';
     }
+  }
+
+  /// Deletes the community account and everything it shared, once [pass] is its password: null when done (signed
+  /// out, the sign-in card next), else what the window says ('' for nothing: the password box to fill in). The
+  /// listeners stop once the password is right, so that nothing writes the account's docs back while they go;
+  /// a failure after that starts them again, still signed in. The phone's progress, photos and settings stay.
+  Future<String?> deleteAccount(String pass) async {
+    final b = _b;
+    if (pass.isEmpty) return '';
+    if (b == null || me == null) return 'com.err';
+    var stopped = false;
+    try {
+      await b.deleteAccount(pass, onPassOk: () {
+        stopped = true;
+        _stop();
+        st = ComState.loading;
+        _notify();
+      });
+    } on Object catch (err, s) {
+      if (err is! BackendError) _bug(err, s);
+      if (stopped) await start();
+      return err is BackendError ? _delErr[err.code] ?? 'com.err' : 'com.err';
+    }
+    st = ComState.signin;
+    _notify();
+    _say('del.done');
+    return null;
   }
 
   /// Signs out: the account's listeners stop, its data leaves memory and its vault key the phone.

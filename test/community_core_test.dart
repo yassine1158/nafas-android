@@ -85,4 +85,24 @@ void main() {
     expect(cleanStr('\u3000\ufeff x \u2029', 10), 'x');
     expect(cleanStr(5, 10), '');
   });
+  test('picturesIn finds the profile picture and every post\'s and story\'s, only the person\'s own', () {
+    final raw = {
+      'av': 'u1_av1',
+      'posts': [
+        {'id': 'p1', 'img': 'u1_p1'},
+        {'id': 'p2'},
+        {'id': 'p3', 'img': 'u2_x'},
+        'junk',
+        {'img': 5},
+      ],
+      'stories': [
+        for (var i = 0; i < 20; i++) {'id': 's$i', 'img': 'u1_s$i'},
+      ],
+    };
+    expect(picturesIn(raw, 'u1'), {'u1_av1', 'u1_p1', for (var i = 0; i < 20; i++) 'u1_s$i'},
+        reason: 'all of them, not cut to the 15 stories shown');
+    expect(picturesIn(raw, 'u2'), {'u2_x'});
+    expect(picturesIn(null, 'u1'), isEmpty);
+    expect(picturesIn({'av': '../x', 'posts': 'no', 'stories': null}, 'u1'), isEmpty);
+  });
 }

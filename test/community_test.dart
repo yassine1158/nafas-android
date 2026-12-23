@@ -884,4 +884,60 @@ void main() {
     expect(other.c.modItems, isEmpty, reason: 'only the moderator needs them');
     expect(other.c.modPeople, isEmpty);
   });
+  test('deleteAccount: the password first; then everything goes, the sign-in card next', () async {
+    final p = await _ready();
+    p.auth.setPassword('me@nafas.test', 'my password');
+    expect(await p.c.deleteAccount(''), '');
+    expect(await p.c.deleteAccount('wrong'), 'del.badPass');
+    p.auth.reauthError = 'auth/too-many-requests';
+    expect(await p.c.deleteAccount('my password'), 'acc.many');
+    p.auth.reauthError = 'auth/network-request-failed';
+    expect(await p.c.deleteAccount('my password'), 'com.err');
+    await _settle();
+    expect((p.c.st, p.c.me, p.db.raw('feed/me1') != null, p.said.length), (ComState.ready, 'me1', true, 0));
+    p.auth.reauthError = null;
+    final blocked = p.store.getItem('nafas.blocked');
+    expect(await p.c.deleteAccount('my password'), isNull);
+    await _settle();
+    expect((p.c.st, p.c.me, p.c.email), (ComState.signin, null, ''));
+    expect([for (final d in ['feed/me1', 'dm/me1', 'data/users/me1/dmkey', 'vault/me1']) p.db.raw(d)], everyElement(isNull));
+    expect((p.store.getItem('nafas.vault.me1'), p.store.getItem('nafas.blocked')), (null, blocked));
+    expect(p.said, ['del.done']);
+  });
+
+  test('while the account is deleted nothing writes its docs back; a failed delete keeps it signed in', () async {
+    final p = await _ready();
+    p.auth.setPassword('me@nafas.test', 'my password');
+    expect(p.db.raw('dm/me1')?['pub'], isNotNull, reason: 'my public key, put back whenever it goes');
+    p.db.refuseOnce('apply/me1');
+    expect(await p.c.deleteAccount('my password'), 'com.err');
+    await _settle();
+    expect((p.c.st, p.c.me), (ComState.ready, 'me1'), reason: 'still signed in; trying again finishes');
+    expect(await p.c.deleteAccount('my password'), isNull);
+    await _settle();
+    expect((p.db.raw('dm/me1'), p.db.raw('feed/me1'), p.c.st), (null, null, ComState.signin));
+  });
+  test("pictures my doc no longer names leave Storage: an old story's, a post's past the limit", () async {
+    final db = _seed();
+    db.put('feed/me1', {
+      ...db.raw('feed/me1')!,
+      'posts': [
+        for (var i = 0; i < 25; i++)
+          {'id': 'q$i', 'at': _t0 - 1000 * (i + 1), 'text': 'p$i', 'img': 'me1_pq$i', 'mood': null, 'day': 1},
+      ],
+      'stories': [
+        {'id': 'old', 'at': _t0 - 3 * storyMs, 'text': '', 'img': 'me1_sold', 'bg': 0},
+        {'id': 'new', 'at': _t0 - 1000, 'text': '', 'img': 'me1_snew', 'bg': 0},
+      ],
+    });
+    final p = await _ready(db: db);
+    for (final n in ['sold', 'snew', for (var i = 0; i < 25; i++) 'pq$i']) {
+      p.blobs.files['u/me1/$n'] = Uint8List(1);
+    }
+    _clockNow = _t0 + 60000;
+    expect(await p.c.share(story: false, text: 'One more'), isTrue);
+    await _settle();
+    expect(p.blobs.files.keys.toSet(), {'u/me1/snew', for (var i = 0; i < 24; i++) 'u/me1/pq$i'},
+        reason: 'the story older than two days and the 26th post left the doc, and their pictures Storage');
+  });
 }

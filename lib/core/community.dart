@@ -79,6 +79,20 @@ bool keyOk(Object? v) {
   return i > 0 && idOk(v.substring(0, i)) && pidOk(v.substring(i + 1));
 }
 
+/// The pictures [uid]'s feed doc names (its raw JSON): the profile picture and those of all its posts and
+/// stories, the doc as stored, not cut to what is shown. Ids of someone else's pictures are left out.
+Set<String> picturesIn(Object? rawFeed, String uid) {
+  if (rawFeed is! Map) return {};
+  bool mine(Object? id) => assetOk(id) && (id as String).startsWith('${uid}_');
+  return {
+    if (mine(rawFeed['av'])) rawFeed['av'] as String,
+    for (final k in ['posts', 'stories'])
+      if (rawFeed[k] case final List<Object?> l)
+        for (final x in l)
+          if (x is Map && mine(x['img'])) x['img'] as String,
+  };
+}
+
 /// A report about a person rather than one of their posts: `<account id>:_person` (item ids never hold '_').
 String personKey(String uid) => '$uid:_person';
 

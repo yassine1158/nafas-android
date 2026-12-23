@@ -10,6 +10,7 @@ import 'package:nafas/community/community.dart';
 import 'package:nafas/ui/community/people.dart';
 import 'package:nafas/ui/scope.dart';
 import 'package:nafas/ui/shell.dart';
+import 'package:nafas/ui/widgets.dart' show NButton;
 
 import '../test_screens/today_states.dart';
 import 'support/com_app.dart';
@@ -335,9 +336,11 @@ void main() {
     expect(_drText(t, 'acWho'), comEn('acc.as', {'email': 'me@nafas.test'}));
     // web prefs-account-en: under the habits, over the data
     final panel = _drRect(t, 'acPanel');
-    expect(panel.height, closeTo(158.7, 1.5));
+    // and Delete my account, on its own row (Sign out and it don't fit side by side at 360)
+    expect(panel.height, closeTo(217, 1.5));
     _drNear(_drRect(t, 'acWho').shift(-panel.topLeft), [19, 53, 286, 24.8], tol: 1.5);
     _drNear(_drRect(t, 'acOut').shift(-panel.topLeft), [19, 91.8, 102.8, 48], tol: 1.5);
+    expect(_drRect(t, 'acDel').top - _drRect(t, 'acOut').bottom, closeTo(10, .5));
     expect(_drRect(t, 'pfForm').bottom + 14, closeTo(panel.top, .5));
     expect(panel.bottom + 14, closeTo(_drRect(t, 'dataPanel').top, .5));
 
@@ -353,6 +356,42 @@ void main() {
     // signed out, Settings has no account panel
     await comGo(t, 'prefs');
     expect(comKey('acPanel'), findsNothing);
+  });
+  testWidgets('Settings: Delete my account asks for the password, then deletes it; the sign-in card shows',
+      (t) async {
+    final a = await openCommunity(t, db: _drDb());
+    a.auth.setPassword('me@nafas.test', 'my password');
+    final progress = a.store.getItem('nafas.v1');
+    await comGo(t, 'prefs');
+    await _drTap(t, 'acDel');
+    expect(_drText(t, 'delAskT').replaceAll('\n', ' '), comEn('del.askT'));
+    expect(find.text(comEn('del.ask')), findsOneWidget);
+    await _drTap(t, 'delNo');
+    expect(comKey('delAskT'), findsNothing, reason: 'Cancel closes it, nothing deleted');
+
+    await _drTap(t, 'acDel');
+    expect(t.widget<NButton>(comKey('delYes')).onPressed, isNull, reason: 'waits for the password');
+    await t.enterText(comKey('delPass'), 'wrong');
+    await t.pump();
+    await _drTap(t, 'delYes');
+    await comIo(t, until: () => comKey('delMsg').evaluate().isNotEmpty);
+    expect(_drText(t, 'delMsg'), comEn('del.badPass'));
+    expect(a.db.raw('feed/me1'), isNotNull);
+
+    // Forgot your password? The link goes to the account's address.
+    await _drTap(t, 'delForgot');
+    await comIo(t, until: () => _drText(t, 'delMsg') == comEn('acc.resetSent'));
+    expect(a.auth.resets, [('me@nafas.test', 'en')]);
+
+    await t.enterText(comKey('delPass'), 'my password');
+    await t.pump();
+    await _drTap(t, 'delYes');
+    await comIo(t, until: () => comKey('acForm').evaluate().isNotEmpty);
+    expect((_drCom(t).st, comNav(t).current), (ComState.signin, 'community'));
+    expect(comKey('delAskT'), findsNothing);
+    expect(_drToast(t), comEn('del.done'));
+    expect((a.db.raw('feed/me1'), a.store.getItem('nafas.vault.me1'), a.auth.uid), (null, null, null));
+    expect(a.store.getItem('nafas.v1'), progress, reason: "the phone's progress stays");
   });
   testWidgets('moderation: reported stories and people, with hide, ban and their profile', (t) async {
     final db = _drDb()

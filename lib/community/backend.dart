@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../core/community.dart' show picturesIn;
 import '../data/local_store.dart';
 import 'crypto.dart';
 import 'vault.dart';
@@ -94,6 +95,13 @@ abstract interface class AuthApi {
   Future<String> signIn(String email, String pass);
   Future<void> sendReset(String email, String? lang);
   Future<void> signOut();
+
+  /// Signs in again with the password of the account signed in (Firebase wants a recent sign-in before
+  /// deleting it).
+  Future<void> reauthenticate(String pass);
+
+  /// Deletes the account signed in, and signs out.
+  Future<void> deleteUser();
 }
 
 /// Firebase Storage. Errors are [BackendError]s with the JS SDK's codes (`storage/…`).
@@ -101,6 +109,9 @@ abstract interface class BlobApi {
   /// Stores a JPEG at [path] as `image/jpeg`, cached for a year (`public, max-age=31536000, immutable`).
   Future<void> upload(String path, Uint8List jpeg);
   Future<void> delete(String path);
+
+  /// The paths of the files right in [folder] (Storage's listAll).
+  Future<List<String>> list(String folder);
 }
 
 // ---------- what the app sees ----------
@@ -381,6 +392,54 @@ class Backend {
       await _auth.sendReset(email, mailLang);
     } on Exception catch (e) {
       throw backendError(e);
+    }
+  }
+
+  /// Deletes the account and everything it shared, once [pass] is right (Firebase wants a recent sign-in):
+  /// its pictures, then `feed`, `dm`, `apply`, `reports`, its private docs and its `vault` doc, then the
+  /// account, then the vault key on the phone. [onPassOk] runs before anything is deleted. A failure before
+  /// the account goes leaves it signed in, with what was not deleted yet: trying again finishes the job.
+  Future<void> deleteAccount(String pass, {void Function()? onPassOk}) async {
+    final u = uid;
+    if (u == null) throw const BackendError('not_granted');
+    try {
+      await _auth.reauthenticate(pass);
+      onPassOk?.call();
+      await _deletePictures(u);
+      for (final path in ['feed/$u', 'dm/$u', 'apply/$u', 'reports/$u', 'data/users/$u/dmkey', 'vault/$u']) {
+        await _db.delete(path);
+      }
+      await _auth.deleteUser();
+    } on Exception catch (e) {
+      throw backendError(e);
+    }
+    _vault = null;
+    try {
+      await _store.removeItem(_vaultKey(u));
+    } on Exception {
+      // gone from memory; the file is written with the next change
+    }
+  }
+
+  /// Everything in my picture folder; where the Storage rules don't let me list it, the pictures my feed doc
+  /// names (expired stories' then stay).
+  Future<void> _deletePictures(String u) async {
+    final blobs = _blobs;
+    if (blobs == null || !hasBlobs) return;
+    List<String> paths;
+    try {
+      paths = await blobs.list('u/$u');
+    } on Exception {
+      paths = [
+        for (final id in picturesIn((await _db.get('feed/$u')).data, u)) ?_blobPath(id),
+      ];
+    }
+    for (final p in paths) {
+      try {
+        await blobs.delete(p);
+      } on BackendError catch (e) {
+        if (e.code != 'storage/object-not-found') rethrow;
+      }
     }
   }
 
