@@ -4,7 +4,9 @@
 # phones only (arm64-v8a and armeabi-v7a: every phone; x86_64 is for emulators), stored compressed (about half the
 # download). A bundle: native code for arm64-v8a, armeabi-v7a and x86_64 (the store gives each phone its own part).
 # Both: every 64-bit library loads on phones with 16 KB memory pages (Google Play asks it of every app with native
-# code): each of its LOAD segments is aligned to at least 16 KB. Prints a summary.
+# code): each of its LOAD segments is aligned to at least 16 KB. Reminders: it may post notifications and set them
+# again after a restart, and asks for no exact alarm and no full-screen notice (Google Play restricts those). Prints
+# a summary.
 # Usage: tools/check_apk.sh <apk|aab> <package> <app name> [versionCode]
 set -euo pipefail
 apk=$1 package=$2 label=$3 code=${4:-}
@@ -61,6 +63,13 @@ version=$(sed -n "s/^package: .* versionCode='\([0-9]*\)' versionName='\([^']*\)
 [[ $got_label == "$label" ]] || bad "app name is $got_label, not $label"
 [[ -z $code || ${version%% *} == "$code" ]] || bad "versionCode is ${version%% *}, not $code"
 [[ $abis == "$want" ]] || bad "native code for: ${abis:-nothing }(want ${want% })"
+perms=$(sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" <<<"$badging")
+for p in POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED; do
+  grep -qx "android.permission.$p" <<<"$perms" || bad "missing $p"
+done
+for p in SCHEDULE_EXACT_ALARM USE_EXACT_ALARM USE_FULL_SCREEN_INTENT; do
+  ! grep -qx "android.permission.$p" <<<"$perms" || bad "asks for $p"
+done
 
 echo "$apk: $(du -m "$apk" | cut -f1) MB $kind, $got_package \"$got_label\"" \
   "versionCode ${version%% *} (${version#* }), $(echo ${abis:-no native code})$( ((pages)) && [[ -n $libs ]] && echo ', 16 KB pages')," \

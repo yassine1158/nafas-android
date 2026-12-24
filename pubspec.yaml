@@ -15,6 +15,7 @@ dependencies:
   firebase_storage: ^14.2.0
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^22.3.3
   flutter_svg: ^2.6.0
   image: ^4.13.1
   image_picker: ^1.2.4
@@ -23,6 +24,7 @@ dependencies:
   path_parsing: ^1.1.0
   path_provider: ^2.1.6
   pointycastle: ^4.0.0
+  timezone: ^0.11.2
   webview_flutter: ^4.14.1
 
 dev_dependencies:

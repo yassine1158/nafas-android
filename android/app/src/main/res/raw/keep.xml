@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notifications name their icon only at run time (lib/data/android_phone.dart): the release build's
+     resource shrinker would drop it. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_nafas" />
