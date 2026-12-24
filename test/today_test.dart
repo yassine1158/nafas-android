@@ -251,6 +251,17 @@ void main() {
       expect(find.text(en('pledge.streak', {'n': '3'})), findsOneWidget);
     });
 
+    testWidgets('the promise is back the next day, the app left open', (t) async {
+      var time = now;
+      await start(t, 'pledged', clock: () => time);
+      await scrollTo(t, 'pledgeOk');
+      time += 24 * 3600000; // past midnight, as a reminder comes
+      await t.pump(const Duration(seconds: 1));
+      await t.pump();
+      expect(key('pledgeOk'), findsNothing);
+      expect(key('pledge'), findsOneWidget);
+    });
+
     testWidgets('promised today: the check and the count, no button', (t) async {
       await start(t, 'pledged');
       expect(key('pledge'), findsNothing);

@@ -13,6 +13,7 @@ import '../core/core.dart';
 import 'icons.dart';
 import 'live.dart';
 import 'photos.dart';
+import 'reminders.dart';
 import 'scope.dart';
 import 'slip.dart';
 import 'sos.dart';
@@ -565,7 +566,8 @@ class _Motiv extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 14),
-          const _Pledge(),
+          // Built again with the clock, so that a new day brings the button back while the app stays open.
+          _Pledge(day: DateUtils.dateOnly(DateTime.fromMillisecondsSinceEpoch(NafasScope.of(context).store.now()))),
         ]),
       ),
     );
@@ -575,7 +577,10 @@ class _Motiv extends StatelessWidget {
 /// The daily promise (.pledgeRow): hold the button 1.2 s, once a day; then a check. The promises in a
 /// row show beside it.
 class _Pledge extends StatefulWidget {
-  const _Pledge();
+  const _Pledge({required this.day});
+
+  /// The day shown (local midnight).
+  final DateTime day;
 
   @override
   State<_Pledge> createState() => _PledgeState();
@@ -623,6 +628,7 @@ class _PledgeState extends State<_Pledge> {
           onDone: () {
             HapticFeedback.heavyImpact();
             store.record('pledge');
+            askRemindersSoon(context);
           },
           builder: (context, f, down, ring, child) => AnimatedScale(
             scale: down ? .96 : 1,

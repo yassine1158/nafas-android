@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
 import '../core/model.dart';
+import '../data/phone.dart';
 import 'community/account.dart' show AccountPanel;
 import 'community/block.dart' show BlockedPanel;
 import 'community/people.dart' show ComAvatar;
@@ -17,6 +18,7 @@ import 'icons.dart';
 import 'live.dart';
 import 'onboarding.dart' show validQuit;
 import 'pickers.dart';
+import 'reminders.dart';
 import 'scope.dart';
 import 'sub_page.dart';
 import 'theme.dart';
@@ -314,6 +316,24 @@ class _PrefsPageState extends State<PrefsPage> {
   /// The data, shown to copy by hand when the clipboard failed.
   bool _exported = false;
 
+  /// The home screen can take the widget from the app (asked once).
+  bool _canPin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (PhoneScope.maybeOf(context) case final phone?) unawaited(_askPin(phone));
+  }
+
+  Future<void> _askPin(Phone phone) async {
+    try {
+      final ok = await phone.canPinWidget();
+      if (ok && mounted) setState(() => _canPin = true);
+    } catch (e) {
+      debugPrint('Nafas could not ask the home screen: $e');
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -520,6 +540,8 @@ class _PrefsPageState extends State<PrefsPage> {
               ),
             ]),
           ]),
+          if (PhoneScope.maybeOf(context) != null) const RemindersPanel(),
+          if (_canPin) const WidgetPanel(),
           if (context.com.email.isNotEmpty) const AccountPanel(),
           if (context.com.blocked.isNotEmpty) const BlockedPanel(),
           Panel(key: const Key('dataPanel'), children: [
