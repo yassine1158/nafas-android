@@ -11,8 +11,9 @@ const privacyUrl = '${siteUrl}privacy.html';
 /// Where a community account is deleted without the app.
 const deleteUrl = '${siteUrl}delete.html';
 
-/// The email address people write to about their data; until there is one, they write on [issuesUrl].
-const contactEmail = '';
+/// The email address people write to about their data, also the Google Play listing's contact; left empty, they
+/// would write on [issuesUrl].
+const contactEmail = 'yassinechaabane72@gmail.com';
 
 /// The project's questions page.
 const issuesUrl = 'https://github.com/yassine1158/nafas-android/issues';
@@ -21,4 +22,4 @@ const issuesUrl = 'https://github.com/yassine1158/nafas-android/issues';
 const privacyContact = contactEmail == '' ? issuesUrl : contactEmail;
 
 /// When the privacy policy last changed (an ISO date): its "Last updated" line.
-const privacyDate = '2026-12-23';
+const privacyDate = '2026-12-24';

@@ -185,8 +185,8 @@ published by the "Website" workflow:
 - **index.html**: what Nafas is, with links to the rest.
 
 Every text is escaped (`esc()`), and Arabic and Derja read right to left. The addresses and the contact are in
-`lib/app_info.dart`, which the app and the website both read. `contactEmail` is empty, so the policy sends people
-to the GitHub issues page; put a public address there (the Play listing needs one anyway).
+`lib/app_info.dart`, which the app and the website both read. The policy gives `contactEmail` as the way to reach
+us (left empty, it would send people to the GitHub issues page); the Play listing shows the same address.
 
 **Once, on GitHub**: Settings → Pages → Build and deployment → Source "Deploy from a branch", branch `gh-pages`,
 folder "/ (root)" → Save. The site is up a minute later, and again after every push to `main`.
@@ -206,8 +206,8 @@ folder "/ (root)" → Save. The site is up a minute later, and again after every
 
 ### In the Play Console, once
 1. **Account**: https://play.google.com/console, a personal account: 25 US dollars once, and an identity check.
-   Developer name: Yassine Chaabane (ArmaDev). The listing shows a contact email: use a public one, and put it in
-   `lib/app_info.dart` too.
+   Developer name: Yassine Chaabane (ArmaDev). The listing shows a contact email: the one in `lib/app_info.dart`
+   (`contactEmail`), so the app, the website and Play give the same address.
 2. **Create app**: name "Nafas: Quit Smoking", default language English (United States), App, Free.
 3. **Store listing** (Store presence → Main store listing), from the store kit's en-US part: title, short and full
    description, the icon (icon.png at the top of the kit), the feature graphic and the six phone screenshots. Then
