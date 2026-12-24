@@ -13,11 +13,11 @@ import 'currency_names.dart';
 
 class _Marks {
   _Marks.fromJson(Map<dynamic, dynamic> j)
-      : grp = j['grp'] as String,
-        dec = j['dec'] as String,
-        minGroup = j['minGroup'] as int,
-        neg = j['neg'] as String,
-        pct = _around(j['pct']);
+    : grp = j['grp'] as String,
+      dec = j['dec'] as String,
+      minGroup = j['minGroup'] as int,
+      neg = j['neg'] as String,
+      pct = _around(j['pct']);
 
   /// Thousands mark, decimal mark.
   final String grp, dec;
@@ -38,19 +38,19 @@ _Around _around(Object? v) => ((v as List)[0] as String, v[1] as String);
 
 class Formats {
   Formats.fromJson(Map<String, dynamic> j, [CurrencyNames? names])
-      : names = names ?? CurrencyNames.none(),
-        _marks = {for (final e in (j['langs'] as Map).entries) e.key as String: _Marks.fromJson(e.value as Map)},
-        _frac = {for (final e in (j['frac'] as Map).entries) e.key as String: e.value as int},
-        _fmt = {
-          for (final l in (j['fmt'] as Map).entries)
-            l.key as String: {for (final c in (l.value as Map).entries) c.key as String: _around(c.value)}
-        },
-        _unknown = {for (final e in (j['unknown'] as Map).entries) e.key as String: _around(e.value)},
-        _dates = {
-          for (final l in (j['dates'] as Map).entries)
-            l.key as String: {for (final d in (l.value as Map).entries) d.key as String: _DatePattern(d.value as Map)}
-        },
-        _rel = {for (final e in (j['rel'] as Map? ?? const {}).entries) e.key as String: _Rel(e.value as Map)};
+    : names = names ?? CurrencyNames.none(),
+      _marks = {for (final e in (j['langs'] as Map).entries) e.key as String: _Marks.fromJson(e.value as Map)},
+      _frac = {for (final e in (j['frac'] as Map).entries) e.key as String: e.value as int},
+      _fmt = {
+        for (final l in (j['fmt'] as Map).entries)
+          l.key as String: {for (final c in (l.value as Map).entries) c.key as String: _around(c.value)},
+      },
+      _unknown = {for (final e in (j['unknown'] as Map).entries) e.key as String: _around(e.value)},
+      _dates = {
+        for (final l in (j['dates'] as Map).entries)
+          l.key as String: {for (final d in (l.value as Map).entries) d.key as String: _DatePattern(d.value as Map)},
+      },
+      _rel = {for (final e in (j['rel'] as Map? ?? const {}).entries) e.key as String: _Rel(e.value as Map)};
 
   static const asset = 'assets/i18n/formats.json';
 
@@ -130,6 +130,30 @@ class Formats {
     return '\u2066${s.replaceAll(RegExp('[\u200e\u200f]'), '')}\u2069';
   }
 
+  /// The currency codes the money table knows (each language knows the same).
+  Iterable<String> get currencyCodes => _fmt['en']!.keys;
+
+  /// How [money] writes an amount (not negative) in [currency] for [lang], for the home screen widget, which
+  /// writes the money saved by itself between the app's visits: [MoneyPattern.format] gives what [money] gives.
+  MoneyPattern moneyPattern(String currency, String lang) {
+    final l = _marks.containsKey(lang) ? lang : 'en';
+    final marks = _marks[l]!;
+    final (String, String, int, bool) p;
+    if (!RegExp(r'^[A-Za-z]{3}$').hasMatch(currency)) {
+      p = ('', ' $currency', 2, true);
+    } else {
+      final code = currency.toUpperCase();
+      final known = _fmt[l]![code];
+      final u = _unknown[l]!;
+      p = known != null
+          ? (known.$1, known.$2, _frac[code] ?? 2, false)
+          : (u.$1.replaceAll('¤', code), u.$2.replaceAll('¤', code), 2, false);
+    }
+    final rtl = lang == 'aeb' || lang == 'ar';
+    final iso = rtl && !RegExp('[\u0600-\u06FF]').hasMatch(p.$1 + p.$2);
+    return MoneyPattern._(p.$1, p.$2, marks, p.$3, p.$4, iso);
+  }
+
   /// [amount] in [currency] (an ISO 4217 code) for the app language [lang].
   String format(double amount, String currency, String lang) {
     final l = _marks.containsKey(lang) ? lang : 'en';
@@ -150,6 +174,49 @@ class Formats {
     final u = _unknown[l]!;
     return '${u.$1.replaceAll('¤', code)}${_number(amount, 2, marks)}${u.$2.replaceAll('¤', code)}';
   }
+}
+
+/// How an amount of money is written in one currency and language (see [Formats.moneyPattern]).
+class MoneyPattern {
+  MoneyPattern._(this.pre, this.suf, this._marks, this.frac, this.trim, this.iso);
+
+  /// What comes before and after the number.
+  final String pre, suf;
+  final _Marks _marks;
+
+  /// The decimals written.
+  final int frac;
+
+  /// Trailing zeros of the decimals are left out (a currency given as text, not a code).
+  final bool trim;
+
+  /// In right-to-left text the whole is kept in one left-to-right piece (U+2066 … U+2069), without its
+  /// U+200E and U+200F marks.
+  final bool iso;
+
+  /// Thousands mark and decimal mark.
+  String get grp => _marks.grp;
+  String get dec => _marks.dec;
+
+  /// 1: group from 4 digits on; 2: from 5 digits on.
+  int get minGroup => _marks.minGroup;
+
+  /// [amount] (not negative), as [Formats.money] writes it.
+  String format(double amount) {
+    final s = '$pre${_number(amount, frac, _marks, trim: trim)}$suf';
+    return iso ? '\u2066${s.replaceAll(RegExp('[\u200e\u200f]'), '')}\u2069' : s;
+  }
+
+  Map<String, Object?> toJson() => {
+    'pre': pre,
+    'suf': suf,
+    'grp': grp,
+    'dec': dec,
+    'frac': frac,
+    'minGroup': minGroup,
+    'trim': trim,
+    'iso': iso,
+  };
 }
 
 /// [v] with at most [frac] decimals and no trailing zero, a minus first when it is below 0.
@@ -216,10 +283,10 @@ String _plusOne(String d) {
 /// 6 days ago.
 class _Rel {
   _Rel(Map<dynamic, dynamic> j)
-      : now = j['now'] as String,
-        min = [for (final s in j['min'] as List) s as String],
-        hr = [for (final s in j['hr'] as List) s as String],
-        day = [for (final s in j['day'] as List) s as String];
+    : now = j['now'] as String,
+      min = [for (final s in j['min'] as List) s as String],
+      hr = [for (final s in j['hr'] as List) s as String],
+      day = [for (final s in j['day'] as List) s as String];
 
   final String now;
   final List<String> min, hr, day;
@@ -229,11 +296,11 @@ class _Rel {
 /// and text in single quotes, with the month and weekday names and the halves of the day it needs.
 class _DatePattern {
   _DatePattern(Map<dynamic, dynamic> j)
-      : _parts = _dateTokens(j['pattern'] as String),
-        _months = [for (final m in j['months'] as List? ?? const []) m as String],
-        _weekdays = [for (final w in j['weekdays'] as List? ?? const []) w as String],
-        _am = j['am'] as String? ?? '',
-        _pm = j['pm'] as String? ?? '';
+    : _parts = _dateTokens(j['pattern'] as String),
+      _months = [for (final m in j['months'] as List? ?? const []) m as String],
+      _weekdays = [for (final w in j['weekdays'] as List? ?? const []) w as String],
+      _am = j['am'] as String? ?? '',
+      _pm = j['pm'] as String? ?? '';
 
   /// Each part: a field's letters, or null and the text to write.
   final List<(String?, String)> _parts;
