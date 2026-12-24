@@ -78,7 +78,7 @@ void main() {
       expect(c['v'], 1);
       expect(c['start'], quit);
       expect(c['perDay'], 20);
-      expect(c['slipCigs'], 3, reason: 'every slip from the quit time on, as the app counts them; one with no count is one');
+      expect(c['slipCigs'], 3, reason: 'each slip from the quit time on counts, as in the app; one with no count is 1');
       expect(c['perCig'], 9.5 / 20);
       expect(c['words'], [for (var n = 0; n < 12; n++) '${i18n.dayWord(lang, n)} ${i18n.t(lang, 'home.ringLabel')}']);
       expect(c['money'], f.moneyPattern(cur, lang).toJson());

@@ -147,6 +147,16 @@ class NavModel extends ChangeNotifier {
     return true;
   }
 
+  /// Something on the page to bring into view once it shows: 'pledge' (today's promise, from the icon's
+  /// shortcut or a reminder). The page clears it.
+  final reveal = ValueNotifier<String?>(null);
+
+  @override
+  void dispose() {
+    reveal.dispose();
+    super.dispose();
+  }
+
   /// Back to Today, forgetting where pages were (on entering the app).
   void reset() {
     _stack = ['home'];

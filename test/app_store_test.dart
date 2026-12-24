@@ -16,8 +16,7 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   final vectors = [
-    for (final v in jsonDecode(File('test/fixtures/state_vectors.json').readAsStringSync()) as List)
-      v as Map<String, dynamic>,
+    for (final v in jsonDecode(File('test/fixtures/state_vectors.json').readAsStringSync()) as List) v as Map<String, dynamic>
   ];
   String text(String name) => vectors.firstWhere((v) => v['name'] == name)['text'] as String;
 
@@ -98,22 +97,13 @@ void main() {
     final app = AppStore(s, deviceLangs: const [], clock: () => 5000);
     var told = 0;
     app.addListener(() => told++);
-    await app.setProfile(
-      const Profile(quitAt: 1, perDay: 10, perPack: 20, packPrice: 7, currency: 'EUR', updatedAt: 0),
-    );
+    await app.setProfile(const Profile(quitAt: 1, perDay: 10, perPack: 20, packPrice: 7, currency: 'EUR', updatedAt: 0));
     expect(app.profile!.updatedAt, 5000);
     expect(told, 1);
     expect(jsonDecode(s.getItem('nafas.v1')!), {
       'profile': {
-        'quitAt': 1,
-        'perDay': 10,
-        'perPack': 20,
-        'packPrice': 7,
-        'currency': 'EUR',
-        'reasons': [],
-        'updatedAt': 5000,
-        'seen': [],
-        'goal': null,
+        'quitAt': 1, 'perDay': 10, 'perPack': 20, 'packPrice': 7, 'currency': 'EUR',
+        'reasons': [], 'updatedAt': 5000, 'seen': [], 'goal': null,
       },
       'events': [],
     });
@@ -131,7 +121,7 @@ void main() {
     expect([for (final e in app.events) e.id], ['b']);
     expect(told, 3);
     expect(jsonDecode(s.getItem('nafas.v1')!)['events'], [
-      {'id': 'b', 'type': 'pledge', 'at': 2},
+      {'id': 'b', 'type': 'pledge', 'at': 2}
     ]);
     expect(() => app.events.add(const Event(id: 'c', type: 'craving', at: 3)), throwsUnsupportedError);
   });
@@ -179,45 +169,34 @@ void main() {
     var told = 0;
     app.addListener(() => told++);
     await app.setTrigger(craving.id, 'stress');
-    expect(
-      [
-        for (final e in app.events) [e.id, e.type, e.at, e.trigger],
-      ],
-      [
-        [craving.id, 'craving', 7000, 'stress'],
-        [pledge.id, 'pledge', 7000, null],
-      ],
-    );
+    expect([for (final e in app.events) [e.id, e.type, e.at, e.trigger]], [
+      [craving.id, 'craving', 7000, 'stress'],
+      [pledge.id, 'pledge', 7000, null],
+    ]);
     expect(told, 1);
-    expect(jsonDecode(s.getItem('nafas.v1')!)['events'][0], {
-      'id': craving.id,
-      'type': 'craving',
-      'at': 7000,
-      'trigger': 'stress',
-    });
+    expect(jsonDecode(s.getItem('nafas.v1')!)['events'][0],
+        {'id': craving.id, 'type': 'craving', 'at': 7000, 'trigger': 'stress'});
     await app.setTrigger('gone', 'meal');
     expect(told, 1, reason: 'an event removed meanwhile is left alone');
     expect(app.events, hasLength(2));
   });
 
-  test(
-    'restart counts again from now: a restart event, quitAt now, the celebrations to come again (base.js)',
-    () async {
-      final s = await storeWith(text('saved')); // seen: m20, h12, d1
-      const now = 1770000000000;
-      final app = AppStore(s, deviceLangs: const [], clock: () => now);
-      final before = app.events.length;
-      await app.restart();
-      expect(app.events, hasLength(before + 1));
-      expect([app.events.last.type, app.events.last.at], ['restart', now]);
-      expect(app.profile!.quitAt, now);
-      expect(app.profile!.updatedAt, now);
-      expect(app.profile!.seen, isEmpty, reason: 'nothing is reached at the very start');
-      final saved = jsonDecode(s.getItem('nafas.v1')!) as Map;
-      expect(saved['profile']['quitAt'], now);
-      expect((saved['events'] as List).last['type'], 'restart');
-    },
-  );
+  test('restart counts again from now: a restart event, quitAt now, the celebrations to come again (base.js)',
+      () async {
+    final s = await storeWith(text('saved')); // seen: m20, h12, d1
+    const now = 1770000000000;
+    final app = AppStore(s, deviceLangs: const [], clock: () => now);
+    final before = app.events.length;
+    await app.restart();
+    expect(app.events, hasLength(before + 1));
+    expect([app.events.last.type, app.events.last.at], ['restart', now]);
+    expect(app.profile!.quitAt, now);
+    expect(app.profile!.updatedAt, now);
+    expect(app.profile!.seen, isEmpty, reason: 'nothing is reached at the very start');
+    final saved = jsonDecode(s.getItem('nafas.v1')!) as Map;
+    expect(saved['profile']['quitAt'], now);
+    expect((saved['events'] as List).last['type'], 'restart');
+  });
 
   test('reset forgets the profile and events but not the other saved things', () async {
     final s = await storeWith(text('saved'));
@@ -259,7 +238,9 @@ void main() {
       final s = await storeWith(text('saved'));
       final app = AppStore(s, deviceLangs: const []);
       await app.setReminders(const ReminderPrefs(on: true, asked: true));
-      await app.reset();
+      final done = app.reset();
+      expect(s.getItem(AppStore.remindersKey), isNull, reason: 'at once, as the profile');
+      await done;
       expect(s.getItem(AppStore.remindersKey), isNull);
       expect(app.reminders, const ReminderPrefs());
     });

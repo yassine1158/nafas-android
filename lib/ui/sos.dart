@@ -39,11 +39,23 @@ const _white = Color(0xFFFFFFFF);
 /// Three of the twelve tips, in random order (sos.js: the twelve shuffled, the first three).
 List<int> pickTips(math.Random random) => ([for (var i = 1; i <= 12; i++) i]..shuffle(random)).sublist(0, 3);
 
+/// The navigators with the craving screen open.
+final _open = Expando<bool>('craving screen open');
+
 /// Opens the craving screen over everything, with [tips] (three of the twelve at random by default), and
-/// goes on from how it is left.
+/// goes on from how it is left. While it is open, another open (the widget's button tapped twice, a
+/// shortcut) does nothing.
 Future<void> openSos(BuildContext context, {List<int>? tips}) async {
-  final end = await openLayer<_End>(
-      context, SosScreen(key: const Key('sosScreen'), tips: tips ?? pickTips(math.Random())));
+  final nav = Navigator.of(context, rootNavigator: true);
+  if (_open[nav] ?? false) return;
+  _open[nav] = true;
+  final _End? end;
+  try {
+    end = await openLayer<_End>(
+        context, SosScreen(key: const Key('sosScreen'), tips: tips ?? pickTips(math.Random())));
+  } finally {
+    _open[nav] = null;
+  }
   if (!context.mounted || end == null) return;
   final craving = end.craving;
   if (craving == null) return openSlip(context);

@@ -13,11 +13,11 @@ import 'currency_names.dart';
 
 class _Marks {
   _Marks.fromJson(Map<dynamic, dynamic> j)
-    : grp = j['grp'] as String,
-      dec = j['dec'] as String,
-      minGroup = j['minGroup'] as int,
-      neg = j['neg'] as String,
-      pct = _around(j['pct']);
+      : grp = j['grp'] as String,
+        dec = j['dec'] as String,
+        minGroup = j['minGroup'] as int,
+        neg = j['neg'] as String,
+        pct = _around(j['pct']);
 
   /// Thousands mark, decimal mark.
   final String grp, dec;
@@ -38,19 +38,19 @@ _Around _around(Object? v) => ((v as List)[0] as String, v[1] as String);
 
 class Formats {
   Formats.fromJson(Map<String, dynamic> j, [CurrencyNames? names])
-    : names = names ?? CurrencyNames.none(),
-      _marks = {for (final e in (j['langs'] as Map).entries) e.key as String: _Marks.fromJson(e.value as Map)},
-      _frac = {for (final e in (j['frac'] as Map).entries) e.key as String: e.value as int},
-      _fmt = {
-        for (final l in (j['fmt'] as Map).entries)
-          l.key as String: {for (final c in (l.value as Map).entries) c.key as String: _around(c.value)},
-      },
-      _unknown = {for (final e in (j['unknown'] as Map).entries) e.key as String: _around(e.value)},
-      _dates = {
-        for (final l in (j['dates'] as Map).entries)
-          l.key as String: {for (final d in (l.value as Map).entries) d.key as String: _DatePattern(d.value as Map)},
-      },
-      _rel = {for (final e in (j['rel'] as Map? ?? const {}).entries) e.key as String: _Rel(e.value as Map)};
+      : names = names ?? CurrencyNames.none(),
+        _marks = {for (final e in (j['langs'] as Map).entries) e.key as String: _Marks.fromJson(e.value as Map)},
+        _frac = {for (final e in (j['frac'] as Map).entries) e.key as String: e.value as int},
+        _fmt = {
+          for (final l in (j['fmt'] as Map).entries)
+            l.key as String: {for (final c in (l.value as Map).entries) c.key as String: _around(c.value)}
+        },
+        _unknown = {for (final e in (j['unknown'] as Map).entries) e.key as String: _around(e.value)},
+        _dates = {
+          for (final l in (j['dates'] as Map).entries)
+            l.key as String: {for (final d in (l.value as Map).entries) d.key as String: _DatePattern(d.value as Map)}
+        },
+        _rel = {for (final e in (j['rel'] as Map? ?? const {}).entries) e.key as String: _Rel(e.value as Map)};
 
   static const asset = 'assets/i18n/formats.json';
 
@@ -207,16 +207,8 @@ class MoneyPattern {
     return iso ? '\u2066${s.replaceAll(RegExp('[\u200e\u200f]'), '')}\u2069' : s;
   }
 
-  Map<String, Object?> toJson() => {
-    'pre': pre,
-    'suf': suf,
-    'grp': grp,
-    'dec': dec,
-    'frac': frac,
-    'minGroup': minGroup,
-    'trim': trim,
-    'iso': iso,
-  };
+  Map<String, Object?> toJson() =>
+      {'pre': pre, 'suf': suf, 'grp': grp, 'dec': dec, 'frac': frac, 'minGroup': minGroup, 'trim': trim, 'iso': iso};
 }
 
 /// [v] with at most [frac] decimals and no trailing zero, a minus first when it is below 0.
@@ -283,10 +275,10 @@ String _plusOne(String d) {
 /// 6 days ago.
 class _Rel {
   _Rel(Map<dynamic, dynamic> j)
-    : now = j['now'] as String,
-      min = [for (final s in j['min'] as List) s as String],
-      hr = [for (final s in j['hr'] as List) s as String],
-      day = [for (final s in j['day'] as List) s as String];
+      : now = j['now'] as String,
+        min = [for (final s in j['min'] as List) s as String],
+        hr = [for (final s in j['hr'] as List) s as String],
+        day = [for (final s in j['day'] as List) s as String];
 
   final String now;
   final List<String> min, hr, day;
@@ -296,11 +288,11 @@ class _Rel {
 /// and text in single quotes, with the month and weekday names and the halves of the day it needs.
 class _DatePattern {
   _DatePattern(Map<dynamic, dynamic> j)
-    : _parts = _dateTokens(j['pattern'] as String),
-      _months = [for (final m in j['months'] as List? ?? const []) m as String],
-      _weekdays = [for (final w in j['weekdays'] as List? ?? const []) w as String],
-      _am = j['am'] as String? ?? '',
-      _pm = j['pm'] as String? ?? '';
+      : _parts = _dateTokens(j['pattern'] as String),
+        _months = [for (final m in j['months'] as List? ?? const []) m as String],
+        _weekdays = [for (final w in j['weekdays'] as List? ?? const []) w as String],
+        _am = j['am'] as String? ?? '',
+        _pm = j['pm'] as String? ?? '';
 
   /// Each part: a field's letters, or null and the text to write.
   final List<(String?, String)> _parts;

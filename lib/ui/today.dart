@@ -3,6 +3,7 @@
 /// pages, the reasons and "I smoked".
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -573,8 +574,40 @@ class _Motiv extends StatelessWidget {
 
 /// The daily promise (.pledgeRow): hold the button 1.2 s, once a day; then a check. The promises in a
 /// row show beside it.
-class _Pledge extends StatelessWidget {
+class _Pledge extends StatefulWidget {
   const _Pledge();
+
+  @override
+  State<_Pledge> createState() => _PledgeState();
+}
+
+/// The promise comes into view when a shortcut or a reminder asks for it (NavModel.reveal).
+class _PledgeState extends State<_Pledge> {
+  late final ValueNotifier<String?> _reveal = NafasScope.read(context).nav.reveal;
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal.addListener(_check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _reveal.removeListener(_check);
+    super.dispose();
+  }
+
+  void _check() {
+    if (_reveal.value != 'pledge') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _reveal.value != 'pledge') return;
+      _reveal.value = null;
+      final still = MediaQuery.disableAnimationsOf(context);
+      unawaited(Scrollable.ensureVisible(context,
+          alignment: .3, duration: still ? Duration.zero : const Duration(milliseconds: 300), curve: Curves.easeInOut));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

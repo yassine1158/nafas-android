@@ -107,21 +107,10 @@ void main() {
       expect(I18n.dir(c), c == 'aeb' || c == 'ar' ? TextDirection.rtl : TextDirection.ltr, reason: c);
     }
     expect(I18n.dir('xx'), TextDirection.ltr);
-    expect(
-      {for (final c in codes) c: I18n.locale(c)},
-      {
-        'aeb': 'ar-TN',
-        'ar': 'ar-u-nu-latn',
-        'en': 'en-GB',
-        'fr': 'fr-FR',
-        'es': 'es',
-        'de': 'de-DE',
-        'it': 'it-IT',
-        'tr': 'tr-TR',
-        'pt': 'pt-BR',
-        'aeb-latn': 'fr-TN',
-      },
-    );
+    expect({for (final c in codes) c: I18n.locale(c)}, {
+      'aeb': 'ar-TN', 'ar': 'ar-u-nu-latn', 'en': 'en-GB', 'fr': 'fr-FR', 'es': 'es',
+      'de': 'de-DE', 'it': 'it-IT', 'tr': 'tr-TR', 'pt': 'pt-BR', 'aeb-latn': 'fr-TN',
+    });
     expect(I18n.locale('xx'), 'en-GB');
   });
 
@@ -130,11 +119,8 @@ void main() {
     final ts = v['t'] as List, days = v['dayWord'] as List;
     expect(ts.length, greaterThan(100));
     for (final c in ts) {
-      expect(
-        all.t(c['lang'] as String, c['key'] as String, (c['vars'] as Map).cast<String, Object?>()),
-        c['out'],
-        reason: '${c['lang']} ${c['key']}',
-      );
+      expect(all.t(c['lang'] as String, c['key'] as String, (c['vars'] as Map).cast<String, Object?>()), c['out'],
+          reason: '${c['lang']} ${c['key']}');
     }
     for (final c in days) {
       expect(all.dayWord(c['lang'] as String, c['n'] as int), c['out'], reason: '${c['lang']} ${c['n']}');

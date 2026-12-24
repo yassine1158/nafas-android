@@ -14,9 +14,12 @@ import 'core/formats.dart';
 import 'data/app_store.dart';
 import 'data/local_store.dart';
 import 'data/migration.dart';
+import 'data/outside.dart';
+import 'data/phone.dart';
 import 'data/photo_store.dart';
 import 'i18n/i18n.dart';
 import 'ui/celebrate.dart';
+import 'ui/opener.dart';
 import 'ui/router.dart';
 import 'ui/scope.dart';
 import 'ui/shell.dart';
@@ -37,6 +40,7 @@ class NafasApp extends StatefulWidget {
     this.clock,
     this.pageBuilder = buildPage,
     this.community,
+    this.phone,
   });
 
   final LocalStore store;
@@ -55,6 +59,9 @@ class NafasApp extends StatefulWidget {
 
   /// The community, on Firebase; without one it is off (com.offApp).
   final Community? community;
+
+  /// The phone's notifications, home screen widget and icon shortcuts; without one there are none.
+  final Phone? phone;
 
   @override
   State<NafasApp> createState() => _NafasAppState();
@@ -80,6 +87,9 @@ class _NafasAppState extends State<NafasApp> {
 
   /// Made once the old data has moved, from what is saved then.
   AppStore? _app;
+
+  /// Keeps the reminders, the widget and the shortcuts in step, with a phone.
+  OutsideSync? _outside;
 
   /// The app's language, which the system's own words follow.
   String? _lang;
@@ -126,6 +136,7 @@ class _NafasAppState extends State<NafasApp> {
 
   @override
   void dispose() {
+    _outside?.dispose();
     _app?.dispose();
     _nav.dispose();
     _askNick.dispose();
@@ -149,7 +160,11 @@ class _NafasAppState extends State<NafasApp> {
         });
       };
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_com.start());
+      if (!mounted) return;
+      unawaited(_com.start());
+      if (widget.phone case final phone?) {
+        _outside = OutsideSync(store: app, phone: phone, i18n: widget.i18n, formats: widget.formats)..start();
+      }
     });
     return app;
   }
@@ -174,6 +189,12 @@ class _NafasAppState extends State<NafasApp> {
     );
   }
 
+  /// [child] with the phone, for the pages that ask it something.
+  Widget _withPhone(Widget child) => switch (widget.phone) {
+        final phone? => PhoneScope(phone: phone, child: child),
+        null => child,
+      };
+
   @override
   Widget build(BuildContext context) {
     final app = _state();
@@ -196,7 +217,7 @@ class _NafasAppState extends State<NafasApp> {
               nav: _nav,
               community: _com,
               askNick: _askNick,
-              child: ComScope(
+              child: _withPhone(ComScope(
                 community: _com,
                 child: Builder(
                   builder: (context) => Directionality(
@@ -204,7 +225,7 @@ class _NafasAppState extends State<NafasApp> {
                     child: ToastHost(child: _ComWords(child: child!)),
                   ),
                 ),
-              ),
+              )),
             ),
       home: app == null ? _beforeStart() : _Start(pageBuilder: widget.pageBuilder),
     );
@@ -252,7 +273,7 @@ class _Start extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NafasScope.of(context).store.profile != null
-      ? Celebrations(child: Shell(pageBuilder: pageBuilder))
+      ? Celebrations(child: Opener(child: Shell(pageBuilder: pageBuilder)))
       : const Welcome();
 }
 

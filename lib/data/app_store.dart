@@ -136,13 +136,7 @@ class AppStore extends ChangeNotifier {
   /// Writes the state. When it cannot be written the app goes on with it in memory, as the web app did.
   Future<void> save() async {
     try {
-      await _store.setItem(
-        key,
-        jsonEncode({
-          'profile': _profile?.toJson(),
-          'events': [for (final e in _events) e.toJson()],
-        }),
-      );
+      await _store.setItem(key, jsonEncode({'profile': _profile?.toJson(), 'events': [for (final e in _events) e.toJson()]}));
     } on FileSystemException catch (e) {
       debugPrint('Nafas could not save: $e');
     }
@@ -216,11 +210,11 @@ class AppStore extends ChangeNotifier {
   /// The backup the settings copy (me.js export): the profile and the events as the web app wrote them,
   /// which parseImport reads back.
   String backup() => jsonEncode({
-    'app': 'nafas',
-    'version': 1,
-    'profile': _profile?.toJson(),
-    'events': [for (final e in _events) e.toJson()],
-  });
+        'app': 'nafas',
+        'version': 1,
+        'profile': _profile?.toJson(),
+        'events': [for (final e in _events) e.toJson()],
+      });
 
   /// Puts a backup read by parseImport in place of the profile and the events (me.js import): the
   /// profile dated now, in its own language or else the app's.
@@ -242,8 +236,7 @@ class AppStore extends ChangeNotifier {
     _events.clear();
     notifyListeners();
     try {
-      await _store.removeItem(key);
-      await _store.removeItem(remindersKey);
+      await Future.wait([_store.removeItem(key), _store.removeItem(remindersKey)]);
     } on FileSystemException catch (e) {
       debugPrint('Nafas could not save: $e');
     }
