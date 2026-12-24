@@ -89,8 +89,9 @@ app/                               Nafas 1.0, the WebView app (the reference; se
 
 - **What and when** (`lib/core/reminders.dart`): `planReminders` plans the next 7 days: the daily promise at the
   chosen time (not on a day it is made), each health step and the goal when it is due; at most 2 a day, and steps and
-  the goal never between 22:00 and 08:00. Settings are `nafas.reminders` (`{"on", "at", "asked"}`), apart from
-  `nafas.v1`. The app asks once, after the first promise (`lib/ui/reminders.dart`).
+  the goal never between 22:00 and 08:00: those due from 21:00 wait until 08:00, as Android 12 and later may show a
+  notification up to an hour late. Settings are `nafas.reminders` (`{"on", "at", "asked"}`), apart from `nafas.v1`.
+  The app asks once, after the first promise (`lib/ui/reminders.dart`).
 - **Sync** (`lib/data/outside.dart`): at the start, 300 ms after each change and at each return to the app,
   `OutsideSync` gives the phone the notifications, the widget's card and the icon's shortcuts, in the app's language,
   each only when it changed; one that fails is tried again at the next sync. The phone is `lib/data/phone.dart`:

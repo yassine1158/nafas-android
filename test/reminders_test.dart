@@ -103,6 +103,20 @@ void main() {
     );
   });
 
+  test('a step due in the hour before the night waits for the morning: a phone may show it an hour late', () {
+    // A last cigarette at 21:30: each step from 48 hours on falls at 21:30, which Android 12 and later may show
+    // at 22:30. One at 20:59 keeps its time.
+    final late = at(2027, 3, 23, 21, 30), early = at(2027, 3, 23, 20, 59);
+    expect(
+      [for (final x in steps(planReminders(prof(q: late), [], now, on))) (x.key, local(x.at))],
+      [('h48', '3/26 8:00'), ('h72', '3/27 8:00')],
+    );
+    expect(
+      [for (final x in steps(planReminders(prof(q: early), [], now, on))) (x.key, local(x.at))],
+      [('h48', '3/25 20:59'), ('h72', '3/26 20:59')],
+    );
+  });
+
   test('one health step or goal a day', () {
     final q2 = at(2027, 3, 25, 6);
     final r = steps(planReminders(prof(q: q2), [], at(2027, 3, 25, 6, 5), on));

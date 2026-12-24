@@ -11,6 +11,10 @@ const reminderWindow = 7 * kDay;
 /// Health steps and the goal wait out the night, from 22:00 to 08:00 (minutes after local midnight).
 const quietFrom = 22 * 60, quietUntil = 8 * 60;
 
+/// How late a phone may show a notification (minutes): Android 12 and later show it within the hour after its
+/// time, as Nafas asks for no exact alarms (lib/data/android_phone.dart).
+const showLate = 60;
+
 /// What the person chose: reminders on or off, the time of the daily promise, and whether Nafas asked.
 class ReminderPrefs {
   const ReminderPrefs({this.on = false, this.at = 540, this.asked = false});
@@ -93,7 +97,7 @@ class Reminder {
 /// The daily promise comes at the chosen local time from the quit day on, not today once it is made. Only
 /// the next one counts the days (later ones cannot know that nothing happened in between); after a slip or
 /// a restart in the 48 hours before, the words are kind ones. Health steps and the goal's expected day come
-/// out of the night (to 08:00), one a day at most (the next free day at 08:00).
+/// out of the night and the hour before it (to 08:00), one a day at most (the next free day at 08:00).
 List<Reminder> planReminders(Profile? p, List<Event> events, int now, ReminderPrefs prefs) {
   if (p == null || !prefs.on) return const [];
   final end = now + reminderWindow;
@@ -139,11 +143,12 @@ List<Reminder> planReminders(Profile? p, List<Event> events, int now, ReminderPr
   return out;
 }
 
-/// [t], or 08:00 when it falls in the night (the same morning before 08:00, the next one from 22:00).
+/// [t], or 08:00 when it could show in the night: the same morning before 08:00, the next one from 21:00 (an
+/// hour before the night, as the phone may show it [showLate]).
 int _outOfNight(int t) {
   final d = DateTime.fromMillisecondsSinceEpoch(t);
   final min = d.hour * 60 + d.minute;
-  if (min >= quietFrom) return _eightNextDay(t);
+  if (min >= quietFrom - showLate) return _eightNextDay(t);
   if (min < quietUntil) return DateTime(d.year, d.month, d.day, quietUntil ~/ 60).millisecondsSinceEpoch;
   return t;
 }
