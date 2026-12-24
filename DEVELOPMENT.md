@@ -85,6 +85,37 @@ app/                               Nafas 1.0, the WebView app (the reference; se
   that fails says "Your progress is still here", with Try again and Start without it. A phone that never had the
   old app starts with the intro. A community account's sign-in can't move: people sign in once more.
 
+## Reminders, widget and shortcuts
+
+- **What and when** (`lib/core/reminders.dart`): `planReminders` plans the next 7 days: the daily promise at the
+  chosen time (not on a day it is made), each health step and the goal when it is due; at most 2 a day, and steps and
+  the goal never between 22:00 and 08:00. Settings are `nafas.reminders` (`{"on", "at", "asked"}`), apart from
+  `nafas.v1`. The app asks once, after the first promise (`lib/ui/reminders.dart`).
+- **Sync** (`lib/data/outside.dart`): at the start, 300 ms after each change and at each return to the app,
+  `OutsideSync` gives the phone the notifications, the widget's card and the icon's shortcuts, in the app's language,
+  each only when it changed; one that fails is tried again at the next sync. The phone is `lib/data/phone.dart`:
+  `lib/data/android_phone.dart` on Android, `test/support/fake_phone.dart` in the tests.
+- **Notifications**: flutter_local_notifications, on one channel, "Reminders". Android 12 and newer show them within
+  the hour of their time (the app asks for no exact alarm, and `tools/check_apk.sh` refuses one); 8 to 11 at the
+  time, which needs no permission there. Small icon `res/drawable/ic_stat_nafas.xml`, kept from the resource shrinker
+  by `res/raw/keep.xml`.
+- **Widget** (`android/app/src/main/kotlin/com/nafas/app/NafasWidget.kt`, `res/layout/nafas_widget.xml`): the app
+  writes a card (`lib/data/widget_card.dart`) to the SharedPreferences `nafas.widget`, and the widget works out the
+  days and the money from it each hour (`WidgetText.kt`), written exactly as the app writes them.
+  `test/fixtures/widget_vectors.json` holds cards and amounts with what the app shows for them: the Dart test checks
+  it against the app (after a change, `NAFAS_WRITE_VECTORS=1 TZ=Europe/Paris flutter test test/widget_card_test.dart`
+  writes it again) and the Kotlin test against the widget: `cd android && ./gradlew :app:testDebugUnitTest` (after
+  one `flutter build apk`, which writes `android/local.properties`).
+- **Taps from outside**: the widget and the shortcuts send `com.nafas.app.OPEN` with the page (`sos`, `pledge` or
+  `home`) to the app's one activity (`MainActivity.kt`, `Launch.kt`), the notifications theirs through the plugin, and
+  `lib/ui/opener.dart` opens it. Only a new tap opens a page: from Recents, or brought back after Android ended the
+  app, it opens on Today (`Launch.fresh`).
+- **On an emulator**, with a release APK (`--target-platform android-x64`): a reminder set 2 minutes ahead shows
+  (`adb shell dumpsys notification`), with no exact alarm on Android 12 and newer (`dumpsys alarm`), and its tap opens
+  its page; the widget says what Today says, and its button opens SOS with the app open or closed, with one activity
+  (`dumpsys activity activities`); the shortcuts (`dumpsys shortcut`); reopened from Recents or after `am kill`, the
+  app shows Today.
+
 ## Community backend: Firebase
 
 The community (posts, stories, profiles, follows, end-to-end encrypted messages, pictures) runs on **Firebase**
@@ -151,8 +182,9 @@ Flutter 3.50.3, and Java 21 for the Android build. Before you push:
    `global_proxy_pac_url`), then `adb shell settings put global http_proxy :0`.
 6. On a phone: `flutter build apk --release --target-platform android-arm,android-arm64`, then
    `tools/check_apk.sh build/app/outputs/flutter-apk/app-release.apk com.nafas.app Nafas`: the key, the package,
-   the name, native code for ARM only, compressed, and with 16 KB pages. A fourth argument checks the versionCode;
-   it checks an `.aab` too.
+   the name, native code for ARM only, compressed, with 16 KB pages, the reminders' permissions (and no exact alarm)
+   and the widget. A fourth argument checks the versionCode; it checks an `.aab` too.
+   The Kotlin tests (the widget, taps from outside): `cd android && ./gradlew :app:testDebugUnitTest`.
 7. The website: in `tools/site/`, `npm ci && npm test`, then `node build.cjs --out ../../build/site` and open
    `build/site/index.html`. With the store kit: first `TZ=Europe/Paris flutter test test_store` (the pictures, into
    `build/store/`), then add `--store ../../build/store`, and look at the pictures.
@@ -162,8 +194,8 @@ Flutter 3.50.3, and Java 21 for the Android build. Before you push:
 ## Releases and previews
 
 - **Release**: every push to `main` runs "Build APK" (`.github/workflows/build-apk.yml`): the tests, then `Nafas.apk`
-  (for phones) and `Nafas.aab` (for the Play Store), each checked by `tools/check_apk.sh`, published as the latest
-  release `v1.1.<run>`, with the run number as the versionCode. Phones get it from
+  (for phones), the Kotlin tests and `Nafas.aab` (for the Play Store), each checked by `tools/check_apk.sh`,
+  published as the latest release `v1.1.<run>`, with the run number as the versionCode. Phones get it from
   https://github.com/yassine1158/nafas-android/releases/latest. Run by hand on another branch, it builds and checks
   everything and publishes nothing.
 - **Preview**: every push to `flutter` runs "Flutter preview": the tests, then `NafasFlutterPreview.apk`, published as

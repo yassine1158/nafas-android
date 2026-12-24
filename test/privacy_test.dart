@@ -78,6 +78,21 @@ void main() {
     expect(DateTime.tryParse(privacyDate), isNotNull, reason: 'an ISO date');
   });
 
+  test('the phone section tells about the reminders and the widget in every language, before deleting it all', () {
+    // The widget's name as the Settings panel gives it (hw.t).
+    const widget = {
+      'en': 'widget', 'fr': 'widget', 'es': 'widget', 'it': 'widget', 'pt': 'widget', 'tr': 'widget', //
+      'aeb-latn': 'widget', 'de': 'Widget', 'ar': 'أداة الشاشة الرئيسية', 'aeb': 'ويدجت',
+    };
+    expect(widget.keys.toSet(), {for (final l in I18n.langs) l.code});
+    for (final MapEntry(key: lang, value: word) in widget.entries) {
+      final phone = i18n.t(lang, 'priv.phone');
+      expect(phone, contains(word), reason: lang);
+      expect(phone.toLowerCase(), contains(i18n.t(lang, 'rem.t').toLowerCase()), reason: '$lang: the reminders');
+      expect(phone.indexOf(word), lessThan(phone.indexOf(i18n.t(lang, 'pf.reset'))), reason: '$lang: then deleting');
+    }
+  });
+
   testWidgets('privacy page shows every section in each language, placeholders filled', (t) async {
     for (final lang in [for (final l in I18n.langs) l.code]) {
       String tr(String k, [Map<String, Object?>? v]) => i18n.t(lang, k, v);

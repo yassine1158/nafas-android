@@ -53,6 +53,21 @@ void main() {
     }
   });
 
+  test('each full description tells about the daily reminder and the home screen widget', () {
+    // Each listing's words for a reminder and for the widget (as the app's Settings name them).
+    const words = {
+      'en-US': ('reminder', 'widget'), 'ar': ('تذكير', 'أداة للشاشة الرئيسية'), 'fr-FR': ('rappel', 'widget'), //
+      'es-ES': ('recordatorio', 'widget'), 'de-DE': ('Erinnerung', 'Widget'), //
+      'it-IT': ('promemoria', 'widget'), 'tr-TR': ('hatırlatma', 'widget'), 'pt-BR': ('lembrete', 'widget'), //
+    };
+    expect(words.keys.toSet(), listing.keys.toSet());
+    for (final MapEntry(key: l, value: (reminder, widget)) in words.entries) {
+      final text = read(l, 'full_description.txt');
+      expect(text, contains(reminder), reason: l);
+      expect(text, contains(widget), reason: l);
+    }
+  });
+
   test('shots.json has 6 captions and a tagline per locale, each ≤ 48 characters', () {
     final shots = jsonDecode(File('store/shots.json').readAsStringSync()) as Map<String, dynamic>;
     expect(shots.keys.toSet(), listing.keys.toSet());

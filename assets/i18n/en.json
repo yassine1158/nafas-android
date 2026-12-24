@@ -479,7 +479,7 @@
  "priv.mod.t": "Reports, blocking and moderation",
  "priv.not": "No ads, no tracking, no analytics. We don't sell your data, share it or use it for anything other than the app. The app doesn't ask for your location or your contacts, and it uses the camera or your photos only when you take or choose a picture.",
  "priv.not.t": "What we don't do",
- "priv.phone": "Your quit date, how much you smoked and spent, your progress, journal, triggers, symptoms, workouts, game scores, reasons, face photos and settings stay on this phone. They are not sent to us or to anyone else. If Android backup is on, Android keeps a copy of the app's data, without the face photos, in your Google account; you can turn it off in your phone's settings. In Settings, “Delete all my data” deletes everything on this phone.",
+ "priv.phone": "Your quit date, how much you smoked and spent, your progress, journal, triggers, symptoms, workouts, game scores, reasons, face photos and settings stay on this phone. They are not sent to us or to anyone else. If Android backup is on, Android keeps a copy of the app's data, without the face photos, in your Google account; you can turn it off in your phone's settings. Reminders and the home screen widget are also made on this phone; the widget shows your days and money saved to anyone who sees your screen. In Settings, “Delete all my data” deletes everything on this phone.",
  "priv.phone.t": "What stays on your phone",
  "priv.rules.t": "Community rules",
  "priv.safe": "Everything travels encrypted. Private data, such as your messages key, is locked with a key that only your password opens. No system is perfectly safe: choose a strong password that you use nowhere else.",

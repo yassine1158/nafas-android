@@ -53,6 +53,12 @@ jobs:
       - name: Check the APK
         run: tools/check_apk.sh build/app/outputs/flutter-apk/app-release.apk com.nafas.app Nafas "$BUILD"
 
+      # The widget and the taps from outside, on the JVM. After a Flutter build, which writes local.properties;
+      # Android Gradle plugin 9 makes unit tests for the debug build type only.
+      - name: Kotlin tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
       - name: Build the bundle for the Play Store
         run: >-
           flutter build appbundle --release --target-platform android-arm,android-arm64,android-x64

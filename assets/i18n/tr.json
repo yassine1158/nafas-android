@@ -479,7 +479,7 @@
  "priv.mod.t": "Bildirimler, engelleme ve moderasyon",
  "priv.not": "Reklam yok, takip yok, analiz yok. Verilerini satmayız, paylaşmayız ve uygulama dışında hiçbir şey için kullanmayız. Uygulama konumunu ya da kişilerini istemez; kamerayı veya fotoğraflarını yalnızca sen bir resim çektiğinde ya da seçtiğinde kullanır.",
  "priv.not.t": "Yapmadıklarımız",
- "priv.phone": "Bırakma tarihin, ne kadar içip harcadığın, ilerlemen, günlüğün, tetikleyicilerin, belirtilerin, egzersizlerin, oyun rekorların, nedenlerin, yüz fotoğrafların ve ayarların bu telefonda kalır. Ne bize ne de başka birine gönderilir. Android yedeklemesi açıksa Android, uygulamanın verilerinin bir kopyasını yüz fotoğrafları olmadan Google hesabında saklar; bunu telefonun ayarlarından kapatabilirsin. Ayarlar'daki “Tüm verilerimi sil” bu telefondaki her şeyi siler.",
+ "priv.phone": "Bırakma tarihin, ne kadar içip harcadığın, ilerlemen, günlüğün, tetikleyicilerin, belirtilerin, egzersizlerin, oyun rekorların, nedenlerin, yüz fotoğrafların ve ayarların bu telefonda kalır. Ne bize ne de başka birine gönderilir. Android yedeklemesi açıksa Android, uygulamanın verilerinin bir kopyasını yüz fotoğrafları olmadan Google hesabında saklar; bunu telefonun ayarlarından kapatabilirsin. Hatırlatmalar ve ana ekran widget'ı da bu telefonda oluşturulur; widget, günlerini ve biriken parayı ekranını gören herkese gösterir. Ayarlar'daki “Tüm verilerimi sil” bu telefondaki her şeyi siler.",
  "priv.phone.t": "Telefonunda kalanlar",
  "priv.rules.t": "Topluluk kuralları",
  "priv.safe": "Her şey şifreli iletilir. Mesaj anahtarın gibi özel veriler, yalnızca şifrenin açabildiği bir anahtarla kilitlidir. Hiçbir sistem kusursuz güvenli değildir: başka hiçbir yerde kullanmadığın güçlü bir şifre seç.",
