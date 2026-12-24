@@ -46,13 +46,23 @@ class NafasWidget : AppWidgetProvider() {
                     RemoteViews(mapOf(SizeF(110f, 110f) to views(context, shown, tall = false),
                         SizeF(110f, TALL) to views(context, shown, tall = true)))
                 } else {
-                    // Android 11 and older give the smallest and the largest size the widget has: take the smallest.
-                    val height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-                    views(context, shown, tall = height >= TALL)
+                    val options = manager.getAppWidgetOptions(id)
+                    val (landscape, portrait) = tallByOrientation(
+                        options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+                        options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
+                    RemoteViews(views(context, shown, landscape), views(context, shown, portrait))
                 }
                 manager.updateAppWidget(id, views)
             }
         }
+
+        /**
+         * Before Android 12, whether the widget is tall enough for the money line in landscape and in portrait
+         * (RemoteViews(landscape, portrait)): a launcher draws it at its least height in landscape and at its
+         * greatest height in portrait, the heights (dp) the widget's options give.
+         */
+        fun tallByOrientation(minHeight: Int, maxHeight: Int): Pair<Boolean, Boolean> =
+            Pair(minHeight >= TALL, maxHeight >= TALL)
 
         /** What to show now; a card it cannot read counts as none. */
         private fun shown(context: Context): Shown {
