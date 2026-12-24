@@ -30,6 +30,46 @@ void main() {
     }
   });
 
+  test('the reminder and widget words exist in every language with their slots', () {
+    const slots = {
+      'rem.t': <String>[],
+      'rem.switch': <String>[],
+      'rem.note': <String>[],
+      'rem.at': <String>[],
+      'rem.blocked': <String>[],
+      'rem.open': <String>[],
+      'rem.on': <String>[],
+      'rem.denied': <String>[],
+      'rem.ask.t': <String>[],
+      'rem.ask.b': <String>[],
+      'rem.ask.yes': <String>[],
+      'rem.ask.no': <String>[],
+      'rem.ch': <String>[],
+      'rem.p.days': ['{days}'],
+      'rem.p.slip': <String>[],
+      'rem.p.0': <String>[],
+      'rem.p.1': <String>[],
+      'rem.p.2': <String>[],
+      'rem.step': ['{time}'],
+      'rem.goal': ['{name}'],
+      'rem.goal.b': <String>[],
+      'hw.t': <String>[],
+      'hw.note': <String>[],
+      'hw.add': <String>[],
+      'hw.saved': ['{money}'],
+      'hw.starts': ['{date}'],
+      'hw.empty': <String>[],
+    };
+    for (final c in codes) {
+      final f = file(c);
+      for (final MapEntry(:key, value: want) in slots.entries) {
+        final text = f[key];
+        expect(text?.trim(), isNotEmpty, reason: '$c $key');
+        expect({for (final m in RegExp(r'\{\w+\}').allMatches(text!)) m[0]}, want.toSet(), reason: '$c $key');
+      }
+    }
+  });
+
   test('t fills {name} with the values given, as the web app', () {
     expect(all.t('en', 'home.since', {'date': 'x'}), 'Since x');
     expect(all.t('en', 'c.nFollowers', {'x': 1}), '{n} followers', reason: 'a value not given stays as it is');
@@ -67,10 +107,21 @@ void main() {
       expect(I18n.dir(c), c == 'aeb' || c == 'ar' ? TextDirection.rtl : TextDirection.ltr, reason: c);
     }
     expect(I18n.dir('xx'), TextDirection.ltr);
-    expect({for (final c in codes) c: I18n.locale(c)}, {
-      'aeb': 'ar-TN', 'ar': 'ar-u-nu-latn', 'en': 'en-GB', 'fr': 'fr-FR', 'es': 'es',
-      'de': 'de-DE', 'it': 'it-IT', 'tr': 'tr-TR', 'pt': 'pt-BR', 'aeb-latn': 'fr-TN',
-    });
+    expect(
+      {for (final c in codes) c: I18n.locale(c)},
+      {
+        'aeb': 'ar-TN',
+        'ar': 'ar-u-nu-latn',
+        'en': 'en-GB',
+        'fr': 'fr-FR',
+        'es': 'es',
+        'de': 'de-DE',
+        'it': 'it-IT',
+        'tr': 'tr-TR',
+        'pt': 'pt-BR',
+        'aeb-latn': 'fr-TN',
+      },
+    );
     expect(I18n.locale('xx'), 'en-GB');
   });
 
@@ -79,8 +130,11 @@ void main() {
     final ts = v['t'] as List, days = v['dayWord'] as List;
     expect(ts.length, greaterThan(100));
     for (final c in ts) {
-      expect(all.t(c['lang'] as String, c['key'] as String, (c['vars'] as Map).cast<String, Object?>()), c['out'],
-          reason: '${c['lang']} ${c['key']}');
+      expect(
+        all.t(c['lang'] as String, c['key'] as String, (c['vars'] as Map).cast<String, Object?>()),
+        c['out'],
+        reason: '${c['lang']} ${c['key']}',
+      );
     }
     for (final c in days) {
       expect(all.dayWord(c['lang'] as String, c['n'] as int), c['out'], reason: '${c['lang']} ${c['n']}');

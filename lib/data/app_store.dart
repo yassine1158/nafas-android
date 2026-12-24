@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import '../core/model.dart';
+import '../core/reminders.dart';
 import 'local_store.dart';
 
 class AppStore extends ChangeNotifier {
@@ -23,6 +24,9 @@ class AppStore extends ChangeNotifier {
 
   /// The games' best scores, kept apart from the state (move.js BEST).
   static const gamesKey = 'nafas.games';
+
+  /// The reminder settings (lib/core/reminders.dart), apart from the profile so that nafas.v1 stays as it was.
+  static const remindersKey = 'nafas.reminders';
 
   final LocalStore _store;
   final List<String> _deviceLangs;
@@ -75,6 +79,26 @@ class AppStore extends ChangeNotifier {
     }
   }
 
+  /// Whether to remind, and when: as saved, each field that cannot be read at its default.
+  ReminderPrefs get reminders {
+    try {
+      return ReminderPrefs.fromJson(jsonDecode(_store.getItem(remindersKey) ?? 'null'));
+    } on FormatException {
+      return const ReminderPrefs();
+    }
+  }
+
+  /// Saves the reminder settings and tells listeners (the reminders on the phone follow).
+  Future<void> setReminders(ReminderPrefs r) async {
+    final write = _store.setItem(remindersKey, jsonEncode(r.toJson()));
+    notifyListeners();
+    try {
+      await write;
+    } on FileSystemException catch (e) {
+      debugPrint('Nafas could not save: $e');
+    }
+  }
+
   /// The language chosen in the settings (or on the intro), else the phone's.
   String get lang => _profile?.lang ?? _pickedLang ?? detectLang(_deviceLangs);
 
@@ -112,7 +136,13 @@ class AppStore extends ChangeNotifier {
   /// Writes the state. When it cannot be written the app goes on with it in memory, as the web app did.
   Future<void> save() async {
     try {
-      await _store.setItem(key, jsonEncode({'profile': _profile?.toJson(), 'events': [for (final e in _events) e.toJson()]}));
+      await _store.setItem(
+        key,
+        jsonEncode({
+          'profile': _profile?.toJson(),
+          'events': [for (final e in _events) e.toJson()],
+        }),
+      );
     } on FileSystemException catch (e) {
       debugPrint('Nafas could not save: $e');
     }
@@ -186,11 +216,11 @@ class AppStore extends ChangeNotifier {
   /// The backup the settings copy (me.js export): the profile and the events as the web app wrote them,
   /// which parseImport reads back.
   String backup() => jsonEncode({
-        'app': 'nafas',
-        'version': 1,
-        'profile': _profile?.toJson(),
-        'events': [for (final e in _events) e.toJson()],
-      });
+    'app': 'nafas',
+    'version': 1,
+    'profile': _profile?.toJson(),
+    'events': [for (final e in _events) e.toJson()],
+  });
 
   /// Puts a backup read by parseImport in place of the profile and the events (me.js import): the
   /// profile dated now, in its own language or else the app's.
@@ -204,7 +234,8 @@ class AppStore extends ChangeNotifier {
     return save();
   }
 
-  /// Forgets the profile and the events. Other saved things (games, community) stay, as in the web app.
+  /// Forgets the profile, the events and the reminder settings. Other saved things (games, community) stay,
+  /// as in the web app.
   Future<void> reset() async {
     _pickedLang = lang; // the intro that follows stays in the app's language
     _profile = null;
@@ -212,6 +243,7 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.removeItem(key);
+      await _store.removeItem(remindersKey);
     } on FileSystemException catch (e) {
       debugPrint('Nafas could not save: $e');
     }
