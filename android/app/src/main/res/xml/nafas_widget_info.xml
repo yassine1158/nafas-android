@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget (NafasWidget.kt): 2 x 2 cells to begin with, any size from 110 dp on, drawn again each
+     hour so that the days and the money move on while the app is closed. Android 11 and older skip what came with
+     12 (the cells to begin with, the preview drawn from a layout) and show the preview image. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_desc"
+    android:initialLayout="@layout/nafas_widget"
+    android:minHeight="110dp"
+    android:minWidth="110dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/nafas_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="3600000"
+    android:widgetCategory="home_screen"
+    tools:ignore="UnusedAttribute" />

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Deine rauchfreien Tage, das gesparte Geld und Hilfe bei Verlangen, mit einem Tipp.</string>
+    <string name="widget_open">Öffne Nafas, um zu beginnen.</string>
+    <string name="widget_preview_label">Tage rauchfrei</string>
+    <string name="widget_preview_sos">Ich will rauchen</string>
+</resources>

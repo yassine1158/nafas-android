@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget, on the app's colour band (nafas_band): the words under the days in the ring's mint, the
+     SOS button in the app's coral. -->
+<resources>
+    <color name="widget_label">#9FE4FF</color>
+    <color name="widget_sos">#E8433A</color>
+    <color name="widget_on_sos">#FFFFFF</color>
+</resources>

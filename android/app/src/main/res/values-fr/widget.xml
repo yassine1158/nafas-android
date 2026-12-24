@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Vos jours sans fumer, l\'argent économisé et de l\'aide contre une envie, en un geste.</string>
+    <string name="widget_open">Ouvrez Nafas pour commencer.</string>
+    <string name="widget_preview_label">jours sans fumer</string>
+    <string name="widget_preview_sos">J\'ai envie de fumer</string>
+</resources>

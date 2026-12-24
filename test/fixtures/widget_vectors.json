@@ -15300,5 +15300,2107 @@
    "starts": null,
    "empty": "7ell Nafas bech tebda."
   }
+ ],
+ "money": [
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "€0.00"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "€0.00"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "€0.01"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "€1.00"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "€1.01"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "€12.50"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "€1,000.00"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "€1,234.50"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "€98,765.43"
+  },
+  {
+   "pattern": {
+    "pre": "€",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "€1,234,567.89"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "0,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "1,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "1,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "12,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "1 000,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "1 234,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "98 765,43 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": " ",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "1 234 567,89 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "0,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "1,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "1,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "12,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "1000,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "1234,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "98.765,43 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "1.234.567,89 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "0,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "1,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "1,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "12,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "1.000,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "1.234,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "98.765,43 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "1.234.567,89 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "0,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "0,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "1,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "1,01 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "12,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "1000,00 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "1234,50 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "98.765,43 €"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " €",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 2,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "1.234.567,89 €"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "R$ 0,00"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "R$ 0,00"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "R$ 0,01"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "R$ 1,00"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "R$ 1,01"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "R$ 12,50"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "R$ 1.000,00"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "R$ 1.234,50"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "R$ 98.765,43"
+  },
+  {
+   "pattern": {
+    "pre": "R$ ",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "R$ 1.234.567,89"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "₺0,00"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "₺0,00"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "₺0,01"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "₺1,00"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "₺1,01"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "₺12,50"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "₺1.000,00"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "₺1.234,50"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "₺98.765,43"
+  },
+  {
+   "pattern": {
+    "pre": "₺",
+    "suf": "",
+    "grp": ".",
+    "dec": ",",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "₺1.234.567,89"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "‏0.000 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "‏0.004 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "‏0.005 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "‏1.000 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "‏1.005 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "‏12.500 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "‏999.995 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "‏1,234.500 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "‏98,765.432 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ",",
+    "dec": ".",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "‏1,234,567.891 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "‏0,000 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "‏0,004 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "‏0,005 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "‏1,000 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "‏1,005 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "‏12,500 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "‏999,995 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "‏1.234,500 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "‏98.765,432 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ت.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "‏1.234.567,891 د.ت.‏"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "0,000 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "0,004 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "0,005 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "1,000 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "1,005 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "12,500 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "999,995 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "1 234,500 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "98 765,432 DT"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " DT",
+    "grp": " ",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "1 234 567,891 DT"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "¥0"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "¥0"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "¥0"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "¥1"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "¥1"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "¥13"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "¥1,000"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "¥1,235"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "¥98,765"
+  },
+  {
+   "pattern": {
+    "pre": "¥",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 0,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "¥1,234,568"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "0 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "0 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "0.01 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "1 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "1.01 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "12.5 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "1,000 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "1,234.5 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "98,765.43 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "",
+    "suf": " dinars",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": true,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "1,234,567.89 dinars"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 0.0,
+   "text": "⁦0.00 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 0.004,
+   "text": "⁦0.00 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 0.005,
+   "text": "⁦0.01 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 1.0,
+   "text": "⁦1.00 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 1.005,
+   "text": "⁦1.01 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 12.5,
+   "text": "⁦12.50 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 999.995,
+   "text": "⁦1,000.00 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 1234.5,
+   "text": "⁦1,234.50 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 98765.432,
+   "text": "⁦98,765.43 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " US$",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": true
+   },
+   "amount": 1234567.891,
+   "text": "⁦1,234,567.89 US$⁩"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "‏0,000 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "‏0,004 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "‏0,005 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "‏1,000 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "‏1,005 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "‏12,500 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "‏999,995 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "‏1.234,500 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "‏98.765,432 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "‏",
+    "suf": " د.ب.‏",
+    "grp": ".",
+    "dec": ",",
+    "frac": 3,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "‏1.234.567,891 د.ب.‏"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.0,
+   "text": "XYZ 0.00"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.004,
+   "text": "XYZ 0.00"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 0.005,
+   "text": "XYZ 0.01"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.0,
+   "text": "XYZ 1.00"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1.005,
+   "text": "XYZ 1.01"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 12.5,
+   "text": "XYZ 12.50"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 999.995,
+   "text": "XYZ 1,000.00"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234.5,
+   "text": "XYZ 1,234.50"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 98765.432,
+   "text": "XYZ 98,765.43"
+  },
+  {
+   "pattern": {
+    "pre": "XYZ ",
+    "suf": "",
+    "grp": ",",
+    "dec": ".",
+    "frac": 2,
+    "minGroup": 1,
+    "trim": false,
+    "iso": false
+   },
+   "amount": 1234567.891,
+   "text": "XYZ 1,234,567.89"
+  }
  ]
 }

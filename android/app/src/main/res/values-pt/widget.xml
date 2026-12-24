@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Seus dias sem fumar, o dinheiro economizado e ajuda contra a vontade, num toque.</string>
+    <string name="widget_open">Abra o Nafas para começar.</string>
+    <string name="widget_preview_label">dias sem fumar</string>
+    <string name="widget_preview_sos">Quero fumar</string>
+</resources>

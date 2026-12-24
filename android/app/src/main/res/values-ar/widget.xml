@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">أيامك دون تدخين والمال الموفَّر والمساعدة عند الرغبة، بلمسة واحدة.</string>
+    <string name="widget_open">افتح نَفَس لتبدأ.</string>
+    <string name="widget_preview_label">يومًا دون تدخين</string>
+    <string name="widget_preview_sos">أريد أن أدخّن</string>
+</resources>

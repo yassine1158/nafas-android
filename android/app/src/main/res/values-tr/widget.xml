@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Sigarasız günlerin, biriken para ve sigara isteğine karşı yardım, tek dokunuşla.</string>
+    <string name="widget_open">Başlamak için Nafas\'ı aç.</string>
+    <string name="widget_preview_label">gün sigarasız</string>
+    <string name="widget_preview_sos">Sigara içmek istiyorum</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">I tuoi giorni senza fumo, i soldi risparmiati e un aiuto contro la voglia, con un tocco.</string>
+    <string name="widget_open">Apri Nafas per iniziare.</string>
+    <string name="widget_preview_label">giorni senza fumo</string>
+    <string name="widget_preview_sos">Voglio fumare</string>
+</resources>

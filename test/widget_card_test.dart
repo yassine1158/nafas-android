@@ -17,6 +17,10 @@ Map<String, String> file(String lang) =>
 
 const vectorsPath = 'test/fixtures/widget_vectors.json';
 
+/// Amounts where writing money goes wrong first: half-way cases (1.005 is a little under it as a double), a carry
+/// into a new digit (999.995), groups.
+const amounts = [0.0, .004, .005, 1.0, 1.005, 12.5, 999.995, 1234.5, 98765.432, 1234567.891];
+
 void main() {
   final i18n = I18n({for (final l in I18n.langs) l.code: file(l.code)});
   final f = Formats.fromJson(jsonDecode(File('assets/i18n/formats.json').readAsStringSync()) as Map<String, dynamic>);
@@ -39,7 +43,6 @@ void main() {
   ];
 
   test('the money pattern writes money exactly as the app', () {
-    const amounts = [0.0, .004, .005, 1.0, 1.005, 12.5, 999.995, 1234.5, 98765.432, 1234567.891];
     var n = 0;
     for (final cur in [...f.currencyCodes, 'XYZ', 'dinars', 'دينار']) {
       for (final lang in [...langs, 'xx']) {
@@ -161,7 +164,13 @@ void main() {
       final card = widgetCard(profile: null, events: const [], now: quit, i18n: i18n, formats: f, lang: lang);
       add(card, quit, {'number': null, 'label': null, 'money': null, 'starts': null, 'empty': card['empty']});
     }
-    final text = '${const JsonEncoder.withIndent(' ').convert({'cards': cases})}\n';
+    // Money alone, where no card lands: the widget writes these as the app does too.
+    final money = [
+      for (final (lang, cur) in combos)
+        for (final a in amounts)
+          {'pattern': f.moneyPattern(cur, lang).toJson(), 'amount': a, 'text': f.money(a, cur, lang)},
+    ];
+    final text = '${const JsonEncoder.withIndent(' ').convert({'cards': cases, 'money': money})}\n';
     if (Platform.environment['NAFAS_WRITE_VECTORS'] == '1') File(vectorsPath).writeAsStringSync(text);
     expect(
       File(vectorsPath).readAsStringSync(),
@@ -169,5 +178,6 @@ void main() {
       reason: 'run NAFAS_WRITE_VECTORS=1 TZ=Europe/Paris flutter test test/widget_card_test.dart',
     );
     expect(cases.length, greaterThan(300));
+    expect(money.length, 150);
   });
 }

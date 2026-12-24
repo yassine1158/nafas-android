@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The SOS button in dark mode, as the app's own: a lighter coral with dark words. -->
+<resources>
+    <color name="widget_sos">#FF7262</color>
+    <color name="widget_on_sos">#200604</color>
+</resources>

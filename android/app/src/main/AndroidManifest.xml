@@ -33,6 +33,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The home screen widget: private, the phone's widget service alone talks to it. -->
+        <receiver
+            android:exported="false"
+            android:name=".NafasWidget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nafas_widget_info" />
+        </receiver>
         <!-- The reminders (flutter_local_notifications): the first shows each at its time, the second sets them
              again after a restart of the phone or an update of the app. -->
         <receiver

@@ -1,7 +1,9 @@
 package com.nafas.app
 
 import android.content.Intent
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,5 +24,18 @@ class LaunchTest {
     @Test
     fun broughtBackAfterTheSystemEndedTheAppIsNot() {
         assertFalse(Launch.fresh(Intent.FLAG_ACTIVITY_NEW_TASK, restored = true))
+    }
+
+    @Test
+    fun aWidgetOrShortcutAsksForAPage() {
+        for (page in listOf("sos", "pledge", "home")) assertEquals(page, Launch.asked("com.nafas.app.OPEN", page))
+    }
+
+    @Test
+    fun nothingElseOpensAPage() {
+        assertNull(Launch.asked(Intent.ACTION_MAIN, "sos"))
+        assertNull(Launch.asked(null, "sos"))
+        assertNull(Launch.asked("com.nafas.app.OPEN", "settings"))
+        assertNull(Launch.asked("com.nafas.app.OPEN", null))
     }
 }

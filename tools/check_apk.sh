@@ -5,8 +5,8 @@
 # download). A bundle: native code for arm64-v8a, armeabi-v7a and x86_64 (the store gives each phone its own part).
 # Both: every 64-bit library loads on phones with 16 KB memory pages (Google Play asks it of every app with native
 # code): each of its LOAD segments is aligned to at least 16 KB. Reminders: it may post notifications and set them
-# again after a restart, and asks for no exact alarm and no full-screen notice (Google Play restricts those). Prints
-# a summary.
+# again after a restart, and asks for no exact alarm and no full-screen notice (Google Play restricts those). The
+# home screen widget: its receiver is there, private, with the widget's description. Prints a summary.
 # Usage: tools/check_apk.sh <apk|aab> <package> <app name> [versionCode]
 set -euo pipefail
 apk=$1 package=$2 label=$3 code=${4:-}
@@ -26,17 +26,19 @@ if [[ $apk == *.aab ]]; then
   # Its base module's manifest and resources, at the top of a zip, are an APK in protobuf form that aapt2 reads.
   unzip -q -j -d "$tmp" "$apk" base/manifest/AndroidManifest.xml base/resources.pb
   (cd "$tmp" && zip -q base.apk AndroidManifest.xml resources.pb)
-  badging=$("$tools/aapt2" dump badging "$tmp/base.apk")
+  base=$tmp/base.apk
 else
   kind=APK want='arm64-v8a armeabi-v7a ' lib=lib
   # apksigner says "Signer #1 certificate ..." (build-tools 36 and older) or "V2 Signer: certificate ..." (37 and
   # newer). A source stamp is not a signer.
   signers=$("$tools/apksigner" verify --print-certs "$apk" |
     sed -n '/Stamp/!s/^.*Signer.* certificate SHA-256 digest: //p' | sort -u)
-  badging=$("$tools/aapt2" dump badging "$apk")
+  base=$apk
   stored=$({ unzip -v "$apk" 'lib/*' 2>/dev/null || true; } | awk '$2 == "Stored" {print $NF}')
   [[ -z $stored ]] || bad "native libraries stored uncompressed: $(echo $stored)"
 fi
+badging=$("$tools/aapt2" dump badging "$base")
+manifest=$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$base")
 
 # The native libraries, as <lib>/<abi>/<name>.so.
 libs=$({ unzip -Z1 "$apk" "$lib/*" 2>/dev/null || true; } | grep '\.so$' || true)
@@ -70,6 +72,18 @@ done
 for p in SCHEDULE_EXACT_ALARM USE_EXACT_ALARM USE_FULL_SCREEN_INTENT; do
   ! grep -qx "android.permission.$p" <<<"$perms" || bad "asks for $p"
 done
+# The widget's receiver: the lines from its element to the next element as deep or less (aapt2 indents children).
+widget=$(awk '/ E: / { at = index($0, "E: "); if (open && at <= depth) open = 0 }
+  / E: receiver / { open = 1; depth = index($0, "E: "); n++ }
+  open { block[n] = block[n] $0 "\n" }
+  END { for (i = 1; i <= n; i++) if (block[i] ~ /"com\.nafas\.app\.NafasWidget"/) printf "%s", block[i] }' <<<"$manifest")
+if [[ -z $widget ]]; then
+  bad "no home screen widget (receiver com.nafas.app.NafasWidget)"
+else
+  grep -q '"android.appwidget.provider"' <<<"$widget" || bad "the widget has no description (android.appwidget.provider)"
+  grep -q '"android.appwidget.action.APPWIDGET_UPDATE"' <<<"$widget" || bad "the widget is never updated"
+  grep -q ':exported([^)]*)=false' <<<"$widget" || bad "the widget's receiver is open to other apps"
+fi
 
 echo "$apk: $(du -m "$apk" | cut -f1) MB $kind, $got_package \"$got_label\"" \
   "versionCode ${version%% *} (${version#* }), $(echo ${abis:-no native code})$( ((pages)) && [[ -n $libs ]] && echo ', 16 KB pages')," \

@@ -93,6 +93,13 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // The JVM tests of the Kotlin code (android/app/src/test, ./gradlew :app:testDebugUnitTest).
     testImplementation("junit:junit:4.13.2")
+    // The real org.json: android.jar's copy only throws on the JVM.
+    testImplementation("org.json:json:20261213")
+}
+
+// WidgetTextTest reads the vectors that test/widget_card_test.dart writes: a new file runs it again.
+tasks.withType<Test>().configureEach {
+    inputs.file("../../test/fixtures/widget_vectors.json")
 }
 
 flutter {

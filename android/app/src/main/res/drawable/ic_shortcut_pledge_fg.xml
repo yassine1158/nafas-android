@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon shortcut "Today's promise": a tick in a ring, in the app's blue, as large as the SOS shortcut's mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="2" android:scaleY="2" android:translateX="30" android:translateY="30">
+        <path android:pathData="M12,12 m-8.8,0 a8.8,8.8 0 1,0 17.6,0 a8.8,8.8 0 1,0 -17.6,0"
+            android:strokeColor="#FF1846D1" android:strokeWidth="2.4" android:fillColor="#00000000" />
+        <path android:pathData="M8,12.2 L10.8,15 L16.2,9.4"
+            android:strokeColor="#FF1846D1" android:strokeWidth="2.4" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:fillColor="#00000000" />
+    </group>
+</vector>
