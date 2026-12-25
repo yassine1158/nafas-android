@@ -3,13 +3,16 @@
 # the privacy policy and the page that deletes a community account (the two links the Play Console asks for),
 # and the store kit (store.html), the Play listing's texts and pictures in each store language. The pictures are
 # drawn by `flutter test test_store` from the app's own pages. gh-pages holds one commit, the latest website,
-# replaced on every run.
+# replaced when it changes. It also runs each day, so the home page links Google Play within a day of Nafas's
+# listing going up (until then it says "soon on Google Play").
 # Run by hand on another branch, it builds and checks everything and publishes nothing.
 name: Website
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -44,12 +47,32 @@ jobs:
           TZ: Europe/Paris
         run: flutter test test_store
 
+      - name: Is Nafas on Google Play yet?
+        id: play
+        # Its listing (playUrl in lib/app_info.dart) answers 200 once Nafas is out, 404 before: then the home page
+        # links it. Any other answer (none, too many requests, an error) keeps what the website shows now, so a
+        # bad day at Google Play never takes the link away.
+        run: |
+          url=$(sed -n "s/^const playUrl = '\(.*\)';$/\1/p" lib/app_info.dart)
+          code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$url&hl=en" || true)
+          echo "Google Play answers $code for $url"
+          on=no
+          if [ "$code" = 200 ]; then
+            on=yes
+          elif [ "$code" != 404 ] && git fetch --quiet --depth=1 origin gh-pages &&
+            git show FETCH_HEAD:index.html > "$RUNNER_TEMP/live.html" &&
+            grep -q '<a class="get" href="https://play.google.com/' "$RUNNER_TEMP/live.html"; then
+            on=yes
+            echo "No clear answer: the website links Google Play already, and goes on doing so."
+          fi
+          if [ "$on" = yes ]; then echo 'flag=--on-play' >> "$GITHUB_OUTPUT"; fi
+
       - name: Build the website
         working-directory: tools/site
         run: |
           npm ci
           npm test
-          node build.cjs --out ../../build/site --store ../../build/store
+          node build.cjs --out ../../build/site --store ../../build/store ${{ steps.play.outputs.flag }}
 
       - name: Publish it on gh-pages
         if: github.ref == 'refs/heads/main'
@@ -64,8 +87,13 @@ jobs:
           touch .nojekyll
           git add -A
           tree=$(git write-tree)
+          # What gh-pages holds already (nothing before the first run): the same website is not published again,
+          # and a new one sends only what changed.
+          git fetch --quiet --depth=1 origin gh-pages || true
+          if [ "$(git rev-parse -q --verify 'FETCH_HEAD^{tree}' || true)" = "$tree" ]; then
+            echo "The website has not changed."
+            exit 0
+          fi
           commit=$(git -c user.name="Yassine Chaabane" -c user.email="yassine1158@users.noreply.github.com" \
             commit-tree "$tree" -m "The website, from ${GITHUB_SHA::7}")
-          # What gh-pages holds already (nothing before the first run), so the push sends only what changed.
-          git fetch --quiet --depth=1 origin gh-pages || true
           git push --force origin "$commit:refs/heads/gh-pages"

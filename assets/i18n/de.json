@@ -303,7 +303,7 @@
  "intro.calc.t": "Jede Zigarette kostet etwa 20 Minuten Leben. Jede, die du nicht rauchst, gibt sie dir zurück.",
  "intro.calc.title": "Was kostet dich das Rauchen?",
  "intro.next": "Weiter",
- "intro.s0.sub": "Ein kostenloser Begleiter, der dir hilft, mit dem Rauchen aufzuhören, Tag für Tag.",
+ "intro.s0.sub": "Ein Begleiter, der dir hilft, mit dem Rauchen aufzuhören, Tag für Tag.",
  "intro.s0.t": "Wieder frei atmen.",
  "intro.s1.n": "20 Min.",
  "intro.s1.t": "Nach deiner letzten Zigarette beginnen Puls und Blutdruck zu sinken.",
@@ -312,7 +312,7 @@
  "intro.s3.n": "3 Min.",
  "intro.s3.t": "Ein Rauchverlangen vergeht in wenigen Minuten. Nafas atmet jedes Mal mit dir.",
  "intro.s4.n": "Tag 1",
- "intro.s4.t": "Heute holst du dir deinen Atem zurück. Kostenlos, privat, ohne Konto.",
+ "intro.s4.t": "Heute holst du dir deinen Atem zurück. Privat, ohne Werbung, ohne Konto.",
  "intro.skip": "Überspringen",
  "intro.start": "Ich bin bereit",
  "me.account": "Mein Konto",
@@ -656,6 +656,7 @@
  "web.contact": "Kontakt",
  "web.del": "Melde dich mit der E-Mail und dem Passwort deines Community-Kontos an, um es zu löschen. In der App findest du das in den Einstellungen: „Mein Konto löschen“.",
  "web.delT": "Dein Nafas-Konto löschen",
- "web.get": "Für Android herunterladen",
- "web.gone": "Kein Nafas-Konto hat diese E-Mail und dieses Passwort."
+ "web.get": "Jetzt bei Google Play",
+ "web.gone": "Kein Nafas-Konto hat diese E-Mail und dieses Passwort.",
+ "web.soon": "Bald bei Google Play"
 }

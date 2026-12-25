@@ -1,6 +1,6 @@
-# Builds Nafas on every push to main, after its tests, and publishes it as the latest release: Nafas.apk, to
-# download and install straight from the phone (same package com.nafas.app and same key as every Nafas before,
-# so it updates the app and keeps its data), and Nafas.aab, the same app for the Play Store.
+# Builds Nafas on every push to main, after its tests, and publishes Nafas.aab, the app for the Play Store, as the
+# latest release. Nafas is sold on Google Play, so the APK is built and checked but not published: no free copy
+# goes out. (Releases up to 1.1.13 carried Nafas.apk, to install straight from the phone.)
 # The run number is the app's versionCode (version 1.1.<run>), above the 1 of the first versions (1.0.x, the
 # WebView app in app/, which stays as the reference and is not built any more). Keep this file's name: a new
 # workflow would count from 1 again, and phones refuse an update with a lower versionCode.
@@ -67,12 +67,10 @@ jobs:
       - name: Check the bundle
         run: tools/check_apk.sh build/app/outputs/bundle/release/app-release.aab com.nafas.app Nafas "$BUILD"
 
-      - name: Name them Nafas.apk and Nafas.aab
-        run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Nafas.apk
-          cp build/app/outputs/bundle/release/app-release.aab Nafas.aab
+      - name: Name the bundle Nafas.aab
+        run: cp build/app/outputs/bundle/release/app-release.aab Nafas.aab
 
-      - name: Publish them as the latest release
+      - name: Publish it as the latest release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
@@ -80,11 +78,7 @@ jobs:
           name: Nafas ${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           body: >-
-            Download Nafas.apk on your Android phone and open it to install. It updates Nafas and keeps your
-            progress, photos and settings. Coming from Nafas 1.0: the community asks you to sign in once more
-            with your email and password, and your posts and messages are all there. Nafas.aab is the same app
-            for the Play Store.
-          files: |
-            Nafas.apk
-            Nafas.aab
+            Nafas.aab is Nafas for the Play Store: in the Play Console, open a track (internal, closed or
+            production), Create release, and upload it. Nafas is sold on Google Play.
+          files: Nafas.aab
           make_latest: true

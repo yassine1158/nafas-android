@@ -4,13 +4,14 @@
 // project of lib/community/firebase_config.dart), so the site and the app always say the same thing.
 // With --store <dir> (the pictures test_store draws), also store.html: the Play listing's texts and pictures on
 // one page to copy from, kept out of search engines.
-// Usage: node tools/site/build.cjs --out <dir> [--store <dir>]   (after npm ci in tools/site)
+// The home page sends people to Google Play (playUrl in lib/app_info.dart), where Nafas is sold: with --on-play,
+// once its listing is up, a link to it; without, "soon on Google Play". No APK: Nafas is not given away.
+// Usage: node tools/site/build.cjs --out <dir> [--store <dir>] [--on-play]   (after npm ci in tools/site)
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const HERE = __dirname;
-const APK = 'https://github.com/yassine1158/nafas-android/releases/latest/download/Nafas.apk';
 const OWNER = 'Yassine Chaabane (ArmaDev)';
 /** The locale each app language writes dates in (the app's own, from the web app's i18n.js). */
 const LOCALE = {
@@ -69,7 +70,9 @@ function readSite(root) {
   for (const m of read('lib/app_info.dart').matchAll(/^const (\w+) = '([^']*)';/gm)) {
     info[m[1]] = m[2].replace(/\$\{(\w+)\}/g, (_, k) => need(`${k} in lib/app_info.dart`, info[k]));
   }
-  for (const k of ['siteUrl', 'privacyUrl', 'deleteUrl', 'issuesUrl', 'privacyDate']) need(`${k} in lib/app_info.dart`, info[k]);
+  for (const k of ['siteUrl', 'privacyUrl', 'deleteUrl', 'playUrl', 'issuesUrl', 'privacyDate']) {
+    need(`${k} in lib/app_info.dart`, info[k]);
+  }
   need('contactEmail in lib/app_info.dart', 'contactEmail' in info);
   // privacyContact: the email when there is one, else the issues page.
   info.contact = info.contactEmail ? `mailto:${info.contactEmail}` : info.issuesUrl;
@@ -145,7 +148,10 @@ const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">' +
   '<path d="M54,32 A22,22 0 1,1 32.5,58.6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' +
   '<circle cx="54" cy="44" r="10" fill="#9FE4FF" fill-opacity=".9"/></svg>\n';
 
-function home(site) {
+function home(site, { onPlay = false } = {}) {
+  // Google Play, where Nafas is sold: its listing once it is up, else "soon on Google Play".
+  const get = (t) => (onPlay ? `<a class="get" href="${esc(site.info.playUrl)}">${esc(t('web.get'))}</a>`
+    : `<p class="get soon">${esc(t('web.soon'))}</p>`);
   return page(site, 'index.html', {
     title: (t) => `Nafas – ${t('intro.s0.t')}`,
     description: (t) => t('intro.s0.sub'),
@@ -153,7 +159,7 @@ function home(site) {
 <div class="pitch">
 <h1>${esc(t('intro.s0.t'))}</h1>
 <p class="sub">${esc(t('intro.s0.sub'))}</p>
-<a class="get" href="${esc(APK)}">${esc(t('web.get'))}</a>
+${get(t)}
 <p class="note">${esc(t('ob.privacy'))}</p>
 </div>
 ${RING}
@@ -276,14 +282,15 @@ ${sections.join('\n')}
 `;
 }
 
-/** Writes the website into [out]: from the app in [root], with [i18n] in place of its texts if given. */
-function build({ root = path.join(HERE, '..', '..'), out, store, i18n } = {}) {
+/** Writes the website into [out]: from the app in [root], with [i18n] in place of its texts if given, and the
+ * home page linking Google Play if [onPlay]. */
+function build({ root = path.join(HERE, '..', '..'), out, store, i18n, onPlay = false } = {}) {
   if (!out) throw new Error('build: no out directory');
   const site = readSite(root);
   if (i18n) site.strings = i18n;
   fs.mkdirSync(out, { recursive: true });
   const write = (f, s) => fs.writeFileSync(path.join(out, f), s);
-  write('index.html', home(site));
+  write('index.html', home(site, { onPlay }));
   write('privacy.html', privacy(site));
   write('delete.html', remove(site));
   write('icon.svg', ICON);
@@ -312,10 +319,12 @@ if (require.main === module) {
   };
   const out = arg('--out');
   if (!out) {
-    console.error('usage: node tools/site/build.cjs --out <dir> [--store <dir>]');
+    console.error('usage: node tools/site/build.cjs --out <dir> [--store <dir>] [--on-play]');
     process.exit(2);
   }
   const store = arg('--store');
-  build({ out: path.resolve(out), store: store && path.resolve(store) });
-  console.log(`site written to ${path.resolve(out)}${store ? ' (with the store kit)' : ''}`);
+  const onPlay = args.includes('--on-play');
+  build({ out: path.resolve(out), store: store && path.resolve(store), onPlay });
+  console.log(`site written to ${path.resolve(out)}${store ? ' (with the store kit)' : ''}` +
+    (onPlay ? ', linking Google Play' : ', Google Play soon'));
 }

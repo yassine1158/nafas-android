@@ -303,7 +303,7 @@
  "intro.calc.t": "Kol sigara te5ou taw9rib 20 d9i9a men 3omrek. W kol wa7da ma tkayyafhech traja3homlek.",
  "intro.calc.title": "9addech te5ou menek e sigara?",
  "intro.next": "Kammel",
- "intro.s0.sub": "Sa7bek elli y3awnek tbattel e do5an, nhar b nhar, w bla flous.",
+ "intro.s0.sub": "Sa7bek elli y3awnek tbattel e do5an, nhar b nhar.",
  "intro.s0.t": "Erja3 tnaffes.",
  "intro.s1.n": "20 d9i9a",
  "intro.s1.t": "Ba3d e5er sigara, 9albek yebda ydo99 bechwaya w e dhaghet yahbet.",
@@ -312,7 +312,7 @@
  "intro.s3.n": "3 d9aye9",
  "intro.s3.t": "El wa7ch yet3adda fi chwaya d9aye9. Nafas yetnaffes m3ak fi kol marra.",
  "intro.s4.n": "Nhar 1",
- "intro.s4.t": "Lyoum yarja3lek nafsek. Bla flous, bla compte, w elli tektbou yo93ed 3andek.",
+ "intro.s4.t": "Lyoum yarja3lek nafsek. Bla pub, bla compte, w elli tektbou yo93ed 3andek.",
  "intro.skip": "Fout",
  "intro.start": "Yalla bina",
  "me.account": "7sebi",
@@ -656,6 +656,7 @@
  "web.contact": "Kallemna",
  "web.del": "Connecti bel email wel mot de passe mta3 el compte mte3ek fel Lamma bech tfas5ou. Fel application, tal9aha fel Réglages: «Fasa5 el compte mte3i».",
  "web.delT": "Fasa5 el compte mte3ek fi Nafas",
- "web.get": "Nazzel l'application 3al Android",
- "web.gone": "Ma famma 7atta compte fi Nafas bel email wel mot de passe hedhom."
+ "web.get": "Nazzel l'application men Google Play",
+ "web.gone": "Ma famma 7atta compte fi Nafas bel email wel mot de passe hedhom.",
+ "web.soon": "9rib 3al Google Play"
 }

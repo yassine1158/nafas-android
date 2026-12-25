@@ -134,7 +134,7 @@ void main() {
     testWidgets('opens when nothing is saved, on its first slide', (t) async {
       await start(t);
       expect(find.text(en('intro.s0.t')), findsOneWidget);
-      expect(find.text(en('intro.s0.sub')), findsOneWidget);
+      expect(shows(en('intro.s0.sub')), findsOneWidget);
       expect(find.text(en('intro.skip')), findsOneWidget);
       expect(find.text(en('intro.next')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('introLang')), matching: find.text('English')), findsOneWidget);

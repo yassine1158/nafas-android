@@ -11,6 +11,9 @@ const privacyUrl = '${siteUrl}privacy.html';
 /// Where a community account is deleted without the app.
 const deleteUrl = '${siteUrl}delete.html';
 
+/// Nafas on Google Play, where it is sold (the website links it once the listing is up).
+const playUrl = 'https://play.google.com/store/apps/details?id=com.nafas.app';
+
 /// The email address people write to about their data, also the Google Play listing's contact; left empty, they
 /// would write on [issuesUrl].
 const contactEmail = 'yassinechaabane72@gmail.com';

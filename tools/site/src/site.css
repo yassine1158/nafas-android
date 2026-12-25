@@ -84,6 +84,8 @@ article[dir='rtl'] .hero h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); line-height
   background: var(--mint); color: #0B1533; font: 600 1.0625rem/1.2 var(--body); text-decoration: none;
 }
 .get:hover { background: #C2EEFF; }
+/* Before Nafas is on Google Play: the same pill, quiet, and nothing to press. */
+.get.soon, .get.soon:hover { margin: 0; background: rgb(255 255 255 / 0.14); color: #FFFFFF; }
 .get svg { width: 20px; height: 20px; flex: none; }
 .note { margin: 18px 0 0; font-size: 0.9375rem; color: rgb(255 255 255 / 0.8); }
 .ring { width: 100%; max-width: 300px; justify-self: center; color: #FFFFFF; overflow: visible; }

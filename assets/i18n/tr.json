@@ -303,7 +303,7 @@
  "intro.calc.t": "Her sigara yaklaşık 20 dakikalık ömür götürür. İçmediğin her biri onları sana geri verir.",
  "intro.calc.title": "Sigara sana neye mal oluyor?",
  "intro.next": "İleri",
- "intro.s0.sub": "Sigarayı bırakmana yardım eden ücretsiz bir yol arkadaşı, her gün bir adım.",
+ "intro.s0.sub": "Sigarayı bırakmana yardım eden bir yol arkadaşı, her gün bir adım.",
  "intro.s0.t": "Yeniden nefes al.",
  "intro.s1.n": "20 dk",
  "intro.s1.t": "Son sigarandan sonra kalp atışın ve tansiyonun düşmeye başlar.",
@@ -312,7 +312,7 @@
  "intro.s3.n": "3 dk",
  "intro.s3.t": "Sigara isteği birkaç dakikada geçer. Nafas her seferinde seninle nefes alır.",
  "intro.s4.n": "1. gün",
- "intro.s4.t": "Bugün nefesini geri alıyorsun. Ücretsiz, gizli, hesap gerekmez.",
+ "intro.s4.t": "Bugün nefesini geri alıyorsun. Gizli, reklamsız, hesap gerekmez.",
  "intro.skip": "Geç",
  "intro.start": "Hazırım",
  "me.account": "Hesabım",
@@ -656,6 +656,7 @@
  "web.contact": "İletişim",
  "web.del": "Silmek için topluluk hesabının e-posta adresi ve şifresiyle giriş yap. Uygulamada Ayarlar'da: “Hesabımı sil”.",
  "web.delT": "Nafas hesabını sil",
- "web.get": "Android için indir",
- "web.gone": "Bu e-posta ve şifreyle bir Nafas hesabı yok."
+ "web.get": "Google Play'den indir",
+ "web.gone": "Bu e-posta ve şifreyle bir Nafas hesabı yok.",
+ "web.soon": "Yakında Google Play'de"
 }

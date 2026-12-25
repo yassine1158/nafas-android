@@ -1,9 +1,11 @@
 // The Google Play listing (fastlane/metadata/android/<locale>/) and the words on the store pictures
-// (store/shots.json): in the eight listing languages, within Play's limits, with the app's own disclaimer.
+// (store/shots.json): in the eight listing languages, within Play's limits, with the app's own disclaimer, and
+// never calling Nafas free, as it is sold on Google Play.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nafas/i18n/i18n.dart';
 
 /// The listing's languages and the app language each is written from.
 const listing = {
@@ -21,6 +23,10 @@ const claims = {
   'nuevo', 'beste', 'kostenlos', 'neu', 'migliore', 'gratuito', 'nuovo', 'ücretsiz', 'yeni', 'melhor', 'grátis', 'novo',
   'أفضل', 'مجاني', 'جديد', //
 };
+
+/// Words that say Nafas costs nothing, in the app's ten languages. "Smoke-free" says something else.
+final costsNothing = RegExp(r'(?<!smoke-)\bfree\b|gratuit|gratis|grátis|kostenlos|ücretsiz|bedava|مجان|بلاش|bla flous',
+    caseSensitive: false, unicode: true);
 
 bool emoji(int r) => (r >= 0x1F000 && r <= 0x1FAFF) || (r >= 0x2600 && r <= 0x27BF) || (r >= 0x2B00 && r <= 0x2BFF) ||
     r == 0xFE0F;
@@ -65,6 +71,26 @@ void main() {
       final text = read(l, 'full_description.txt');
       expect(text, contains(reminder), reason: l);
       expect(text, contains(widget), reason: l);
+    }
+  });
+
+  test('Nafas is sold on Google Play: no listing, store picture, welcome page or website text calls it free', () {
+    for (final l in listing.keys) {
+      for (final file in ['title.txt', 'short_description.txt', 'full_description.txt']) {
+        expect(costsNothing.allMatches(read(l, file)).map((m) => m[0]), isEmpty, reason: '$l $file');
+      }
+    }
+    expect(costsNothing.allMatches(File('store/shots.json').readAsStringSync()).map((m) => m[0]), isEmpty);
+    // The welcome's pages and the onboarding (intro.*, ob.*), which the website shows too, and the website's own
+    // words (web.*). The community's "free account" (acc.sub) is about the account, not the app.
+    expect(I18n.langs, hasLength(10));
+    for (final lang in [for (final l in I18n.langs) l.code]) {
+      final texts = jsonDecode(File('assets/i18n/$lang.json').readAsStringSync()) as Map<String, dynamic>;
+      final shown = texts.entries.where((e) => ['intro.', 'ob.', 'web.'].any(e.key.startsWith));
+      expect(shown, isNotEmpty, reason: lang);
+      for (final MapEntry(:key, :value) in shown) {
+        expect(costsNothing.allMatches('$value').map((m) => m[0]), isEmpty, reason: '$lang $key: $value');
+      }
     }
   });
 

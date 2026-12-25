@@ -42,9 +42,9 @@ fastlane/metadata/android/         the Play listing's texts per store language: 
 store/shots.json                   the store pictures' captions and the feature graphic's tagline, per language
 signing/nafas.keystore             the app's key
 app/                               Nafas 1.0, the WebView app (the reference; see the end of this guide)
-.github/workflows/build-apk.yml        every push to main: tests, Nafas.apk and Nafas.aab, release v1.1.<run>
-.github/workflows/flutter-preview.yml  every push to flutter: tests, a preview APK, pre-release
-.github/workflows/site.yml             every push to main: the store pictures and the website, on gh-pages
+.github/workflows/build-apk.yml        every push to main: tests, then Nafas.aab as release v1.1.<run> (no APK)
+.github/workflows/flutter-preview.yml  every push to flutter: tests and a checked preview build, published nowhere
+.github/workflows/site.yml             every push to main, and daily: the store pictures and the website, on gh-pages
 ```
 
 ## Rules
@@ -194,16 +194,18 @@ Flutter 3.50.3, and Java 21 for the Android build. Before you push:
 
 ## Releases and previews
 
-- **Release**: every push to `main` runs "Build APK" (`.github/workflows/build-apk.yml`): the tests, then `Nafas.apk`
-  (for phones), the Kotlin tests and `Nafas.aab` (for the Play Store), each checked by `tools/check_apk.sh`,
-  published as the latest release `v1.1.<run>`, with the run number as the versionCode. Phones get it from
-  https://github.com/yassine1158/nafas-android/releases/latest. Run by hand on another branch, it builds and checks
-  everything and publishes nothing.
-- **Preview**: every push to `flutter` runs "Flutter preview": the tests, then `NafasFlutterPreview.apk`, published as
-  the pre-release `flutter-preview-<run>`. It installs next to Nafas (`com.nafas.app.preview`, "Nafas Flutter") and
-  never touches Nafas's data. `[skip ci]` in a commit message skips it.
-- **Website**: every push to `main` also runs "Website" (`.github/workflows/site.yml`): it draws the store pictures,
-  tests and builds the website with the store kit, and replaces the `gh-pages` branch with one commit of it.
+- **Release**: every push to `main` runs "Build APK" (`.github/workflows/build-apk.yml`): the tests, then the APK,
+  the Kotlin tests and `Nafas.aab`, each checked by `tools/check_apk.sh`. Only `Nafas.aab`, for the Play Store, is
+  published, as the latest release `v1.1.<run>`, with the run number as the versionCode: Nafas is sold on Google
+  Play, so no APK goes out. The releases up to v1.1.13 carried one: to take those copies down, delete the releases
+  on GitHub (Releases → the release → Delete; the tags and the code stay). Run by hand on another branch, it builds
+  and checks everything and publishes nothing.
+- **Preview**: every push to `flutter` runs "Flutter preview": the tests, then a preview APK (`com.nafas.app.preview`,
+  "Nafas Flutter", which would install next to Nafas), checked and published nowhere. To try a build on a phone, use
+  the Play Console's internal testing (see Google Play). `[skip ci]` in a commit message skips it.
+- **Website**: every push to `main`, and each day, runs "Website" (`.github/workflows/site.yml`): it draws the store
+  pictures, tests and builds the website with the store kit, and replaces the `gh-pages` branch with one commit of
+  it when it changed.
 
 ## The website
 
@@ -215,18 +217,26 @@ published by the "Website" workflow:
   it runs the app's steps (Firebase JS SDK, bundled by esbuild into firebase.js). Google Play asks for this too.
 - **store.html**: the store kit: each store language's listing texts and pictures, to copy and download into the
   Play Console, from a phone too. Kept out of search engines.
-- **index.html**: what Nafas is, with links to the rest.
+- **index.html**: what Nafas is, with links to the rest, and the way to Google Play: "Soon on Google Play" until
+  Nafas's listing is up, then a link to it (`playUrl` in `lib/app_info.dart`). The workflow asks Google Play each
+  day (the listing answers 200 once Nafas is out), so the link appears within a day; `node build.cjs --on-play`
+  builds it by hand. No APK is offered.
 
 Every text is escaped (`esc()`), and Arabic and Derja read right to left. The addresses and the contact are in
 `lib/app_info.dart`, which the app and the website both read. The policy gives `contactEmail` as the way to reach
 us (left empty, it would send people to the GitHub issues page); the Play listing shows the same address.
 
 **Once, on GitHub**: Settings → Pages → Build and deployment → Source "Deploy from a branch", branch `gh-pages`,
-folder "/ (root)" → Save. The site is up a minute later, and again after every push to `main`.
+folder "/ (root)" → Save. The site is up a minute later, and again whenever a push to `main` or the daily run
+changes it. GitHub pauses the daily run after 60 days without a push: Actions → Website → Run workflow runs it by
+hand.
 
 ## Google Play
 
 ### What's ready
+- Nafas is sold, for 0.99 US dollars, so nothing gives it away: releases carry only `Nafas.aab`, the website sends
+  people to Google Play, and no listing, store picture, welcome page or website text calls it free
+  (`test/store_listing_test.dart`). Inside, it has no ads and nothing to buy.
 - `Nafas.aab` in every release: target API 36, signed with `signing/nafas.keystore`. The release check
   (`tools/check_apk.sh`) refuses one with another key or package, or native code without 16 KB pages.
 - In the app: the privacy policy (Me → Privacy policy), the community rules accepted before joining, reports of
@@ -241,12 +251,21 @@ folder "/ (root)" → Save. The site is up a minute later, and again after every
 1. **Account**: https://play.google.com/console, a personal account: 25 US dollars once, and an identity check.
    Developer name: Yassine Chaabane (ArmaDev). The listing shows a contact email: the one in `lib/app_info.dart`
    (`contactEmail`), so the app, the website and Play give the same address.
-2. **Create app**: name "Nafas: Quit Smoking", default language English (United States), App, Free.
-3. **Store listing** (Store presence → Main store listing), from the store kit's en-US part: title, short and full
+2. **Payments profile**, to be paid: Setup → Payments profile → create one (it opens Google's payments center):
+   your legal name and address in Tunisia, a bank account that takes US dollars (Play pays Tunisia in dollars),
+   and the tax information Google asks for. It links to this Play Console once and for good. Google keeps 15% of
+   each sale and pays once a month, from the 15th, for the month before, by bank transfer once you are owed at
+   least 100 US dollars (until then it carries over): at 0.99 a copy, some 120 to 150 sales, as Google first takes
+   out the tax of the buyer's country where there is one.
+3. **Create app**: name "Nafas: Quit Smoking", default language English (United States), App, **Paid**. Choose Paid
+   now: a free app can never become paid later (a paid one can become free).
+4. **Store listing** (Store presence → Main store listing), from the store kit's en-US part: title, short and full
    description, the icon (icon.png at the top of the kit), the feature graphic and the six phone screenshots. Then
    Translations → add your own: ar, fr-FR, es-ES, de-DE, it-IT, tr-TR, pt-BR, each with its texts, feature graphic
    and screenshots. Store settings: category Health & Fitness, website https://yassine1158.github.io/nafas-android/.
-4. **App content** (under Policy):
+5. **Price**: Monetize with Play → Products → App pricing → Set price: 0.99 US dollars. Play turns it into each
+   country's currency and adds tax where it must; any country's price can be changed there.
+6. **App content** (under Policy):
    - Privacy policy: https://yassine1158.github.io/nafas-android/privacy.html
    - App access: some functionality is restricted: the community needs an account, which anyone can make in the
      app (Community → Join). Give Google a test account: make one in the app with an address you own.
@@ -254,12 +273,12 @@ folder "/ (root)" → Save. The site is up a minute later, and again after every
    - Content rating: the app's main purpose is health, not social networking, so take the category for other
      apps. No violence, sexual content, crude language or gambling from the app; tobacco is mentioned only to help
      quit; users talk to each other and share posts and pictures (moderated, with reports and blocking); no
-     location shared; nothing to buy.
+     location shared; nothing to buy inside the app (the price is paid on Play, before the download).
    - Target audience: 18 and over only.
    - News app: no. Government app: no. Financial features: none.
    - Health apps: tick what fits Nafas: help to quit smoking (addiction support), breathing exercises
      (relaxation, stress) and workouts (fitness). It is not a medical device, and it doesn't diagnose or treat.
-5. **Data safety**:
+7. **Data safety**:
    - Collects or shares user data: yes. Encrypted in transit: yes. A way to ask for deletion: yes; delete account
      URL https://yassine1158.github.io/nafas-android/delete.html.
    - Collected, not shared, optional (only from people who join the community), for App functionality and
@@ -272,9 +291,9 @@ folder "/ (root)" → Save. The site is up a minute later, and again after every
        who a message is for and when are not encrypted, so declare them.
      - App activity: App interactions (cheers, follows, last active, reports); Other user-generated content
        (posts, replies, stories).
-   - Nafas itself collects nothing else: no location, contacts, phone number, financial info, files, calendar,
-     audio, browsing, crash logs or analytics. What stays on the phone (progress, journal, face photos, settings)
-     is not collected.
+   - Nafas itself collects nothing else: no location, contacts, phone number, financial info (Google Play takes
+     the payment, and Nafas never sees it), files, calendar, audio, browsing, crash logs or analytics. What stays
+     on the phone (progress, journal, face photos, settings) is not collected.
    - Firebase's own SDKs collect a little themselves (Authentication: IP addresses, against abuse): read
      https://firebase.google.com/docs/android/play-data-disclosure and add what it lists for Authentication, Cloud
      Firestore and Cloud Storage.
@@ -283,13 +302,18 @@ folder "/ (root)" → Save. The site is up a minute later, and again after every
 At the first release, Play asks who keeps the key that signs the app for phones. Let Google create and keep it
 (the default choice): `signing/nafas.keystore`, which signs the `Nafas.aab` from Releases, then is only the
 upload key. That key is public in this repository, so an app signed with it could be updated by anyone who copies
-it; Google's key stays private. The cost: the Play app and the APK from Releases have different signatures, so a
-phone can't switch from one to the other without uninstalling, which erases its progress on that phone (the
-community account stays: sign in again). The other choice, uploading `signing/nafas.keystore` as the signing key,
-keeps both compatible but signs Play's app with a public key. Not recommended.
+it; Google's key stays private. The cost: a phone that installed Nafas from GitHub (the APKs of the releases up to
+v1.1.13) has the other signature, so it takes the Play app only after uninstalling, which erases its progress on
+that phone (the community account stays: sign in again). The other choice, uploading `signing/nafas.keystore` as
+the signing key, spares those phones but signs Play's app with a public key. Not recommended.
 
 ### Testers, then production
-A new personal account must run a closed test first: at least 12 testers opted in for 14 days in a row.
+A new personal account must run a closed test first: at least 12 testers opted in for 14 days in a row. Nafas is
+paid, and closed testers buy it like anyone (0.99 each). To spare them, give each a promo code (Monetize with Play
+→ Promo codes, up to 500 a quarter), redeemed in the Play Store app (profile picture → Payments & subscriptions →
+Redeem gift code); Google doesn't promise that codes redeem before the app is in production, and if one doesn't,
+the tester buys it. Internal testing (Testing → Internal testing, up to 100 testers by email) installs free and
+suits your own phones, but doesn't count for production.
 1. Testing → Closed testing → Create track → Create release: upload `Nafas.aab` from the latest release
    (https://github.com/yassine1158/nafas-android/releases/latest), add a release note, then review and roll out.
 2. Testers: a list of their Google account addresses (or a Google group), at least 12. Send them the opt-in link

@@ -303,7 +303,7 @@
  "intro.calc.t": "Cada cigarrillo se lleva unos 20 minutos de vida. Cada uno que no fumas te los devuelve.",
  "intro.calc.title": "¿Cuánto te cuesta fumar?",
  "intro.next": "Siguiente",
- "intro.s0.sub": "Un compañero gratuito que te ayuda a dejar de fumar, día a día.",
+ "intro.s0.sub": "Un compañero que te ayuda a dejar de fumar, día a día.",
  "intro.s0.t": "Vuelve a respirar.",
  "intro.s1.n": "20 min",
  "intro.s1.t": "Tras tu último cigarrillo, tu ritmo cardíaco y tu presión arterial empiezan a bajar.",
@@ -312,7 +312,7 @@
  "intro.s3.n": "3 min",
  "intro.s3.t": "Las ganas pasan en pocos minutos. Nafas respira contigo cada vez.",
  "intro.s4.n": "Día 1",
- "intro.s4.t": "Hoy recuperas tu aliento. Gratis, privado y sin cuenta.",
+ "intro.s4.t": "Hoy recuperas tu aliento. Privado, sin anuncios y sin cuenta.",
  "intro.skip": "Saltar",
  "intro.start": "¡Vamos allá!",
  "me.account": "Mi cuenta",
@@ -656,6 +656,7 @@
  "web.contact": "Contacto",
  "web.del": "Inicia sesión con el correo electrónico y la contraseña de tu cuenta de la comunidad para eliminarla. En la app, está en Ajustes: «Eliminar mi cuenta».",
  "web.delT": "Eliminar tu cuenta de Nafas",
- "web.get": "Descargar para Android",
- "web.gone": "Ninguna cuenta de Nafas tiene este correo y esta contraseña."
+ "web.get": "Disponible en Google Play",
+ "web.gone": "Ninguna cuenta de Nafas tiene este correo y esta contraseña.",
+ "web.soon": "Pronto en Google Play"
 }

@@ -1,13 +1,13 @@
 // The website's builder: every page in the ten languages, every string escaped, the right direction for
-// right-to-left languages, the privacy policy's sections as in the app, the delete page's strings, and the store
-// kit only when asked. Run: cd tools/site && npm test
+// right-to-left languages, the privacy policy's sections as in the app, the delete page's strings, the way to
+// Google Play (never a free APK), and the store kit only when asked. Run: cd tools/site && npm test
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, readSite } = require('../build.cjs');
+const { build, readSite, esc } = require('../build.cjs');
 const { pick } = require('../src/lang.js');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
@@ -77,6 +77,24 @@ test('escapes every string and sets the direction', () => {
   assert.ok(del.includes('&lt;script&gt;alert(1)&lt;/script&gt;') && !del.includes('<script>alert'), 'escaped');
   const ar = articles(privacy).find((a) => a.lang === 'ar');
   assert.equal(ar.dir, 'rtl');
+});
+
+test('the home page sends people to Google Play, never to a free APK: "soon" until the listing is up', () => {
+  assert.equal(site.info.playUrl, 'https://play.google.com/store/apps/details?id=com.nafas.app');
+  for (const onPlay of [false, true]) {
+    const out = tmp();
+    build({ root: ROOT, out, onPlay });
+    const html = read(out, 'index.html');
+    assert.ok(!/\.apk\b|releases\//i.test(html), 'no APK to download');
+    for (const a of articles(html)) {
+      const s = site.strings[a.lang];
+      assert.ok(s['web.get'] && s['web.soon'], `${a.lang}: the words`);
+      const get = `<a class="get" href="${esc(site.info.playUrl)}">${esc(s['web.get'])}</a>`;
+      const soon = `<p class="get soon">${esc(s['web.soon'])}</p>`;
+      assert.equal(a.html.includes(get), onPlay, `${a.lang}: the link to Google Play once Nafas is there`);
+      assert.equal(a.html.includes(soon), !onPlay, `${a.lang}: "soon on Google Play" before`);
+    }
+  }
 });
 
 test("delete page carries every language's strings", () => {

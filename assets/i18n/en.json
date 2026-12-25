@@ -303,7 +303,7 @@
  "intro.calc.t": "Each cigarette takes about 20 minutes of life. Every one you don't smoke wins them back.",
  "intro.calc.title": "What does smoking cost you?",
  "intro.next": "Next",
- "intro.s0.sub": "A free companion that helps you quit smoking, one day at a time.",
+ "intro.s0.sub": "A companion that helps you quit smoking, one day at a time.",
  "intro.s0.t": "Breathe again.",
  "intro.s1.n": "20 min",
  "intro.s1.t": "After your last cigarette, your heart rate and blood pressure start to drop.",
@@ -312,7 +312,7 @@
  "intro.s3.n": "3 min",
  "intro.s3.t": "A craving passes in a few minutes. Nafas breathes with you through every one.",
  "intro.s4.n": "Day 1",
- "intro.s4.t": "Today you take your breath back. Free, private, no account.",
+ "intro.s4.t": "Today you take your breath back. Private, no ads, no account.",
  "intro.skip": "Skip",
  "intro.start": "I'm ready",
  "me.account": "My account",
@@ -656,6 +656,7 @@
  "web.contact": "Contact",
  "web.del": "Sign in with the email and password of your community account to delete it. In the app, it's in Settings: “Delete my account”.",
  "web.delT": "Delete your Nafas account",
- "web.get": "Download for Android",
- "web.gone": "No Nafas account has this email and password."
+ "web.get": "Get it on Google Play",
+ "web.gone": "No Nafas account has this email and password.",
+ "web.soon": "Soon on Google Play"
 }
