@@ -227,28 +227,62 @@ List<List<CalDay>> calendar(Profile p, List<Event> events, int now, {int weeks =
   final t = DateTime.fromMillisecondsSinceEpoch(now);
   final today = DateTime(t.year, t.month, t.day);
   final monday = DateTime(today.year, today.month, today.day - (today.weekday - 1));
+  final day = _dayOf(p, events, today);
+  final out = <List<CalDay>>[];
+  for (var w = weeks - 1; w >= 0; w--) {
+    out.add([for (var d = 0; d < 7; d++) day(DateTime(monday.year, monday.month, monday.day - w * 7 + d))]);
+  }
+  return out;
+}
+
+/// The [days] days ending today, oldest first, as the calendar shows them (before | clean | slip).
+List<CalDay> lastDays(Profile p, List<Event> events, int now, {int days = 7}) {
+  final t = DateTime.fromMillisecondsSinceEpoch(now);
+  final today = DateTime(t.year, t.month, t.day);
+  final day = _dayOf(p, events, today);
+  return [for (var i = days - 1; i >= 0; i--) day(DateTime(today.year, today.month, today.day - i))];
+}
+
+/// A calendar day from its local midnight: future after [today], before the quit day, slip on a day with a
+/// slip from the quit time on, else clean.
+CalDay Function(DateTime date) _dayOf(Profile p, List<Event> events, DateTime today) {
   final q = DateTime.fromMillisecondsSinceEpoch(p.quitAt);
   final quitDay = DateTime(q.year, q.month, q.day).millisecondsSinceEpoch;
   final slipDays = {for (final e in events) if (e.type == 'slip' && e.at >= p.quitAt) dayKey(e.at)};
   final todayKey = dayKey(today.millisecondsSinceEpoch);
-  final out = <List<CalDay>>[];
-  for (var w = weeks - 1; w >= 0; w--) {
-    final week = <CalDay>[];
-    for (var d = 0; d < 7; d++) {
-      final date = DateTime(monday.year, monday.month, monday.day - w * 7 + d);
-      final key = dayKey(date.millisecondsSinceEpoch);
-      final state = date.isAfter(today)
-          ? 'future'
-          : date.millisecondsSinceEpoch < quitDay
-              ? 'before'
-              : slipDays.contains(key)
-                  ? 'slip'
-                  : 'clean';
-      week.add(CalDay(key: key, date: date, state: state, today: key == todayKey));
-    }
-    out.add(week);
+  return (date) {
+    final key = dayKey(date.millisecondsSinceEpoch);
+    final state = date.isAfter(today)
+        ? 'future'
+        : date.millisecondsSinceEpoch < quitDay
+            ? 'before'
+            : slipDays.contains(key)
+                ? 'slip'
+                : 'clean';
+    return CalDay(key: key, date: date, state: state, today: key == todayKey);
+  };
+}
+
+/// The words under the days since the quit time, as a key: "smoke-free" until a slip from then on, then
+/// "on your way".
+String daysLabelKey(Stats s) => s.slips > 0 ? 'home.ringOnWay' : 'home.ringLabel';
+
+/// The badge that time alone brings next, and when: a number of days, or of cigarettes not smoked at
+/// [p]'s pace (the ones smoked since made up first). Null when all of those are earned; cravings beaten
+/// never come by time.
+({Badge badge, int at})? nextBadgeAt(Profile p, Stats s) {
+  ({Badge badge, int at})? best;
+  for (final b in badges(s)) {
+    if (b.earned) continue;
+    final n = b.def.n;
+    final at = switch (b.def.kind) {
+      'days' => p.quitAt + n * kDay,
+      'cigs' when p.perDay > 0 => p.quitAt + ((n + s.slipCigs) / p.perDay * kDay).ceil(),
+      _ => null,
+    };
+    if (at != null && (best == null || at < best.at)) best = (badge: b.def, at: at);
   }
-  return out;
+  return best;
 }
 
 class MilestoneState {

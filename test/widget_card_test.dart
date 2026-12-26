@@ -83,7 +83,11 @@ void main() {
       expect(c['perDay'], 20);
       expect(c['slipCigs'], 3, reason: 'each slip from the quit time on counts, as in the app; one with no count is 1');
       expect(c['perCig'], 9.5 / 20);
-      expect(c['words'], [for (var n = 0; n < 12; n++) '${i18n.dayWord(lang, n)} ${i18n.t(lang, 'home.ringLabel')}']);
+      expect(c['words'], [for (var n = 0; n < 12; n++) '${i18n.dayWord(lang, n)} ${i18n.t(lang, 'home.ringOnWay')}'],
+          reason: 'slips since the quit time: the words Today shows then');
+      final clean = widgetCard(profile: p, events: const [], now: now, i18n: i18n, formats: f, lang: lang);
+      expect(clean['words'],
+          [for (var n = 0; n < 12; n++) '${i18n.dayWord(lang, n)} ${i18n.t(lang, 'home.ringLabel')}']);
       expect(c['money'], f.moneyPattern(cur, lang).toJson());
       expect(c['saved'], i18n.t(lang, 'hw.saved'));
       expect(c['saved'], contains('{money}'));
@@ -144,7 +148,7 @@ void main() {
           final s = computeStats(p, events, at);
           add(card, at, {
             'number': f.fmtInt(s.d, lang),
-            'label': '${i18n.dayWord(lang, s.d)} ${i18n.t(lang, 'home.ringLabel')}',
+            'label': '${i18n.dayWord(lang, s.d)} ${i18n.t(lang, daysLabelKey(s))}',
             'money': i18n.t(lang, 'hw.saved', {'money': f.money(s.money, cur, lang)}),
             'starts': null,
             'empty': null,

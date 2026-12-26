@@ -349,9 +349,10 @@ void main() {
       await open(t, lang: 'de', set: oneSet);
       await scrollTo(t, 'slip');
       Rect at(String k) => onPage(t, k);
-      near(at('photoRem'), [18, 1537.9, 324, 184], tol: 2.5);
-      near(at('remText'), [135, 1586.9, 188, 49.6], tol: 2.5);
-      near(at('remTake'), [37, 1654.9, 161.4, 48], tol: 2.5);
+      // 22.3 lower than on the web: "Nächstes Abzeichen in" takes two lines on Today's badge tile.
+      near(at('photoRem'), [18, 1560.2, 324, 184], tol: 2.5);
+      near(at('remText'), [135, 1609.2, 188, 49.6], tol: 2.5);
+      near(at('remTake'), [37, 1677.2, 161.4, 48], tol: 2.5);
     });
 
     testWidgets('a photo taken from it sends it away', (t) async {

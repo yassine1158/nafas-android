@@ -103,8 +103,9 @@ void main() {
   });
 
   /// The six pages in [lang], in the pictures' order: Today, SOS, Health, Progress, the community and Move, 40
-  /// days in (the 'rich' state) with the reasons from the app's list, and the tests' community; each with
-  /// whether the page asks for light status bar icons.
+  /// days in (the 'rich' state, less its slips since the restart: 40 days smoke-free, as the first caption
+  /// says) with the reasons from the app's list, and the tests' community; each with whether the page asks for
+  /// light status bar icons.
   Future<List<(ui.Image, bool)>> pages(WidgetTester t, String lang) async {
     t.platformDispatcher.localesTestValue = [Locale(lang)];
     t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
@@ -121,7 +122,9 @@ void main() {
     addTearDown(() => deleteTestDir(dir));
     final (store, photos) = (await t.runAsync(() async {
       final s = await LocalStore.open(dir);
-      await s.setItem('nafas.v1', state('rich', lang: lang, reasons: const ['@health', '@money', '@kids']));
+      final events = [for (final e in richEvents()) if (e['type'] != 'slip' || (e['at']! as int) < richQuit) e];
+      await s.setItem(
+          'nafas.v1', state('rich', lang: lang, reasons: const ['@health', '@money', '@kids'], eventList: events));
       return (s, await PhotoStore.open(dir, s));
     }))!;
     final sami = mockSami(now);

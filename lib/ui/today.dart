@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/core.dart';
+import '../core/model.dart';
 import 'icons.dart';
 import 'live.dart';
 import 'photos.dart';
@@ -51,7 +52,7 @@ class TodayPage extends StatelessWidget {
             ),
             for (final w in [
               _Motiv(stats: s),
-              _Tiles(stats: s),
+              _Tiles(stats: s, profile: p, events: store.events, now: store.now()),
               if (p.reasons.isNotEmpty) _Reasons(reasons: p.reasons),
               if (photoDue(scope.photos, store.now())) const PhotoReminder(),
               LinkButton(key: const Key('slip'), label: context.t('home.slip'), onPressed: () => openSlip(context)),
@@ -182,7 +183,7 @@ class _ArcState extends State<_Arc> with SingleTickerProviderStateMixin {
         builder: (context, _) => CustomPaint(
           painter: DialPainter(
             progress: _shown,
-            tip: widget.progress > .01 && widget.progress < .995,
+            tip: widget.progress >= DialPainter.tipFrom && widget.progress < .995,
             band: NafasColors.of(context).band,
           ),
         ),
@@ -193,6 +194,9 @@ class _ArcState extends State<_Arc> with SingleTickerProviderStateMixin {
 /// the top round to [progress] with its glow, and the [tip] at its end.
 class DialPainter extends CustomPainter {
   DialPainter({required this.progress, required this.tip, this.band = const Color(0xFF1846D1)});
+
+  /// The tip shows from this far round: a shorter arc with it looks like an on/off switch.
+  static const tipFrom = .05;
 
   final double progress;
   final bool tip;
@@ -324,7 +328,7 @@ class _Counter extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Text(
-          '${context.dayWord(s.d)} ${context.t('home.ringLabel')}',
+          '${context.dayWord(s.d)} ${context.t(daysLabelKey(s))}',
           key: const Key('ringUnit'),
           textAlign: TextAlign.center,
           style: display(context, 17, weight: FontWeight.w500, color: c.mint, tracking: 0, height: displayNormal(17)),
@@ -717,48 +721,112 @@ class _PledgePill extends StatelessWidget {
   }
 }
 
-/// Shortcuts to the money, health, progress and badges pages, each with its number (.tiles).
+/// Shortcuts to the money, health, progress and badges pages: the money saved and what a day saves, the
+/// first-year milestones reached, the last seven days, and how long until the next badge time brings (or
+/// how many are earned once none is left).
 class _Tiles extends StatelessWidget {
-  const _Tiles({required this.stats});
+  const _Tiles({required this.stats, required this.profile, required this.events, required this.now});
 
   final Stats stats;
+  final Profile profile;
+  final List<Event> events;
+  final int now;
 
   @override
   Widget build(BuildContext context) {
-    final s = stats;
+    final s = stats, p = profile;
+    final next = nextBadgeAt(p, s);
     final bs = badges(s);
     final earned = bs.where((b) => b.earned).length;
+    final style = _valueStyle(context);
+    Widget value(String v, String k) => FitText(v, key: Key(k), overflow: TextOverflow.ellipsis, style: style);
     Widget pair(Widget a, Widget b) => EvenRow(gap: 12, children: [a, b]);
     return Column(key: const Key('tiles'), spacing: 12, children: [
       pair(
         _Tile(
-            page: 'money',
-            icon: Glyph.money,
-            label: context.t('home.saved'),
-            value: context.money(s.money),
-            k: 'tMoney'),
+          page: 'money',
+          icon: Glyph.money,
+          label: context.t('home.saved'),
+          value: value(context.money(s.money), 'tMoney'),
+          sub: context.t('home.perDay', {'money': isolate(context, context.money(p.perDay * p.packPrice / p.perPack))}),
+          subKey: 'tPerDay',
+        ),
         _Tile(
-            page: 'health',
-            icon: Glyph.health,
-            label: context.t('health.recovery'),
-            value: context.pct(recovery(s.elapsedMs).fraction),
-            k: 'tRec'),
+          page: 'health',
+          icon: Glyph.health,
+          label: context.t('health.recovery'),
+          value: value(context.pct(recovery(s.elapsedMs).fraction), 'tRec'),
+        ),
       ),
       pair(
         _Tile(
-            page: 'progress',
-            icon: Glyph.progress,
-            label: context.t('prog.title'),
-            value: context.fmtSpan(s.cleanMs),
-            k: 'tDays'),
+          page: 'progress',
+          icon: Glyph.progress,
+          label: context.t('prog.calendar'),
+          value: _Week(days: lastDays(p, events, now), height: (style.fontSize ?? 20) * (style.height ?? 1.15)),
+        ),
         _Tile(
-            page: 'badges',
-            icon: Glyph.badge,
-            label: context.t('prog.badges'),
-            value: isolate(context, '${context.fmtInt(earned)} / ${context.fmtInt(bs.length)}'),
-            k: 'tBadges'),
+          page: 'badges',
+          icon: Glyph.badge,
+          label: context.t(next == null ? 'prog.badges' : 'home.nextBadge'),
+          value: value(
+              next == null
+                  ? isolate(context, '${context.fmtInt(earned)} / ${context.fmtInt(bs.length)}')
+                  : context.fmtDur(next.at - now),
+              'tBadges'),
+        ),
       ),
     ]);
+  }
+}
+
+/// A tile's number: clamp(20px, 5.6vw, 26px) in teal.
+TextStyle _valueStyle(BuildContext context) => display(context, (MediaQuery.sizeOf(context).width * .056).clamp(20, 26),
+    color: NafasColors.of(context).teal, tracking: 0, height: 1.15, rtlHeight: null);
+
+/// The seven days ending today, as on the Progress calendar: smoke-free, with a slip or before quitting,
+/// oldest first and today ringed, on the line of a tile's number. Screen readers hear how many of the days
+/// since quitting were smoke-free.
+class _Week extends StatelessWidget {
+  const _Week({required this.days, required this.height});
+
+  final List<CalDay> days;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NafasColors.of(context);
+    final since = days.where((d) => d.state != 'before');
+    final clean = since.where((d) => d.state == 'clean').length;
+    return Semantics(
+      label: context.t('prog.earned', {'n': context.fmtInt(clean), 'total': context.fmtInt(since.length)}),
+      child: SizedBox(
+        key: const Key('tWeek'),
+        height: height,
+        child: LayoutBuilder(builder: (context, box) {
+          const gap = 5.0;
+          final size = math.min(14.0, (box.maxWidth - gap * (days.length - 1)) / days.length);
+          final round = BorderRadius.circular(size * .36);
+          return Row(spacing: gap, children: [
+            for (final d in days)
+              Container(
+                key: Key('wk-${d.key}-${d.state}'),
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: switch (d.state) { 'clean' => c.teal, 'slip' => c.coral, _ => c.line },
+                  borderRadius: round,
+                ),
+                foregroundDecoration: d.today
+                    ? BoxDecoration(
+                        border: Border.all(color: c.ink, width: 2, strokeAlign: BorderSide.strokeAlignOutside),
+                        borderRadius: round)
+                    : null,
+              ),
+          ]);
+        }),
+      ),
+    );
   }
 }
 
@@ -768,15 +836,22 @@ String isolate(BuildContext context, String s) =>
         ? '\u2066${s.replaceAll(RegExp('[\u200e\u200f]'), '')}\u2069'
         : s;
 
+/// A shortcut (.tile): an icon, a label, a value and maybe a short line under it; a tap opens [page].
 class _Tile extends StatelessWidget {
-  const _Tile({required this.page, required this.icon, required this.label, required this.value, required this.k});
+  const _Tile(
+      {required this.page, required this.icon, required this.label, required this.value, this.sub, this.subKey});
 
-  final String page, icon, label, value, k;
+  final String page, icon, label;
+
+  /// The number, or the days of the week, on the line under the label.
+  final Widget value;
+
+  /// A short line under the number, if any, and its key.
+  final String? sub, subKey;
 
   @override
   Widget build(BuildContext context) {
     final c = NafasColors.of(context);
-    final w = MediaQuery.sizeOf(context).width;
     const radius = BorderRadius.all(Radius.circular(22));
     return Pressable(
       key: Key('tile-$page'),
@@ -799,14 +874,12 @@ class _Tile extends StatelessWidget {
             const SizedBox(height: 10),
             Text(label, style: text(context, 14, weight: FontWeight.w600, color: c.muted)),
             const SizedBox(height: 2),
-            SizedBox(
-              width: double.infinity,
-              child: FitText(value,
-                  key: Key(k),
-                  overflow: TextOverflow.ellipsis,
-                  style: display(context, (w * .056).clamp(20, 26),
-                      color: c.teal, tracking: 0, height: 1.15, rtlHeight: null)),
-            ),
+            SizedBox(width: double.infinity, child: value),
+            if (sub case final sub?)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(sub, key: subKey == null ? null : Key(subKey!), style: text(context, 14, color: c.muted)),
+              ),
           ]),
         ),
       ),

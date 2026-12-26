@@ -47,7 +47,12 @@ void main() {
   /// The app on a 360 x 800 phone with the web screenshots' system bars, on Today, in [kind]'s state.
   /// The time is [clock] when given (it may move on), else [now].
   Future<AppStore> start(WidgetTester t, String kind,
-      {String lang = 'en', List<String>? reasons, int Function()? clock, Object? goal = bikeGoal}) async {
+      {String lang = 'en',
+      List<String>? reasons,
+      int Function()? clock,
+      Object? goal = bikeGoal,
+      int? quitAt,
+      bool events = true}) async {
     t.view.devicePixelRatio = 2;
     t.view.physicalSize = const Size(720, 1600);
     t.view.padding = const FakeViewPadding(top: 56, bottom: 48);
@@ -59,7 +64,8 @@ void main() {
     });
     final (store, photos) = (await t.runAsync(() async {
       final s = await LocalStore.open(dir);
-      await s.setItem('nafas.v1', state(kind, lang: lang, reasons: reasons, goal: goal));
+      await s.setItem(
+          'nafas.v1', state(kind, lang: lang, reasons: reasons, goal: goal, quitAt: quitAt, events: events));
       return (s, await PhotoStore.open(dir, s));
     }))!;
     await t.pumpWidget(NafasApp(store: store, photos: photos, i18n: i18n, formats: formats, clock: clock ?? () => now));
@@ -73,6 +79,15 @@ void main() {
       .text
       .toPlainText();
   Rect rect(WidgetTester t, String k) => t.getRect(key(k));
+
+  /// The keys of the seven days on the progress tile, in their order: "wk-<day>-<state>".
+  List<String> weekKeys() => [
+        for (final e in find
+            .byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('wk-'))
+            .evaluate())
+          (e.widget.key! as ValueKey<String>).value,
+      ];
+  List<String> week() => [for (final k in weekKeys()) k.split('-').last];
 
   /// How far the page is scrolled.
   double scrolled(WidgetTester t) => t.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
@@ -103,7 +118,7 @@ void main() {
     testWidgets('shows the counter, the next step and the numbers for a fixed clock (renderHome)', (t) async {
       await start(t, 'started');
       expect(textOf(t, 'ringDays'), '3');
-      expect(textOf(t, 'ringUnit'), 'days ${en('home.ringLabel')}');
+      expect(textOf(t, 'ringUnit'), 'days ${en('home.ringOnWay')}', reason: 'a slip since the quit time');
       expect([textOf(t, 'hh'), textOf(t, 'mm'), textOf(t, 'ss')], ['5', '12', '30']);
       expect(find.text(en('home.next', {'time': '10 d 18 h'})), findsOneWidget);
       expect(find.text(en('ms.w2.t')), findsOneWidget);
@@ -112,14 +127,45 @@ void main() {
       expect(find.text(en('motiv.4')), findsOneWidget, reason: 'the word of day 3: (3 % 20) + 1');
       expect(find.text(en('pledge.streak', {'n': '2'})), findsOneWidget);
       await scrollTo(t, 'tiles');
-      expect([textOf(t, 'tMoney'), textOf(t, 'tRec'), textOf(t, 'tDays'), textOf(t, 'tBadges')],
-          ['€31.17', '50%', '2 days', '3 / 15']);
+      expect([textOf(t, 'tMoney'), textOf(t, 'tPerDay'), textOf(t, 'tRec'), textOf(t, 'tBadges')],
+          ['€31.17', en('home.perDay', {'money': '€10.00'}), '50%', '1 d 21 h'],
+          reason: 'the next badge: 100 cigarettes not smoked, 5.1 days after the quit time');
+      expect(find.text(en('home.nextBadge')), findsOneWidget);
+      expect(find.text(en('prog.calendar')), findsOneWidget);
+      expect(week(), ['before', 'before', 'before', 'clean', 'slip', 'clean', 'clean']);
+      expect(weekKeys().first, 'wk-2026-12-13-before');
+      expect(weekKeys().last, 'wk-2026-12-19-clean', reason: 'today last');
+      final tile = t.getSemantics(key('tile-progress')).label;
+      expect(tile, allOf(contains(en('prog.calendar')), contains(en('prog.earned', {'n': '3', 'total': '4'}))));
       await scrollTo(t, 'slip');
       for (final r in ['My health', 'Save money', 'For my kids']) {
         expect(find.text(r), findsOneWidget);
       }
       expect(find.text(en('home.slip')), findsOneWidget);
       expect(key('countdown'), findsNothing);
+    });
+
+    testWidgets('no slip since the quit time: the days are smoke-free', (t) async {
+      await start(t, 'started', events: false);
+      expect(textOf(t, 'ringUnit'), 'days ${en('home.ringLabel')}');
+      await scrollTo(t, 'tiles');
+      expect(week(), ['before', 'before', 'before', 'clean', 'clean', 'clean', 'clean']);
+      expect(t.getSemantics(key('tile-progress')).label, contains(en('prog.earned', {'n': '4', 'total': '4'})));
+    });
+
+    testWidgets('in every language: the words after a slip stay on one line, and the tiles fit', (t) async {
+      for (final (:code, label: _) in I18n.langs) {
+        final lang = code;
+        final heights = <double>[];
+        for (final events in [false, true]) {
+          await start(t, 'started', lang: lang, events: events);
+          heights.add(rect(t, 'ringUnit').height);
+          await scrollTo(t, 'tiles');
+          expect(weekKeys(), hasLength(7), reason: lang);
+          await t.pumpWidget(const SizedBox());
+        }
+        expect(heights.last, heights.first, reason: '$lang: as high as "smoke-free", which is one line');
+      }
     });
 
     testWidgets('lays out as the web page at 360 dp', (t) async {
@@ -171,7 +217,7 @@ void main() {
       final dial = t.widget<CustomPaint>(find.descendant(of: key('dial'), matching: find.byType(CustomPaint)).first);
       final paint = dial.painter! as DialPainter;
       expect(paint.progress, closeTo((4632.5 - 4320) / (20160 - 4320), 1e-6));
-      expect(paint.tip, isTrue);
+      expect(paint.tip, isFalse, reason: 'an arc this short with a tip looks like an on/off switch');
       final c = NafasColors.light;
       for (final m in milestoneDefs) {
         final bead = t.widget<Container>(key('bead-${m.id}'));
@@ -182,6 +228,18 @@ void main() {
       }
       expect(find.text(en('ms.m20')), findsOneWidget);
       expect(find.text(en('ms.y15')), findsOneWidget);
+    });
+
+    testWidgets('the tip shows once the arc is long enough (5%), and up to the step', (t) async {
+      DialPainter paint() => t.widget<CustomPaint>(find.descendant(of: key('dial'), matching: find.byType(CustomPaint)))
+          .painter! as DialPainter;
+      await start(t, 'started', quitAt: now - 17 * day ~/ 2);
+      expect(paint().progress, closeTo(.5, 1e-9), reason: '8.5 days: half way from 3 days to 14');
+      expect(paint().tip, isTrue);
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'started', quitAt: now - (3 * day + 11 * day * 49 ~/ 1000));
+      expect(paint().progress, closeTo(.049, 1e-6));
+      expect(paint().tip, isFalse);
     });
 
     testWidgets('before the quit time: a countdown and the first step, nothing counted yet', (t) async {
@@ -199,7 +257,9 @@ void main() {
           reason: 'no bead is the next one before the start');
       expect(find.text(en('motiv.1')), findsOneWidget);
       await scrollTo(t, 'tiles');
-      expect([textOf(t, 'tMoney'), textOf(t, 'tRec'), textOf(t, 'tDays')], ['€0.00', '0%', '0 min']);
+      expect([textOf(t, 'tMoney'), textOf(t, 'tRec'), textOf(t, 'tBadges')], ['€0.00', '0%', '3 d 3 h'],
+          reason: 'the first badge a day after the start');
+      expect(week(), List.filled(7, 'before'));
     });
 
     testWidgets('after every step: well done, the ring full and no tip', (t) async {
@@ -209,6 +269,9 @@ void main() {
           .painter! as DialPainter;
       expect((paint.progress, paint.tip), (1, false));
       expect(textOf(t, 'ringDays'), '5,840');
+      await scrollTo(t, 'tiles');
+      expect(find.text(en('prog.badges')), findsOneWidget, reason: 'no badge left that time brings');
+      expect(textOf(t, 'tBadges'), '13 / 15', reason: 'how many are earned, as before');
     });
 
     testWidgets('counts every second while Today is on screen', (t) async {
@@ -313,6 +376,9 @@ void main() {
       expect(Directionality.of(t.element(key('dial'))), TextDirection.rtl);
       await scrollTo(t, 'tiles');
       expect(textOf(t, 'tRec'), '50\u200e%\u200e');
+      expect(rect(t, weekKeys().last).left, lessThan(rect(t, weekKeys().first).left), reason: 'today at the left');
+      expect(textOf(t, 'tPerDay'), allOf(contains('في اليوم'), contains('\u2066'), contains('\u2069')),
+          reason: 'the money in one piece');
     });
   });
 

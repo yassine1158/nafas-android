@@ -39,9 +39,10 @@ class ProgressPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = NafasScope.of(context).store;
     final p = store.profile!, now = store.now();
+    final s = computeStats(p, store.events, now);
     return NafasPage(
       id: 'progress',
-      hero: _ProgressHero(days: computeStats(p, store.events, now).d, weeks: calendar(p, store.events, now)),
+      hero: _ProgressHero(days: s.d, words: daysLabelKey(s), weeks: calendar(p, store.events, now)),
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 20),
@@ -54,9 +55,12 @@ class ProgressPage extends StatelessWidget {
 
 /// The band (.hero .pgGrid): the days, the legend and the calendar.
 class _ProgressHero extends StatelessWidget {
-  const _ProgressHero({required this.days, required this.weeks});
+  const _ProgressHero({required this.days, required this.words, required this.weeks});
 
   final int days;
+
+  /// The key of the words after the day word (daysLabelKey).
+  final String words;
   final List<List<CalDay>> weeks;
 
   @override
@@ -68,7 +72,7 @@ class _ProgressHero extends StatelessWidget {
         padding: gutters(context).copyWith(top: 10, bottom: 58),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: [
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [
-            _Days(days: days),
+            _Days(days: days, words: words),
             _Legend(key: const Key('pgLegend'), color: c.bMuted, items: [
               ('clean', c.mint, context.t('prog.legendClean')),
               ('slip', _slip, context.t('prog.legendSlip')),
@@ -82,12 +86,13 @@ class _ProgressHero extends StatelessWidget {
   }
 }
 
-/// .pgBig: the number of days, big, and "days smoke-free" on its baseline, or under it when the line is
-/// too short for both (flex-wrap, 10 px apart).
+/// .pgBig: the number of days, big, and "days smoke-free" (or "on your way" after a slip, [words]) on its
+/// baseline, or under it when the line is too short for both (flex-wrap, 10 px apart).
 class _Days extends StatelessWidget {
-  const _Days({required this.days});
+  const _Days({required this.days, required this.words});
 
   final int days;
+  final String words;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +104,7 @@ class _Days extends StatelessWidget {
         height: displayNormal(18),
         rtlHeight: displayNormalArabic(18),
         color: _white);
-    final number = context.fmtInt(days), unit = '${context.dayWord(days)} ${context.t('home.ringLabel')}';
+    final number = context.fmtInt(days), unit = '${context.dayWord(days)} ${context.t(words)}';
     return LayoutBuilder(builder: (context, box) {
       final n = Text(number, key: const Key('pgDays'), style: big);
       final u = Text(unit, key: const Key('pgUnit'), style: small);

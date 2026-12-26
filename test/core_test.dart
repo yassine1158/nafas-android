@@ -200,4 +200,51 @@ void main() {
     expect(cutUnits('a😀b', 3), 'a😀', reason: 'an emoji is two units');
     expect(cutUnits('ab😀', 3), 'ab', reason: 'not half of it');
   });
+
+  group('Today', () {
+    const day = 86400000, hour = 3600000;
+    // 19 Dec 2026, 15:30:20 in Paris; the quit time 3 d 5 h 12 min 30 s before (16 Dec, 10:17:50), as on Today.
+    const now = 1797690620000, quit = now - (3 * day + 5 * hour + 12 * 60000 + 30000);
+    Profile at(int quitAt, {double perDay = 20}) =>
+        Profile(quitAt: quitAt, perDay: perDay, perPack: 20, packPrice: 10, currency: 'EUR', updatedAt: now);
+    final slip = Event(id: 's', type: 'slip', at: quit + day + 2 * hour, count: 2);
+    final craving = Event(id: 'c', type: 'craving', at: quit + 7 * hour);
+
+    test('the words under the days: smoke-free until a slip, then on your way', () {
+      expect(daysLabelKey(computeStats(at(quit), [craving], now)), 'home.ringLabel');
+      expect(daysLabelKey(computeStats(at(quit), [craving, slip], now)), 'home.ringOnWay');
+      expect(daysLabelKey(computeStats(at(slip.at + hour), [craving, slip], now)), 'home.ringLabel',
+          reason: 'a slip before the counter was restarted no longer counts');
+    });
+
+    test('the last 7 days: before quitting, smoke-free or with a slip, oldest first and today last', () {
+      final days = lastDays(at(quit), [craving, slip], now);
+      expect([for (final d in days) d.key],
+          ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19']);
+      expect([for (final d in days) d.state], ['before', 'before', 'before', 'clean', 'slip', 'clean', 'clean']);
+      expect([for (final d in days) d.today], [false, false, false, false, false, false, true]);
+      expect([for (final d in lastDays(at(now + 2 * day), const [], now, days: 3)) d.state],
+          ['before', 'before', 'before'], reason: 'before the quit time');
+      final spring = DateTime(2026, 3, 31, 0, 30).millisecondsSinceEpoch;
+      expect([for (final d in lastDays(at(quit), const [], spring)) d.key],
+          ['2026-03-25', '2026-03-26', '2026-03-27', '2026-03-28', '2026-03-29', '2026-03-30', '2026-03-31'],
+          reason: 'one day each, over the change to summer time');
+    });
+
+    test('the next badge: the soonest that time brings, counted from the quit time; none when all are earned',
+        () {
+      final p = at(quit);
+      final next = nextBadgeAt(p, computeStats(p, [craving, slip], now))!;
+      expect((next.badge.id, next.at), ('c100', quit + 440640000),
+          reason: '100 not smoked and the 2 smoked, at 20 a day: 5.1 days, before the 7-day badge');
+      final slow = at(quit, perDay: 2);
+      expect(nextBadgeAt(slow, computeStats(slow, [craving], now))!.badge.id, 'd7', reason: '100 at 2 a day: 50 days');
+      final soon = at(now + 2 * day);
+      final first = nextBadgeAt(soon, computeStats(soon, const [], now))!;
+      expect((first.badge.id, first.at), ('d1', now + 3 * day), reason: 'before the start: a day after it');
+      final old = at(now - 16 * 365 * day);
+      expect(nextBadgeAt(old, computeStats(old, [craving, slip], now)), isNull,
+          reason: 'every day and cigarette badge earned; cravings beaten never come by time');
+    });
+  });
 }

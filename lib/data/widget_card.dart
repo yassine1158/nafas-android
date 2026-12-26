@@ -12,9 +12,10 @@ import '../i18n/i18n.dart';
 ///
 /// With one: when the counter starts ('start'), what each day saves ('perDay' cigarettes, 'perCig' money a
 /// cigarette, less the 'slipCigs' smoked since), the label under the days for 0 to 11 days ('words'; 11 is
-/// used from 11 on), the marks of the days number ('grp', 'minGroup'), how money is written ('money', a
-/// [MoneyPattern]), the money line with its {money} slot ('saved'), the SOS button's words ('sos') and the
-/// line shown before the start ('starts').
+/// used from 11 on; "smoke-free" until a slip, as on Today, and the card is written again after one), the
+/// marks of the days number ('grp', 'minGroup'), how money is written ('money', a [MoneyPattern]), the money
+/// line with its {money} slot ('saved'), the SOS button's words ('sos') and the line shown before the start
+/// ('starts').
 Map<String, Object?> widgetCard({
   required Profile? profile,
   required List<Event> events,
@@ -26,13 +27,14 @@ Map<String, Object?> widgetCard({
   final p = profile;
   if (p == null) return {'v': 1, 'empty': i18n.t(lang, 'hw.empty')};
   final money = formats.moneyPattern(p.currency, lang);
+  final s = computeStats(p, events, now);
   return {
     'v': 1,
     'start': p.quitAt,
     'perDay': p.perDay,
-    'slipCigs': computeStats(p, events, now).slipCigs,
+    'slipCigs': s.slipCigs,
     'perCig': p.packPrice / p.perPack,
-    'words': [for (var n = 0; n < 12; n++) '${i18n.dayWord(lang, n)} ${i18n.t(lang, 'home.ringLabel')}'],
+    'words': [for (var n = 0; n < 12; n++) '${i18n.dayWord(lang, n)} ${i18n.t(lang, daysLabelKey(s))}'],
     'grp': money.grp,
     'minGroup': money.minGroup,
     'money': money.toJson(),

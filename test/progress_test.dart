@@ -101,7 +101,8 @@ void main() {
       await open(t, 'progress', 'rich');
       expect(find.text(en('prog.title')), findsOneWidget);
       expect(textOf(t, 'pgDays'), '40');
-      expect(textOf(t, 'pgUnit'), '${i18n.dayWord('en', 40)} ${en('home.ringLabel')}');
+      expect(textOf(t, 'pgUnit'), '${i18n.dayWord('en', 40)} ${en('home.ringOnWay')}',
+          reason: 'slips since the counter was restarted: not "smoke-free", as on Today');
       expect([for (final k in ['clean', 'slip', 'before']) textOf(t, 'lg-$k')],
           [en('prog.legendClean'), en('prog.legendSlip'), en('prog.legendBefore')]);
       expect([for (final k in ['clean', 'slip', 'before']) box(t, 'sw-$k').color],
@@ -213,11 +214,16 @@ void main() {
       expect(box(t, 'cell-2026-12-19').color, before, reason: 'the quit day is still to come');
     });
 
+    testWidgets('no slip since the quit time: the days are smoke-free', (t) async {
+      await open(t, 'progress', 'started', events: const []);
+      expect(textOf(t, 'pgUnit'), '${i18n.dayWord('en', 3)} ${en('home.ringLabel')}');
+    });
+
     testWidgets('layout: as the web page in English', (t) async {
       await open(t, 'progress', 'rich');
       near(rect(t, 'pgHero'), [0, 72, 360, 353.9]);
       near(rect(t, 'pgDays'), [18, 82, 64.2, 48]);
-      near(rect(t, 'pgUnit'), [92.2, 105, 153, 22]);
+      near(rect(t, 'pgUnit'), [92.2, 105, 155.2, 22], reason: '"days on your way" (the web page said "smoke-free")');
       near(rect(t, 'pgLegend'), [18, 144, 324, 21.7]);
       near(rect(t, 'sw-clean'), [18, 148.8, 12, 12]);
       near(rect(t, 'lg-clean'), [36, 144, 73.9, 21.7]);
@@ -269,9 +275,9 @@ void main() {
         (t) async {
       await open(t, 'progress', 'rich', lang: 'ar');
       String ar(String k) => i18n.t('ar', k);
-      expect(textOf(t, 'pgUnit'), '${i18n.dayWord('ar', 40)} ${ar('home.ringLabel')}');
+      expect(textOf(t, 'pgUnit'), '${i18n.dayWord('ar', 40)} ${ar('home.ringOnWay')}');
       near(rect(t, 'pgDays'), [273.9, 82, 68.1, 48]);
-      near(rect(t, 'pgUnit'), [140.1, 99, 123.8, 34]);
+      near(rect(t, 'pgUnit'), [141.5, 99, 122.5, 34], reason: 'the words after a slip');
       near(rect(t, 'pgLegend'), [18, 147, 324, 21.7]);
       near(rect(t, 'sw-clean'), [330, 151.8, 12, 12]);
       near(rect(t, 'cal'), [18, 186.7, 324, 179.7]);
